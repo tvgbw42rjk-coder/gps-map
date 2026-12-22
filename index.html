@@ -11,7 +11,7 @@
   <link rel="manifest" href="manifest.webmanifest" />
   <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png" />
   <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png" />
-  <title>GPS 圖台（手機版 v49）— 街圖・定位・里程・軌跡</title>
+  <title>GPS 圖台（手機版 v50）— 街圖・定位・里程・軌跡</title>
 
   <link rel="preconnect" href="https://unpkg.com" crossorigin />
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
@@ -642,9 +642,9 @@
       <div class="min-w-0">
         <div class="flex items-center gap-2">
           <span class="text-lg">📍</span>
-          <h1 class="truncate text-sm font-bold tracking-tight text-white">GPS 圖台（手機版 v49）</h1>
+          <h1 class="truncate text-sm font-bold tracking-tight text-white">GPS 圖台（手機版 v50）</h1>
         </div>
-        <div class="mt-0.5 text-[11px] text-slate-400">街圖・定位・里程・軌跡（手機版 v49）</div>
+        <div class="mt-0.5 text-[11px] text-slate-400">街圖・定位・里程・軌跡（手機版 v50）</div>
       </div>
       <button id="sidebar-close-mobile" class="rounded-lg p-2 text-slate-400 hover:bg-slate-800 hover:text-white lg:hidden" title="收合選單">✕</button>
     </div>
@@ -6719,6 +6719,8 @@
  <div id="hike-msg" style="font-size:12.5px;color:#94a3b8;margin:6px 0">先搜尋定位，或直接沿魯地圖上的登山路徑依序點選，系統自動貼合路線（至少 2 點）</div>
  <div id="hike-stats"></div>
  <canvas id="hike-canvas" width="1000" height="300" style="display:none"></canvas>
+ <div id="hike-legend" style="display:none;font-size:11.5px;color:#cbd5e1;margin-top:5px;line-height:1.7"></div>
+ <div id="hike-offline-badge" style="display:none;margin-top:5px"><span style="background:#14532d;color:#bbf7d0;border:1px solid #4ade80;border-radius:999px;padding:3px 10px;font-size:12px;font-weight:800">📴 已存離線（路線＋高程包）</span></div>
  <div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap">
   <button id="hike-undo" disabled>↩ 上一點</button>
   <button id="hike-clear" disabled>清除</button>
@@ -6738,6 +6740,7 @@
  <div style="display:flex;gap:14px;margin-top:8px;flex-wrap:wrap">
   <label><input type="checkbox" id="hike-nav-wake" checked> 保持螢幕亮著</label>
   <label><input type="checkbox" id="hike-nav-follow" checked> 地圖跟隨</label>
+  <label><input type="checkbox" id="hike-nav-voice" checked> 🔊 語音播報</label>
  </div>
 </div>
 <script>
@@ -6750,16 +6753,30 @@ searchInput=document.getElementById('hike-search'),searchBtn=document.getElement
 results=document.getElementById('hike-results'),navBtn=document.getElementById('hike-nav'),
 navHud=document.getElementById('hike-nav-hud'),navMain=document.getElementById('hike-nav-main'),
 navSub=document.getElementById('hike-nav-sub'),navDetail=document.getElementById('hike-nav-detail'),
-navWake=document.getElementById('hike-nav-wake'),navFollow=document.getElementById('hike-nav-follow');
+navWake=document.getElementById('hike-nav-wake'),navFollow=document.getElementById('hike-nav-follow'),
+navVoice=document.getElementById('hike-nav-voice'),legend=document.getElementById('hike-legend'),offlineBadge=document.getElementById('hike-offline-badge');
 let active=false,lines=[],marker=null,searchMarker=null,current=null,samples=[],wps=[],wpMarkers=[],busy=false,
     segments=[],routeSeq=0,routing=false,restored=false;
 const NAV_KEY='gps-hike-route-v1';
-const nav={on:false,watchId:null,wakeLock:null,startMs:0,lastD:null,lastMs:0,pace:0,offWarnMs:0,arrived:false,marker:null};
+const nav={on:false,watchId:null,wakeLock:null,startMs:0,lastD:null,lastMs:0,pace:0,offWarnMs:0,arrived:false,marker:null,lastKm:null,voiceMs:{},wasOff:false,turnWarned:false};
 const segCache=new Map();
 const hav=(a,b)=>{const R=6371000,dLa=(b[0]-a[0])*Math.PI/180,dLo=(b[1]-a[1])*Math.PI/180,
  x=Math.sin(dLa/2)**2+Math.cos(a[0]*Math.PI/180)*Math.cos(b[0]*Math.PI/180)*Math.sin(dLo/2)**2;return 2*R*Math.asin(Math.sqrt(x))};
 const lineLen=p=>p.reduce((s,q,i)=>i?s+hav(p[i-1],q):0,0);
 const esc=s=>String(s==null?'':s).replace(/[<>&"]/g,c=>({'<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;'}[c]));
+
+try{navVoice.checked=localStorage.getItem('gps-hike-voice')!=='0'}catch(e){}
+navVoice.onchange=()=>{try{localStorage.setItem('gps-hike-voice',navVoice.checked?'1':'0')}catch(e){}
+ if(!navVoice.checked&&window.speechSynthesis)speechSynthesis.cancel();
+ else speak('語音播報開啟','toggle',0)};
+function speak(text,key,throttleMs){
+ if(!navVoice.checked||!window.speechSynthesis)return;
+ const now=Date.now();key=key||text;
+ if(throttleMs&&nav.voiceMs[key]&&now-nav.voiceMs[key]<throttleMs)return;
+ nav.voiceMs[key]=now;
+ try{const u=new SpeechSynthesisUtterance(text);u.lang='zh-TW';u.rate=1.05;
+  const v=speechSynthesis.getVoices().find(v=>/zh[-_]TW/i.test(v.lang))||speechSynthesis.getVoices().find(v=>/^zh/i.test(v.lang));
+  if(v)u.voice=v;speechSynthesis.speak(u)}catch(e){}}
 // NAV-PURE-START
 function navSnap(sm,pos){
  if(!sm||sm.length<2)return null;
@@ -6808,6 +6825,37 @@ function navEtaMin(sm,d,pace){
  const naismith=(rem/1000/5+remAsc/600)*60;
  if(pace&&pace>0.25){const byPace=rem/pace/60;return Math.max(1,Math.round((byPace+naismith)/2))}
  return Math.max(rem>0?1:0,Math.round(naismith))}
+
+function gradeColor(g){const a=Math.abs(g);return a<10?'#4ade80':a<20?'#facc15':a<30?'#fb923c':'#ef4444'}
+function steepestSegment(sm,win){
+ win=win||100;let best=null;
+ for(let i=0;i<sm.length;i++){let j=i;
+  while(j<sm.length-1&&sm[j].d-sm[i].d<win)j++;
+  const dd=sm[j].d-sm[i].d;if(dd<win*0.8)continue;
+  const g=(sm[j].e-sm[i].e)/dd*100;
+  if(!best||Math.abs(g)>Math.abs(best.grade))best={grade:g,d0:sm[i].d,d1:sm[j].d,e0:sm[i].e,e1:sm[j].e}}
+ return best}
+function sunsetTime(date,lat,lng){
+ // NOAA solar algorithm, returns Date (local) or null polar
+ const rad=Math.PI/180,deg=180/Math.PI;
+ const start=Date.UTC(date.getFullYear(),0,0);
+ const doy=Math.floor((Date.UTC(date.getFullYear(),date.getMonth(),date.getDate())-start)/864e5);
+ const lngHour=lng/15;
+ const t=doy+(18-lngHour)/24;
+ const M=(0.9856*t)-3.289;
+ let L=M+1.916*Math.sin(M*rad)+0.020*Math.sin(2*M*rad)+282.634;L=((L%360)+360)%360;
+ let RA=deg*Math.atan(0.91764*Math.tan(L*rad));RA=((RA%360)+360)%360;
+ RA+=(Math.floor(L/90)*90-Math.floor(RA/90)*90);RA/=15;
+ const sinDec=0.39782*Math.sin(L*rad),cosDec=Math.cos(Math.asin(sinDec));
+ const cosH=(Math.cos(90.833*rad)-sinDec*Math.sin(lat*rad))/(cosDec*Math.cos(lat*rad));
+ if(cosH>1||cosH<-1)return null;
+ const H=deg*Math.acos(cosH)/15;
+ const T=H+RA-0.06571*t-6.622;
+ let UT=T-lngHour;UT=((UT%24)+24)%24;
+ const d=new Date(Date.UTC(date.getFullYear(),date.getMonth(),date.getDate()));
+ d.setUTCMinutes(Math.round(UT*60));
+ return d}
+function fmtClock(d){return d?String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0'):'—'}
 // NAV-PURE-END
 function decodeShape(str){const out=[];let i=0,lat=0,lng=0;
  while(i<str.length){let shift=0,result=0,b;
@@ -6868,7 +6916,7 @@ function refresh(){
    :wps.length?`已點 ${wps.length} 點｜貼合路線距離約 ${(lineLen(routedPoints().length?routedPoints():wps)/1000).toFixed(2)} km${fb?`｜⚠️ ${fb} 段無法貼合，以直線計算`:''}${wps.length<2?'（再點至少 1 點）':'，可繼續點或按「完成計算」'}`
    :'先搜尋定位，或直接沿魯地圖上的登山路徑依序點選，系統自動貼合路線（至少 2 點）'}
   if(restored&&current)msg.textContent='📴 已載入上次計算的路線（離線可用），可直接按「開始導航」；拖曳端點或清除可重規劃'}
-function invalidate(){if(nav.on)stopNav(false);restored=false;current=null;samples=[];stats.innerHTML='';cv.style.display='none';gpxBtn.style.display='none';navBtn.style.display='none';
+function invalidate(){if(nav.on)stopNav(false);restored=false;current=null;samples=[];stats.innerHTML='';cv.style.display='none';legend.style.display='none';offlineBadge.style.display='none';gpxBtn.style.display='none';navBtn.style.display='none';
  try{localStorage.removeItem(NAV_KEY)}catch(e){}
  if(marker){map.removeLayer(marker);marker=null}}
 btn.onclick=()=>{active=!active;btn.classList.toggle('active',active);panel.classList.toggle('hidden',!active);if(active)refresh()};
@@ -6942,12 +6990,27 @@ finishBtn.onclick=async()=>{
   const emax=Math.max(...sm),emin=Math.min(...sm),km=dist/1000;
   const hrs=km/5+asc/600,hh=Math.floor(hrs),mm=Math.round((hrs-hh)*60);
   current={name:'登山路徑（貼合路線）'};
-  stats.innerHTML=`<b>${current.name}</b><br>距離 <b>${km.toFixed(2)} km</b>｜總爬升 <b style="color:#4ade80">▲ ${Math.round(asc)} m</b>｜總下降 <b style="color:#fda4af">▼ ${Math.round(desc)} m</b><br>最高 <b>${Math.round(emax)} m</b>｜最低 <b>${Math.round(emin)} m</b>｜預估時間約 <b>${hh} 小時 ${mm} 分</b>（Naismith）<br><span style="color:#94a3b8;font-size:11px">${fb?`⚠️ ${fb} 段無法貼合路線，以直線計算；`:''}路線貼合 OSM 步道（Valhalla），高程 SRTM 約 90m 解析度，±10m 級誤差，僅供規劃</span>`;
+  stats.innerHTML=`<b>${current.name}</b><br>距離 <b>${km.toFixed(2)} km</b>｜總爬升 <b style="color:#4ade80">▲ ${Math.round(asc)} m</b>｜總下降 <b style="color:#fda4af">▼ ${Math.round(desc)} m</b><br>最高 <b>${Math.round(emax)} m</b>｜最低 <b>${Math.round(emin)} m</b>｜預估時間約 <b>${hh} 小時 ${mm} 分</b>（Naismith）${gradeLine()}${sunLine()}<br><span style="color:#94a3b8;font-size:11px">${fb?`⚠️ ${fb} 段無法貼合路線，以直線計算；`:''}路線貼合 OSM 步道（Valhalla），高程 SRTM 約 90m 解析度，±10m 級誤差，僅供規劃</span>`;
   drawProfile();gpxBtn.style.display='';navBtn.style.display='';restored=false;
-  try{localStorage.setItem(NAV_KEY,JSON.stringify({savedAt:Date.now(),samples}))}catch(e){}
+  try{const pack=samples.map(q=>({p:[+q.p[0].toFixed(6),+q.p[1].toFixed(6)],d:Math.round(q.d*10)/10,e:Math.round(q.e*10)/10}));
+   localStorage.setItem(NAV_KEY,JSON.stringify({savedAt:Date.now(),samples:pack}));
+   offlineBadge.style.display='block'}catch(e){offlineBadge.style.display='none';
+   msg.textContent='⚠️ 本機儲存空間不足，路線高程未能存離線'}
  }catch(e){msg.textContent='⚠️ 高程資料取得失敗，稍後再按一次「完成計算」'}
  busy=false;refresh();
  if(current)msg.textContent=`已點 ${wps.length} 點｜可繼續加點、拖曳編號點調整，或清除重點`};
+
+function sunLine(){
+ if(!samples.length)return'';
+ const mid=samples[Math.floor(samples.length/2)].p,sun=sunsetTime(new Date(),mid[0],mid[1]);
+ if(!sun)return'';
+ const total=samples[samples.length-1].d,all=navAhead(samples,0,total);
+ const oneWay=(total/1000/5+all.asc/600)*60,back=(total/1000/5+all.desc/600)*60;
+ const latestTurn=new Date(sun.getTime()-(back+30)*60000);
+ return `<br>🌇 今日日落 <b>${fmtClock(sun)}</b>｜原路返回約 ${fmtEta(Math.round(back))}｜最晚折返（抵達終點後原路回，含30分緩衝）<b>${fmtClock(latestTurn)}</b>`}
+function gradeLine(){
+ const st=steepestSegment(samples,100);if(!st)return'';
+ return `<br>📐 最陡段（100m窗）：<b style="color:${gradeColor(st.grade)}">${st.grade>=0?'▲':'▼'} ${Math.abs(st.grade).toFixed(0)}%</b>（${(st.d0/1000).toFixed(2)}–${(st.d1/1000).toFixed(2)} km，${Math.round(st.e0)}→${Math.round(st.e1)} m）`}
 function drawProfile(){
  cv.style.display='block';const ctx=cv.getContext('2d'),W=cv.width,H=cv.height;
  ctx.clearRect(0,0,W,H);if(samples.length<2)return;
@@ -6959,9 +7022,15 @@ function drawProfile(){
  ctx.fillText(Math.round(emax)+'m',2,Y(emax)+7);ctx.fillText(Math.round(emin)+'m',2,Y(emin)+7);
  ctx.fillText((dmax/1000).toFixed(1)+'km',W-90,H-8);ctx.fillText('0',36,H-8);
  ctx.beginPath();samples.forEach((s,i)=>i?ctx.lineTo(X(s.d),Y(s.e)):ctx.moveTo(X(s.d),Y(s.e)));
- ctx.strokeStyle='#4ade80';ctx.lineWidth=3;ctx.stroke();
  ctx.lineTo(X(dmax),H-35);ctx.lineTo(X(0),H-35);ctx.closePath();
- ctx.fillStyle='rgba(74,222,128,.18)';ctx.fill();
+ ctx.fillStyle='rgba(74,222,128,.14)';ctx.fill();
+ ctx.lineWidth=4;ctx.lineCap='round';
+ for(let i=1;i<samples.length;i++){const a=samples[i-1],b=samples[i];
+  const g=b.d>a.d?(b.e-a.e)/(b.d-a.d)*100:0;
+  ctx.beginPath();ctx.moveTo(X(a.d),Y(a.e));ctx.lineTo(X(b.d),Y(b.e));
+  ctx.strokeStyle=gradeColor(g);ctx.stroke()}
+ legend.style.display='block';
+ legend.innerHTML='坡度：<span style="color:#4ade80">━</span> &lt;10% 緩　<span style="color:#facc15">━</span> 10–20% 中　<span style="color:#fb923c">━</span> 20–30% 陡　<span style="color:#ef4444">━</span> &gt;30% 極陡';
 }
 function profilePoint(ev){if(!samples.length)return;const r=cv.getBoundingClientRect();
  const x=(ev.touches?ev.touches[0].clientX:ev.clientX)-r.left;
@@ -6990,7 +7059,7 @@ function stopNav(showPanel=true){
  if(nav.watchId!==null&&navigator.geolocation)navigator.geolocation.clearWatch(nav.watchId);
  nav.watchId=null;navReleaseWake();
  if(nav.marker){map.removeLayer(nav.marker);nav.marker=null}
- navHud.classList.add('hidden');navHud.classList.remove('off');
+ navHud.classList.add('hidden');navHud.classList.remove('off');if(window.speechSynthesis)speechSynthesis.cancel();
  if(showPanel){active=true;btn.classList.add('active');panel.classList.remove('hidden');refresh()}}
 document.getElementById('hike-nav-stop').onclick=()=>stopNav(true);
 function navUpdate(pos){
@@ -7020,19 +7089,42 @@ function navUpdate(pos){
  if(nav.marker)map.removeLayer(nav.marker);
  nav.marker=L.circleMarker(snap.p,{radius:9,color:'#fff',weight:3,fillColor:'#2563eb',fillOpacity:1}).addTo(map);
  if(navFollow.checked)map.panTo(pos,{animate:true});
+ // sunset / turnaround
+ const sun=sunsetTime(new Date(),pos[0],pos[1]);
+ if(sun){
+  const backAsc=navAhead(sm,0,snap.d).desc; // ascent on way back = descent so far
+  const backMin=nav.pace>0.25?snap.d/nav.pace/60:(snap.d/1000/5+backAsc/600)*60;
+  const latestTurn=new Date(sun.getTime()-(backMin+30)*60000);
+  const daylight=Math.round((sun-now)/60000);
+  navDetail.innerHTML+=`<br>🌇 日落 ${fmtClock(sun)}（剩 ${daylight>0?fmtEta(daylight):'已日落'}）｜原路返回約 ${fmtEta(Math.round(backMin))}｜最晚折返 ${fmtClock(latestTurn)}`;
+  if(now>latestTurn.getTime()&&rem>200){
+   navDetail.innerHTML+=`<br><b style="color:#f87171">⚠️ 已過最晚折返時間，建議立即折返或加速</b>`;
+   if(!nav.turnWarned){nav.turnWarned=true;speak('警告，已過最晚折返時間，建議立即折返','turn',0)}}
+ }
+ // voice announcements (throttled)
+ const kmLeft=Math.ceil(rem/1000);
+ if(nav.lastKm!==null&&kmLeft<nav.lastKm&&rem>100)
+  speak(`剩餘 ${kmLeft} 公里，前方五百公尺爬升 ${Math.round(a500.asc)} 公尺，下降 ${Math.round(a500.desc)} 公尺`,'km'+kmLeft,0);
+ nav.lastKm=kmLeft;
+ if(snap.off>50){speak(`警告，已偏離路線 ${Math.round(snap.off)} 公尺`,'off',60000);nav.wasOff=true}
+ else if(nav.wasOff&&snap.off<=30){nav.wasOff=false;speak('已回到路線','back',0)}
+ if(a500.asc>=75||a500.delta>=60)
+  speak(`前方五百公尺陡升，爬升約 ${Math.round(a500.asc)} 公尺`,'steep',300000);
+ else if(a500.desc>=75||a500.delta<=-60)
+  speak(`前方五百公尺陡降，下降約 ${Math.round(a500.desc)} 公尺`,'steepdown',300000);
  if(snap.off>50&&now-nav.offWarnMs>30000){nav.offWarnMs=now;
   if(navigator.vibrate)navigator.vibrate([200,100,200]);
   if(window.showToast)showToast('⚠️ 已偏離登山路線 '+Math.round(snap.off)+' m',6000)}
  if(rem<30&&snap.off<50&&!nav.arrived){nav.arrived=true;
   if(navigator.vibrate)navigator.vibrate([300,150,300,150,600]);
-  if(window.showToast)showToast('🏁 已到達目的地',8000);
+  if(window.showToast)showToast('🏁 已到達目的地',8000);speak('已到達目的地','arrive',0);
   if(nav.watchId!==null&&navigator.geolocation)navigator.geolocation.clearWatch(nav.watchId);
   nav.watchId=null;navReleaseWake()}
 }
 navBtn.onclick=()=>{
  if(!current||samples.length<2)return;
  if(!navigator.geolocation){msg.textContent='⚠️ 此裝置不支援 GPS 定位';return}
- nav.on=true;nav.arrived=false;nav.pace=0;nav.lastD=null;nav.startMs=Date.now();nav.offWarnMs=0;
+ nav.on=true;nav.arrived=false;nav.pace=0;nav.lastD=null;nav.startMs=Date.now();nav.offWarnMs=0;nav.lastKm=null;nav.voiceMs={};nav.wasOff=false;nav.turnWarned=false;speak('開始登山導航','start',0);
  active=false;btn.classList.remove('active');panel.classList.add('hidden');
  navHud.classList.remove('hidden');navHud.classList.remove('off');
  navMain.textContent='🧭 導航定位中…';navSub.textContent='等待 GPS…';navDetail.textContent='';
@@ -7042,7 +7134,7 @@ navBtn.onclick=()=>{
   e=>{navSub.textContent='⚠️ GPS 定位失敗，請允許位置權限並到戶外空曠處'},
   {enableHighAccuracy:true,maximumAge:2000,timeout:20000});
 };
-window.__hikeNavTest={navSnap,navProfileAt,navAhead,navNextExtremum,navEtaMin};
+window.__hikeNavTest={navSnap,navProfileAt,navAhead,navNextExtremum,navEtaMin,gradeColor,steepestSegment,sunsetTime};
 // restore last computed route for offline navigation
 try{const saved=JSON.parse(localStorage.getItem(NAV_KEY)||'null');
  if(saved&&Array.isArray(saved.samples)&&saved.samples.length>=2){
@@ -7051,7 +7143,7 @@ try{const saved=JSON.parse(localStorage.getItem(NAV_KEY)||'null');
   segments=[{pts:samples.map(q=>q.p),snapped:true}];
   const total=samples[samples.length-1].d;
   const remAsc=navAhead(samples,0,total);
-  stats.innerHTML=`<b>${current.name}</b><br>距離 <b>${(total/1000).toFixed(2)} km</b>｜總爬升 <b style="color:#4ade80">▲ ${Math.round(remAsc.asc)} m</b>｜總下降 <b style="color:#fda4af">▼ ${Math.round(remAsc.desc)} m</b><br><span style="color:#94a3b8;font-size:11px">離線可用；重新規劃請清除或拖曳端點</span>`;
+  stats.innerHTML=`<b>${current.name}</b><br>距離 <b>${(total/1000).toFixed(2)} km</b>｜總爬升 <b style="color:#4ade80">▲ ${Math.round(remAsc.asc)} m</b>｜總下降 <b style="color:#fda4af">▼ ${Math.round(remAsc.desc)} m</b><br><span style="color:#94a3b8;font-size:11px">離線可用；重新規劃請清除或拖曳端點</span>${gradeLine()}${sunLine()}`;offlineBadge.style.display='block';
   drawProfile();gpxBtn.style.display='';navBtn.style.display='';
  }}catch(e){}
 gpxBtn.onclick=()=>{
