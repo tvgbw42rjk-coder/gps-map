@@ -11,7 +11,7 @@
   <link rel="manifest" href="manifest.webmanifest" />
   <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png" />
   <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png" />
-  <title>GPS 圖台（手機版 v68）— 街圖・定位・里程・軌跡</title>
+  <title>GPS 圖台（手機版 v69）— 街圖・定位・里程・軌跡</title>
 
   <link rel="preconnect" href="https://unpkg.com" crossorigin />
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
@@ -644,9 +644,9 @@
       <div class="min-w-0">
         <div class="flex items-center gap-2">
           <span class="text-lg">📍</span>
-          <h1 class="truncate text-sm font-bold tracking-tight text-white">GPS 圖台（手機版 v68）</h1>
+          <h1 class="truncate text-sm font-bold tracking-tight text-white">GPS 圖台（手機版 v69）</h1>
         </div>
-        <div class="mt-0.5 text-[11px] text-slate-400">街圖・定位・里程・軌跡（手機版 v68）</div>
+        <div class="mt-0.5 text-[11px] text-slate-400">街圖・定位・里程・軌跡（手機版 v69）</div>
       </div>
       <button id="sidebar-close-mobile" class="rounded-lg p-2 text-slate-400 hover:bg-slate-800 hover:text-white lg:hidden" title="收合選單">✕</button>
     </div>
@@ -1320,6 +1320,8 @@
 
     function switchBaseMap(key, isAutoFallback) {
       key = resolveBaseKey(key);
+      // v69：歷年套疊已關閉時，確保沒有殘留的歷年圖磚層造成粉紅/舊圖色偏（開啟中則保留，使用者主動疊的）
+      try { if (!histEnabled && histTileLayer) { map.removeLayer(histTileLayer); histTileLayer = null; } } catch (e) {}
       if (key === 'rudy-offline') { if (window.__rudyOffline) window.__rudyOffline.activate(); return; }
       if (window.__rudyOffline) window.__rudyOffline.deactivate();
       if (!baseMapDefs[key]) return;
@@ -7491,20 +7493,20 @@ function navUpdate(pos){
  // v62 黑屏內容同步（即使黑屏未顯示也先更新，顯示時即最新）
  navBlackArrow.classList.toggle('off',!far&&snap.off>50);
  navBlackArrow.classList.toggle('far',far);
- navBlackMain.textContent=far?`距路線起點 ${fmtDist(toStart)}`
+ navBlackMain.innerHTML=far?`距路線起點 <span class="nb">${fmtDist(toStart)}</span>`
   :arrived?'🏁 已到達目的地':`${dir.label}｜剩 ${fmtDist(rem)}`;
  navBlackSub.innerHTML=(far?`<span class="hike-dir-label">${navTurnLabel(startRel)}前往起點</span>（方位 ${Math.round(startBearing)}°）`
    :dir.nextTurn?`${fmtDist(dir.nextTurn.dist)} 後${dir.nextTurn.label}`:'前方無明顯轉彎')
   +`<br>剩餘 ${fmtDist(rem)}｜前方100m <span class="up">▲${Math.round(a100.asc)}m</span> <span class="dn">▼${Math.round(a100.desc)}m</span>`;
- navMain.textContent=far?`📍 距路線起點 ${fmtDist(toStart)}`
-  :arrived?'🏁 已到達目的地':'🧭 剩 '+fmtDist(rem);
+ navMain.innerHTML=far?`📍 距路線起點 <span class="nb">${fmtDist(toStart)}</span>`
+  :arrived?'🏁 已到達目的地':'🧭 剩 <span class="nb">'+fmtDist(rem)+'</span>';
  const turnTxt=far?'尚未開始沿線導航':dir.nextTurn
   ?`下個轉彎 ${fmtDist(dir.nextTurn.dist)} 後${dir.nextTurn.label}（方位 ${Math.round(dir.nextTurn.bearing)}°）`
   :'前方無明顯轉彎';
  navSub.innerHTML=far
-  ?`<span class="hike-dir-label">${navTurnLabel(startRel)}前往起點</span>｜起點方位 ${Math.round(startBearing)}°<br>全程 ${fmtDist(total)}｜路線起點高程 ${Math.round(sm[0].e)} m｜你目前GPS高程 ${gpsAlt}`
-  :`<b class="hike-dir-label" style="font-size:16px;color:#4ade80">${dir.label}</b>｜路線方位 ${Math.round(dir.routeBearing)}°｜路線高程 <b>${Math.round(snap.e)} m</b><br>`+
-   `前方100m <b style="color:#4ade80">▲${Math.round(a100.asc)}m</b> <b style="color:#fda4af">▼${Math.round(a100.desc)}m</b>｜${turnTxt}｜約 ${fmtEta(navEtaMin(sm,walked,nav.pace))}`;
+  ?`<span class="hike-dir-label">${navTurnLabel(startRel)}前往起點</span>｜<span class="nb">起點方位 ${Math.round(startBearing)}°</span><br><span class="nb">全程 ${fmtDist(total)}</span>｜<span class="nb">起點高程 ${Math.round(sm[0].e)} m</span>｜<span class="nb">GPS高程 ${gpsAlt}</span>`
+  :`<b class="hike-dir-label" style="font-size:15px;color:#4ade80">${dir.label}</b>｜<span class="nb">路線方位 ${Math.round(dir.routeBearing)}°</span>｜<span class="nb">路線高程 <b>${Math.round(snap.e)} m</b></span><br>`+
+   `<span class="nb">前方100m <b style="color:#4ade80">▲${Math.round(a100.asc)}m</b> <b style="color:#fda4af">▼${Math.round(a100.desc)}m</b></span>｜${turnTxt}｜<span class="nb">約 ${fmtEta(navEtaMin(sm,walked,nav.pace))}</span>`;
  navDetail.innerHTML=
   `前方 100m：<b style="color:#4ade80">▲${Math.round(a100.asc)}m</b> <b style="color:#fda4af">▼${Math.round(a100.desc)}m</b>（淨 ${a100.delta>=0?'+':''}${Math.round(a100.delta)}m）<br>`+
   `行走方向：<span class="hike-dir-label">${far?navTurnLabel(startRel)+'前往起點':dir.label}</span>${far?'（方位 '+Math.round(startBearing)+'°）':'（路線方位 '+Math.round(dir.routeBearing)+'°）'}｜${turnTxt}<br>`+
@@ -7829,6 +7831,18 @@ async function styleObject(){
  const style=JSON.parse(await new Response(stream).text());
  delete style.sources.dem; // 不含 DEM 山形陰影（另 53MB，未下載）
  style.layers=style.layers.filter(l=>l.source!=='dem');
+ // v69：離線色偏修正——背景/陸地改與線上魯地圖接近的米白綠，粉紅系 landcover 填色中性化，
+ // 森林綠填色延伸到高 zoom（原 maxzoom 13，放大後山區只剩底色看起來粉粉的）
+ style.layers.forEach(l=>{
+  if(l.id==='background'&&l.paint)l.paint['background-color']='#f1f0e1';
+  if(l.id==='land'&&l.paint)l.paint['fill-color']='#f1f0e1';
+  if(l.id==='area-15')delete l.maxzoom;
+  if(l.paint&&typeof l.paint['fill-color']==='string'){
+   const c=l.paint['fill-color'];
+   if(c==='rgba(230,223,223,1.0)'||c==='rgba(230,223,223,0.627)')l.paint['fill-color']=c.replace('230,223,223','233,232,219');
+   if(c==='rgba(255,230,252,0.733)')l.paint['fill-color']='rgba(246,240,228,0.733)';
+  }
+ });
  style.sources.topo={type:'vector',url:'pmtiles://rudy-offline'};
  style.glyphs='rudyassets://glyphs/{fontstack}/{range}.pbf';
  style.sprite='rudyassets://sprite/sprite';
@@ -8045,5 +8059,103 @@ window.__rudyOffline={activate,deactivate,isComplete,downloadPackage,refreshUi:p
 #hike-nav-bottom{box-sizing:border-box;overflow:hidden}
 #hike-nav-profile-labels{padding-right:2px}
 </style>
+
+<style>
+/* ===== v69 完整介面檢視修正（Max 截圖：登山面板蓋頂列、HUD 與面板重疊、旋轉標籤巨大、粉紅色偏、HUD 斷行） ===== */
+.nb{white-space:nowrap}
+/* 1) 登山面板：改 top 錨定在頂列下方，內部捲動，右側按鈕欄不遮，標題列與按鈕列 sticky */
+#hike-panel{top:calc(60px + env(safe-area-inset-top,0px));bottom:auto;left:calc(8px + env(safe-area-inset-left,0px));
+ right:calc(72px + env(safe-area-inset-right,0px));z-index:946;
+ max-height:calc(100dvh - 60px - 76px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));
+ overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+#hike-panel>div:first-child{position:sticky;top:-12px;z-index:3;background:rgba(15,23,42,.98);
+ margin:-4px -4px 4px;padding:8px 4px 6px;border-bottom:1px solid #1e293b}
+#hike-close{min-width:44px;min-height:44px;flex:none}
+#hike-panel>div:nth-last-child(2){position:sticky;bottom:-12px;z-index:3;background:rgba(15,23,42,.98);
+ margin:8px -4px -4px;padding:8px 4px 10px;border-top:1px solid #1e293b}
+#hike-canvas{height:clamp(110px,18dvh,150px)}
+#hike-stats{overflow-wrap:anywhere}
+/* 2) 導航 HUD：標題縮小、單位不拆行、按鈕欄緊湊但維持 44px 觸控 */
+#hike-nav-hud{top:calc(60px + env(safe-area-inset-top,0px))}
+#hike-nav-main{font-size:16.5px;line-height:1.3}
+#hike-nav-sub{font-size:12.5px;line-height:1.55}
+#hike-nav-hud button{min-height:44px;min-width:62px;padding:4px 7px;font-size:12.5px}
+body.hike-nav-on #geo-black-btn,body.hike-nav-on #embed-notice{display:none!important}
+/* 3) 地圖旋轉中：tooltip/popup/比例尺不跟著放大旋轉（隱藏，停止旋轉即恢復）；
+      標記內層反縮放回正常大小，起/終/編號字反旋轉保持正向（scale/rotate 獨立屬性與 Leaflet transform 合成） */
+body.nav-rotating .leaflet-tooltip,body.nav-rotating .leaflet-popup,
+body.nav-rotating .leaflet-control-scale{display:none!important}
+body.nav-rotating .leaflet-marker-icon>div{scale:var(--nav-inv-scale,1)}
+body.nav-rotating .hike-wp{rotate:var(--nav-bearing-deg,0deg)}
+/* 4) 其他面板幾何補強：底圖/圖層/軌跡面板不壓底部列，工具卡不壓頂列 */
+#basemap-menu,#layers-panel,#tracks-panel{max-height:calc(100dvh - 140px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px))}
+.tool-sheet{max-height:calc(100dvh - 160px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px))}
+#track-profile-panel{max-height:calc(100dvh - 160px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));overflow-y:auto;overscroll-behavior:contain}
+@media(max-width:380px){
+ #hike-nav-main{font-size:15.5px}
+ #hike-nav-hud button{min-width:56px;font-size:12px;padding:4px 5px}
+ #hike-panel{padding:10px}
+}
+/* 5) 橫向矮螢幕：右側直排壓縮，登山鈕不掉出畫面；面板高度配合 */
+@media(orientation:landscape) and (max-height:520px){
+ #compass-btn{top:calc(56px + env(safe-area-inset-top,0px));height:50px;min-height:50px}
+ #compass-btn svg{width:28px;height:28px}
+ #tool-measure-btn{top:calc(112px + env(safe-area-inset-top,0px))}
+ #tool-photo-btn{top:calc(166px + env(safe-area-inset-top,0px))}
+ #tool-coord-btn{top:calc(220px + env(safe-area-inset-top,0px))}
+ #hike-btn{top:calc(274px + env(safe-area-inset-top,0px))}
+ #hike-panel{top:calc(56px + env(safe-area-inset-top,0px));
+  max-height:calc(100dvh - 56px - 70px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px))}
+ #hike-nav-hud{top:calc(56px + env(safe-area-inset-top,0px));right:auto;width:min(430px,calc(38vw - 8px))}
+ #hike-nav-hud>div:first-child{flex-wrap:wrap}
+ #hike-nav-hud>div:first-child>div:last-child{flex-direction:row!important;width:100%}
+ #hike-nav-hud>div:first-child>div:last-child button{flex:1}
+ #hike-nav-bottom{right:auto;width:min(430px,calc(38vw - 8px));bottom:calc(8px + env(safe-area-inset-bottom,0px));max-height:none}
+ #hike-nav-profile{height:64px}
+ #hike-nav-drag{height:18px}
+ #hike-nav-seg-row button{min-height:36px}
+ #hike-nav-more{max-height:calc(100dvh - 300px)}
+ .tool-sheet,#track-profile-panel{max-height:calc(100dvh - 140px)}
+}
+@media(min-width:1024px){#hike-panel{left:auto;width:560px;top:auto;bottom:16px;max-height:calc(100dvh - 32px)}}
+</style>
+<script>
+/* v69 導航中面板互斥補強＋旋轉反縮放變數同步
+   - 導航中按登山/量測/照片/座標/里程入口：擋下並提示（先停止導航），HUD 不被面板蓋
+   - 任何路徑讓登山面板/工具卡/軌跡剖面在導航中出現：一律收起（保證一次一個）
+   - nav-bearing 事件同步 CSS 變數，標記反縮放/反旋轉 */
+(function(){
+ var blocked={'hike-btn':1,'tool-measure-btn':1,'tool-photo-btn':1,'tool-coord-btn':1,'mileage-toggle-btn':1};
+ document.addEventListener('click',function(e){
+  if(!document.body.classList.contains('hike-nav-on'))return;
+  if(!e.target||!e.target.closest)return;
+  for(var id in blocked){if(e.target.closest('#'+id)){
+   e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();
+   if(window.showToast)window.showToast('🧭 導航中，先按「停止」再開此面板',3500);
+   return}}
+ },true);
+ function guard(id){
+  var el=document.getElementById(id);if(!el)return;
+  new MutationObserver(function(){
+   if(document.body.classList.contains('hike-nav-on')&&!el.classList.contains('hidden')){
+    el.classList.add('hidden');
+    if(id==='hike-panel'){var b=document.getElementById('hike-btn');if(b)b.classList.remove('active')}
+   }}).observe(el,{attributes:true,attributeFilter:['class']});
+ }
+ ['hike-panel','measure-sheet','photo-sheet','coord-sheet','track-profile-panel'].forEach(guard);
+ // 詳情展開時剖面暫隱，避免 HUD 變高壓住剖面（收起自動恢復，剖面開關狀態不變）
+ var hud=document.getElementById('hike-nav-hud'),prof=document.getElementById('hike-nav-bottom');
+ if(hud&&prof)new MutationObserver(function(){
+  prof.style.visibility=hud.classList.contains('expanded')?'hidden':'';
+ }).observe(hud,{attributes:true,attributeFilter:['class']});
+ function syncVars(){
+  var sc=window.__navScale||1,br=window.__navBearing||0;
+  document.body.style.setProperty('--nav-inv-scale',String(sc>0?1/sc:1));
+  document.body.style.setProperty('--nav-bearing-deg',br+'deg');
+ }
+ window.addEventListener('nav-bearing',syncVars);syncVars();
+ window.__v69NavGuard={blocked:Object.keys(blocked)};
+})();
+</script>
 </body>
 </html>
