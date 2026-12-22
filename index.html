@@ -11,7 +11,7 @@
   <link rel="manifest" href="manifest.webmanifest" />
   <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png" />
   <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png" />
-  <title>GPS 圖台（手機版 v43）— 街圖・定位・里程・軌跡</title>
+  <title>GPS 圖台（手機版 v44）— 街圖・定位・里程・軌跡</title>
 
   <link rel="preconnect" href="https://unpkg.com" crossorigin />
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
@@ -264,7 +264,7 @@
     }
 
     /* v44 手機介面：窄螢幕地圖全屏、側欄抽屜、觸控目標加大、安全區避讓。
-       桌機（lg 以上）不套用，版面與 v43 相同。 */
+       桌機（lg 以上）不套用，版面與 v44 相同。 */
     @media (max-width: 1023px) {
       html, body { height: 100dvh; }
       #sidebar { width: min(88vw, 360px); }
@@ -642,9 +642,9 @@
       <div class="min-w-0">
         <div class="flex items-center gap-2">
           <span class="text-lg">📍</span>
-          <h1 class="truncate text-sm font-bold tracking-tight text-white">GPS 圖台（手機版 v43）</h1>
+          <h1 class="truncate text-sm font-bold tracking-tight text-white">GPS 圖台（手機版 v44）</h1>
         </div>
-        <div class="mt-0.5 text-[11px] text-slate-400">街圖・定位・里程・軌跡（手機版 v43）</div>
+        <div class="mt-0.5 text-[11px] text-slate-400">街圖・定位・里程・軌跡（手機版 v44）</div>
       </div>
       <button id="sidebar-close-mobile" class="rounded-lg p-2 text-slate-400 hover:bg-slate-800 hover:text-white lg:hidden" title="收合選單">✕</button>
     </div>
@@ -1020,7 +1020,7 @@
       }
     }
 
-    // v43：複製/分享連結改走 go.html 轉跳頁，直接開 Google 地圖 App（避開 LINE 內建瀏覽器網頁版「繼續」提示）；
+    // v44：複製/分享連結改走 go.html 轉跳頁，直接開 Google 地圖 App（避開 LINE 內建瀏覽器網頁版「繼續」提示）；
     // v32/v34：分享複製格式（LINE 友善）：說明文字＋座標＋Google Maps 點位＋導航連結，
     // 別人貼上點開即可看位置、按導航直接規劃路線。
     function googleMapsPointUrl(lat, lng) {
@@ -6646,5 +6646,164 @@
       };
     })();
 </script>
+<!-- v44/v65 登山路徑高程剖面 -->
+<style>
+#hike-btn{position:absolute;right:12px;top:calc(314px + env(safe-area-inset-top,0px));z-index:880;width:52px;height:52px;border-radius:14px;border:1px solid #475569;background:rgba(15,23,42,.92);color:#e2e8f0;font-size:20px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;cursor:pointer}
+#hike-btn span{font-size:10px;font-weight:700}
+#hike-btn.active{background:rgba(22,101,52,.95);border-color:#4ade80;color:#fff}
+#hike-panel{position:absolute;left:8px;right:8px;bottom:calc(76px + env(safe-area-inset-bottom,0px));z-index:946;background:rgba(15,23,42,.97);border:1px solid #334155;border-radius:16px;color:#e2e8f0;padding:12px;max-height:52vh;overflow:auto;box-shadow:0 18px 50px rgba(0,0,0,.55)}
+#hike-panel.hidden{display:none}
+#hike-panel button{background:#1e293b;color:#e2e8f0;border:1px solid #475569;border-radius:9px;padding:7px 10px;font-weight:700;cursor:pointer}
+#hike-list button{display:block;width:100%;text-align:left;margin:5px 0}
+#hike-stats{font-size:13px;line-height:1.7}
+#hike-canvas{width:100%;height:150px;display:block;background:#020617;border-radius:10px;touch-action:none}
+@media(min-width:1024px){#hike-btn{top:150px}#hike-panel{left:auto;width:560px;bottom:16px}}
+</style>
+<button id="hike-btn" type="button" title="登山路徑：點地圖上的步道產出高程剖面">⛰️<span>登山</span></button>
+<div id="hike-panel" class="hidden">
+ <div style="display:flex;justify-content:space-between;align-items:center"><b>⛰️ 登山路徑高程</b><button id="hike-close">✕</button></div>
+ <div id="hike-msg" style="font-size:12.5px;color:#94a3b8;margin:6px 0">開啟後點地圖上（或附近）的登山步道</div>
+ <div id="hike-list"></div><div id="hike-stats"></div>
+ <canvas id="hike-canvas" width="1000" height="300" style="display:none"></canvas>
+ <div style="display:flex;gap:8px;margin-top:8px"><button id="hike-gpx" style="display:none">⬇ 匯出 GPX</button><button id="hike-clear" style="display:none">清除路徑</button></div>
+</div>
+<script>
+(function(){
+const btn=document.getElementById('hike-btn'),panel=document.getElementById('hike-panel'),msg=document.getElementById('hike-msg'),
+list=document.getElementById('hike-list'),stats=document.getElementById('hike-stats'),cv=document.getElementById('hike-canvas');
+let active=false,line=null,marker=null,current=null,samples=[];
+const toast=m=>{try{showToast(m,5000)}catch(e){msg.textContent=m}};
+const hav=(a,b)=>{const R=6371000,dLa=(b[0]-a[0])*Math.PI/180,dLo=(b[1]-a[1])*Math.PI/180,
+ x=Math.sin(dLa/2)**2+Math.cos(a[0]*Math.PI/180)*Math.cos(b[0]*Math.PI/180)*Math.sin(dLo/2)**2;return 2*R*Math.asin(Math.sqrt(x))};
+const lineLen=p=>p.reduce((s,q,i)=>i?s+hav(p[i-1],q):0,0);
+function distToLine(pt,p){let m=1e18;for(let i=1;i<p.length;i++){const a=p[i-1],b=p[i];
+ const t=Math.max(0,Math.min(1,((pt[0]-a[0])*(b[0]-a[0])+(pt[1]-a[1])*(b[1]-a[1]))/((b[0]-a[0])**2+(b[1]-a[1])**2||1e-12)));
+ m=Math.min(m,hav(pt,[a[0]+t*(b[0]-a[0]),a[1]+t*(b[1]-a[1])]))}return m}
+btn.onclick=()=>{active=!active;btn.classList.toggle('active',active);panel.classList.toggle('hidden',!active);
+ if(active)msg.textContent='點地圖上（或附近 300m 內）的登山步道';};
+document.getElementById('hike-close').onclick=()=>{active=false;btn.classList.remove('active');panel.classList.add('hidden')};
+document.getElementById('hike-clear').onclick=()=>{if(line)map.removeLayer(line);if(marker)map.removeLayer(marker);
+ line=marker=current=null;samples=[];stats.innerHTML='';cv.style.display='none';
+ document.getElementById('hike-gpx').style.display='none';document.getElementById('hike-clear').style.display='none';msg.textContent='點地圖上的登山步道'};
+map.getContainer().addEventListener('click',async e=>{
+ if(!active||e.target.closest('#hike-panel,#hike-btn'))return;
+ const ll=map.mouseEventToLatLng(e);e.stopPropagation();e.preventDefault();
+ panel.classList.remove('hidden');list.innerHTML='';stats.innerHTML='';cv.style.display='none';
+ msg.textContent='🔍 查詢附近登山路徑中…';
+ try{const cands=await queryTrails(ll.lat,ll.lng);
+  if(!cands.length){msg.textContent='⚠️ 附近 800m 找不到登山路徑，換個位置點步道本身再試';return}
+  msg.textContent='選一條路徑（依距離排序）：';
+  cands.slice(0,12).forEach(c=>{const b=document.createElement('button');
+   b.textContent=`${c.name}｜距點 ${Math.round(c.d)}m｜長 ${(c.len/1000).toFixed(2)}km`;
+   b.onclick=()=>selectTrail(c);list.appendChild(b)});
+ }catch(err){msg.textContent='⚠️ 路徑查詢失敗（Overpass 忙碌或無網路），稍後再試';}
+},true);
+async function queryTrails(lat,lng){
+ for(const r of [300,800]){
+  const q=`[out:json][timeout:25];(way(around:${r},${lat},${lng})[highway~"^(path|footway|track|steps)$"];relation(around:${r},${lat},${lng})[route~"hiking|foot"];);out geom;`;
+  let data=null;
+  for(const host of ['overpass-api.de','lz4.overpass-api.de','overpass.kumi.systems','overpass.private.coffee']){
+   try{const res=await fetch(`https://${host}/api/interpreter`,{method:'POST',
+     headers:{'Content-Type':'application/x-www-form-urlencoded'},body:'data='+encodeURIComponent(q)});
+    if(res.ok){data=await res.json();break}}catch(e){}}
+  if(!data)throw new Error('overpass');
+  const out=[];
+  for(const el of data.elements||[]){
+   let pts=[];
+   if(el.type==='way'&&el.geometry)pts=el.geometry.map(g=>[g.lat,g.lon]);
+   else if(el.type==='relation'&&el.members){ // members best-effort ordering
+     const segs=el.members.filter(m=>m.geometry).map(m=>m.geometry.map(g=>[g.lat,g.lon]));
+     pts=orderSegs(segs);}
+   if(pts.length<2)continue;
+   const t=el.tags||{};
+   out.push({name:t.name||t.ref||(el.type==='relation'?'登山路線（未命名）':'步道（未命名）'),
+     pts,len:lineLen(pts),d:distToLine([lat,lng],pts)});
+  }
+  if(out.length)return out.sort((a,b)=>a.d-b.d);
+ }
+ return [];
+}
+function orderSegs(segs){if(!segs.length)return[];const used=new Set([0]);let pts=segs[0].slice();
+ let grew=true;while(grew){grew=false;
+  for(let i=0;i<segs.length;i++){if(used.has(i))continue;const s=segs[i];
+   const head=pts[0],tail=pts[pts.length-1];
+   if(hav(tail,s[0])<60){pts=pts.concat(s.slice(1));used.add(i);grew=true}
+   else if(hav(tail,s[s.length-1])<60){pts=pts.concat(s.slice().reverse().slice(1));used.add(i);grew=true}
+   else if(hav(head,s[s.length-1])<60){pts=s.concat(pts.slice(1));used.add(i);grew=true}
+   else if(hav(head,s[0])<60){pts=s.slice().reverse().concat(pts.slice(1));used.add(i);grew=true}}}
+ return pts}
+function resample(pts,step){const out=[pts[0]];let acc=0;
+ for(let i=1;i<pts.length;i++){let a=pts[i-1],b=pts[i],seg=hav(a,b);
+  while(acc+seg>=step){const t=(step-acc)/seg;const p=[a[0]+t*(b[0]-a[0]),a[1]+t*(b[1]-a[1])];
+   out.push(p);a=p;seg=hav(a,b);acc=0}acc+=seg}
+ out.push(pts[pts.length-1]);return out}
+async function elevations(pts){
+ const out=[];
+ for(let i=0;i<pts.length;i+=100){const chunk=pts.slice(i,i+100);let got=null;
+  try{const loc=chunk.map(p=>p[0].toFixed(6)+','+p[1].toFixed(6)).join('|');
+   const r=await fetch('https://api.opentopodata.org/v1/srtm90m?locations='+encodeURIComponent(loc));
+   if(r.ok){const j=await r.json();if(j.results)got=j.results.map(x=>x.elevation)}}catch(e){}
+  if(!got){const la=chunk.map(p=>p[0].toFixed(6)).join(','),lo=chunk.map(p=>p[1].toFixed(6)).join(',');
+   const r=await fetch(`https://api.open-meteo.com/v1/elevation?latitude=${la}&longitude=${lo}`);
+   if(!r.ok)throw new Error('elev');const j=await r.json();got=j.elevation}
+  out.push(...got)}
+ return out}
+async function selectTrail(c){
+ list.innerHTML='';msg.textContent='⛰️ 取得高程中…';current=c;
+ if(line)map.removeLayer(line);
+ line=L.polyline(c.pts,{color:'#4ade80',weight:5,opacity:.95}).addTo(map);
+ map.fitBounds(line.getBounds(),{padding:[30,30]});
+ const step=Math.max(30,Math.min(50,c.len/300));
+ const pts=resample(c.pts,step);
+ try{const eles=await elevations(pts);
+  let dist=0;const sm=eles.map((v,i)=>{const w=eles.slice(Math.max(0,i-1),i+2);return w.reduce((a,b)=>a+b,0)/w.length});
+  samples=pts.map((p,i)=>{if(i)dist+=hav(pts[i-1],p);return{p,d:dist,e:sm[i]}});
+  let asc=0,desc=0,ref=sm[0];
+  for(const e of sm){if(e-ref>=3){asc+=e-ref;ref=e}else if(ref-e>=3){desc+=ref-e;ref=e}}
+  const emax=Math.max(...sm),emin=Math.min(...sm),km=dist/1000;
+  const hrs=km/5+asc/600,hh=Math.floor(hrs),mm=Math.round((hrs-hh)*60);
+  msg.textContent='';stats.innerHTML=`<b>${c.name}</b><br>距離 <b>${km.toFixed(2)} km</b>｜總爬升 <b style="color:#4ade80">▲ ${Math.round(asc)} m</b>｜總下降 <b style="color:#fda4af">▼ ${Math.round(desc)} m</b><br>最高 <b>${Math.round(emax)} m</b>｜最低 <b>${Math.round(emin)} m</b>｜預估時間約 <b>${hh} 小時 ${mm} 分</b>（Naismith）<br><span style="color:#94a3b8;font-size:11px">高程 SRTM 約 90m 解析度，±10m 級誤差，僅供規劃</span>`;
+  drawProfile();
+  document.getElementById('hike-gpx').style.display='';
+  document.getElementById('hike-clear').style.display='';
+ }catch(e){msg.textContent='⚠️ 高程資料取得失敗，稍後再選一次'}
+}
+function drawProfile(){
+ cv.style.display='block';const ctx=cv.getContext('2d'),W=cv.width,H=cv.height;
+ ctx.clearRect(0,0,W,H);if(samples.length<2)return;
+ const dmax=samples[samples.length-1].d,emin=Math.min(...samples.map(s=>s.e)),emax=Math.max(...samples.map(s=>s.e));
+ const pad=Math.max(20,(emax-emin)*.15),lo=emin-pad,hi=emax+pad;
+ const X=d=>40+d/dmax*(W-60),Y=e=>H-35-(e-lo)/(hi-lo)*(H-60);
+ ctx.strokeStyle='#334155';ctx.fillStyle='#94a3b8';ctx.font='22px sans-serif';
+ ctx.beginPath();ctx.moveTo(40,10);ctx.lineTo(40,H-35);ctx.lineTo(W-20,H-35);ctx.stroke();
+ ctx.fillText(Math.round(emax)+'m',2,Y(emax)+7);ctx.fillText(Math.round(emin)+'m',2,Y(emin)+7);
+ ctx.fillText((dmax/1000).toFixed(1)+'km',W-90,H-8);ctx.fillText('0',36,H-8);
+ ctx.beginPath();samples.forEach((s,i)=>i?ctx.lineTo(X(s.d),Y(s.e)):ctx.moveTo(X(s.d),Y(s.e)));
+ ctx.strokeStyle='#4ade80';ctx.lineWidth=3;ctx.stroke();
+ ctx.lineTo(X(dmax),H-35);ctx.lineTo(X(0),H-35);ctx.closePath();
+ ctx.fillStyle='rgba(74,222,128,.18)';ctx.fill();
+}
+function profilePoint(ev){if(!samples.length)return;const r=cv.getBoundingClientRect();
+ const x=(ev.touches?ev.touches[0].clientX:ev.clientX)-r.left;
+ const frac=Math.max(0,Math.min(1,(x/r.width*cv.width-40)/(cv.width-60)));
+ const target=frac*samples[samples.length-1].d;
+ let s=samples[0];for(const q of samples)if(Math.abs(q.d-target)<Math.abs(s.d-target))s=q;
+ if(marker)map.removeLayer(marker);
+ marker=L.circleMarker(s.p,{radius:8,color:'#fff',weight:2,fillColor:'#f97316',fillOpacity:1}).addTo(map)
+  .bindTooltip(`${(s.d/1000).toFixed(2)}km｜${Math.round(s.e)}m`,{permanent:true,direction:'top'}).openTooltip();
+ drawProfile();const ctx=cv.getContext('2d');
+ const dmax=samples[samples.length-1].d,X=40+s.d/dmax*(cv.width-60);
+ ctx.strokeStyle='#f97316';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(X,10);ctx.lineTo(X,cv.height-35);ctx.stroke()}
+cv.addEventListener('mousemove',profilePoint);cv.addEventListener('touchmove',profilePoint,{passive:true});
+cv.addEventListener('click',profilePoint);
+document.getElementById('hike-gpx').onclick=()=>{
+ if(!current)return;const esc=s=>s.replace(/[<>&]/g,'');
+ const trk=samples.map(s=>`<trkpt lat="${s.p[0].toFixed(6)}" lon="${s.p[1].toFixed(6)}"><ele>${Math.round(s.e)}</ele></trkpt>`).join('');
+ const gpx=`<?xml version="1.0" encoding="UTF-8"?>\n<gpx version="1.1" creator="GPS圖台"><trk><name>${esc(current.name)}</name><trkseg>${trk}</trkseg></trk></gpx>`;
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([gpx],{type:'application/gpx+xml'}));
+ a.download=current.name.replace(/[\\/:*?"<>|]/g,'_')+'.gpx';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000)};
+})();
+</script>
+
 </body>
 </html>
