@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>開啟 Google 地圖</title>
+<style>
+  body{margin:0;font-family:-apple-system,"PingFang TC","Microsoft JhengHei",sans-serif;background:#0f172a;color:#e2e8f0;
+       min-height:100dvh;display:flex;align-items:center;justify-content:center;padding:20px;box-sizing:border-box}
+  .card{width:min(360px,100%);text-align:center}
+  h1{font-size:19px;margin:0 0 8px}
+  p{font-size:13.5px;line-height:1.7;color:#94a3b8;margin:0 0 18px}
+  .coord{font-size:14px;color:#e2e8f0;margin-bottom:18px;word-break:break-all}
+  a.btn{display:block;padding:15px;border-radius:12px;text-decoration:none;font-weight:800;font-size:16px;margin-bottom:10px}
+  .app{background:#0284c7;color:#fff}
+  .web{background:#1e293b;color:#e2e8f0;border:1px solid #475569}
+</style>
+</head>
+<body>
+<div class="card">
+  <h1 id="title">📍 開啟 Google 地圖</h1>
+  <div class="coord" id="coord"></div>
+  <p id="msg">正在開啟 Google 地圖 App…<br>若沒有自動開啟，請點下方按鈕。</p>
+  <a class="btn app" id="appBtn" href="#">開啟 Google 地圖 App</a>
+  <a class="btn web" id="webBtn" href="#">開啟網頁版</a>
+</div>
+<script>
+(function () {
+  var q = new URLSearchParams(location.search);
+  var lat = parseFloat(q.get('lat')), lng = parseFloat(q.get('lng'));
+  var mode = q.get('mode') === 'nav' ? 'nav' : 'point';
+  var msg = document.getElementById('msg');
+  if (!isFinite(lat) || !isFinite(lng) || Math.abs(lat) > 90 || Math.abs(lng) > 180) {
+    msg.textContent = '⚠️ 連結缺少正確座標，無法開啟地圖。';
+    document.getElementById('appBtn').style.display = 'none';
+    document.getElementById('webBtn').style.display = 'none';
+    return;
+  }
+  var dest = lat.toFixed(6) + ',' + lng.toFixed(6);
+  document.getElementById('coord').textContent = dest;
+  document.getElementById('title').textContent = mode === 'nav' ? '🧭 Google 地圖導航' : '📍 Google 地圖點位';
+  var webUrl = mode === 'nav'
+    ? 'https://www.google.com/maps/dir/?api=1&destination=' + dest + '&travelmode=driving'
+    : 'https://www.google.com/maps/search/?api=1&query=' + dest;
+  var ua = navigator.userAgent || '';
+  var isIOS = /iPhone|iPad|iPod/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  var isAndroid = /Android/i.test(ua);
+  var appUrl;
+  if (isIOS) {
+    appUrl = mode === 'nav'
+      ? 'comgooglemaps://?saddr=&daddr=' + dest + '&directionsmode=driving'
+      : 'comgooglemaps://?q=' + dest;
+  } else if (isAndroid) {
+    var intentPath = mode === 'nav'
+      ? 'maps.google.com/maps?saddr=&daddr=' + dest
+      : 'maps.google.com/maps?q=' + dest;
+    appUrl = 'intent://' + intentPath
+      + '#Intent;scheme=https;package=com.google.android.apps.maps'
+      + ';S.browser_fallback_url=' + encodeURIComponent(webUrl) + ';end';
+  } else {
+    appUrl = webUrl;
+  }
+  document.getElementById('appBtn').href = appUrl;
+  document.getElementById('webBtn').href = webUrl;
+  if (!isIOS && !isAndroid) { location.replace(webUrl); return; }
+  var timer = setTimeout(function () {
+    if (!document.hidden) location.href = webUrl;
+  }, 2500);
+  var cancel = function () { clearTimeout(timer); };
+  document.addEventListener('visibilitychange', function () { if (document.hidden) cancel(); });
+  window.addEventListener('pagehide', cancel);
+  window.addEventListener('blur', cancel);
+  document.getElementById('appBtn').addEventListener('click', cancel);
+  document.getElementById('webBtn').addEventListener('click', cancel);
+  setTimeout(function () { location.href = appUrl; }, 60);
+})();
+</script>
+</body>
+</html>

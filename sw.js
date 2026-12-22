@@ -1,6 +1,6 @@
-// GPS 圖台手機版 v42 service worker：app shell 快取，圖磚走網路不快取
-const CACHE = 'gps-map-v42';
-const SHELL = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png'];
+// GPS 圖台手機版 v43 service worker：app shell 快取，圖磚走網路不快取
+const CACHE = 'gps-map-v43';
+const SHELL = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png', './go.html'];
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
