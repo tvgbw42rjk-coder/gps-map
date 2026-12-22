@@ -11,7 +11,7 @@
   <link rel="manifest" href="manifest.webmanifest" />
   <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png" />
   <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png" />
-  <title>GPS 圖台（手機版 v41）— 街圖・定位・里程・軌跡</title>
+  <title>GPS 圖台（手機版 v42）— 街圖・定位・里程・軌跡</title>
 
   <link rel="preconnect" href="https://unpkg.com" crossorigin />
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
@@ -642,9 +642,9 @@
       <div class="min-w-0">
         <div class="flex items-center gap-2">
           <span class="text-lg">📍</span>
-          <h1 class="truncate text-sm font-bold tracking-tight text-white">GPS 圖台（手機版 v41）</h1>
+          <h1 class="truncate text-sm font-bold tracking-tight text-white">GPS 圖台（手機版 v42）</h1>
         </div>
-        <div class="mt-0.5 text-[11px] text-slate-400">街圖・定位・里程・軌跡（手機版 v41）</div>
+        <div class="mt-0.5 text-[11px] text-slate-400">街圖・定位・里程・軌跡（手機版 v42）</div>
       </div>
       <button id="sidebar-close-mobile" class="rounded-lg p-2 text-slate-400 hover:bg-slate-800 hover:text-white lg:hidden" title="收合選單">✕</button>
     </div>
@@ -5951,7 +5951,7 @@
     // 深連結帶座標＋地籍圖套疊（DMAPS）開啟官方圖台，點該地查地號。
     function nlscCadDeepLink(lat, lng, zoom) {
       const z = Math.min(19, Math.max(16, Math.round(zoom || 18)));
-      return `https://maps.nlsc.gov.tw/go/${lng.toFixed(6)}/${lat.toFixed(6)}/${z}/EMAP/DMAPS`;
+      return `https://maps.nlsc.gov.tw/go/${lng.toFixed(6)}/${lat.toFixed(6)}/${z}/PHOTO2/DMAPS`;
     }
     function openNlscCad(lat, lng, toastMsg) {
       copyTextSafe(`${lat.toFixed(6)}, ${lng.toFixed(6)}`);
@@ -6227,8 +6227,8 @@
       var p = pts[pts.length - 1];
       var txt = p.lat.toFixed(6) + ', ' + p.lng.toFixed(6);
       if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).catch(function () {});
-      if (window.openExternalUrl) window.openExternalUrl('https://maps.nlsc.gov.tw/go/' + p.lng.toFixed(6) + '/' + p.lat.toFixed(6) + '/18/EMAP/DMAPS');
-      else window.open('https://maps.nlsc.gov.tw/go/' + p.lng.toFixed(6) + '/' + p.lat.toFixed(6) + '/18/EMAP/DMAPS', '_blank', 'noopener,noreferrer');
+      if (window.openExternalUrl) window.openExternalUrl('https://maps.nlsc.gov.tw/go/' + p.lng.toFixed(6) + '/' + p.lat.toFixed(6) + '/18/PHOTO2/DMAPS');
+      else window.open('https://maps.nlsc.gov.tw/go/' + p.lng.toFixed(6) + '/' + p.lat.toFixed(6) + '/18/PHOTO2/DMAPS', '_blank', 'noopener,noreferrer');
       if (window.showToast) showToast('📋 已複製座標，開啟測繪雲（已帶座標＋地籍圖套疊，點該地查地號）');
     });
     document.getElementById('measure-clear').addEventListener('click', function () {
