@@ -11,7 +11,7 @@
   <link rel="manifest" href="manifest.webmanifest" />
   <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png" />
   <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png" />
-  <title>GPS 圖台（手機版 v57）— 街圖・定位・里程・軌跡</title>
+  <title>GPS 圖台（手機版 v58）— 街圖・定位・里程・軌跡</title>
 
   <link rel="preconnect" href="https://unpkg.com" crossorigin />
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
@@ -642,9 +642,9 @@
       <div class="min-w-0">
         <div class="flex items-center gap-2">
           <span class="text-lg">📍</span>
-          <h1 class="truncate text-sm font-bold tracking-tight text-white">GPS 圖台（手機版 v57）</h1>
+          <h1 class="truncate text-sm font-bold tracking-tight text-white">GPS 圖台（手機版 v58）</h1>
         </div>
-        <div class="mt-0.5 text-[11px] text-slate-400">街圖・定位・里程・軌跡（手機版 v57）</div>
+        <div class="mt-0.5 text-[11px] text-slate-400">街圖・定位・里程・軌跡（手機版 v58）</div>
       </div>
       <button id="sidebar-close-mobile" class="rounded-lg p-2 text-slate-400 hover:bg-slate-800 hover:text-white lg:hidden" title="收合選單">✕</button>
     </div>
@@ -6731,12 +6731,18 @@
 #hike-nav-more{display:none;max-height:40vh;overflow:auto;border-top:1px solid #334155;margin-top:6px;padding-top:6px}
 #hike-nav-hud.expanded #hike-nav-more{display:block}
 #hike-nav-detail{font-size:13.5px;line-height:1.6;color:#cbd5e1}
-#hike-nav-bottom{position:absolute;left:8px;right:8px;bottom:calc(76px + env(safe-area-inset-bottom,0px));z-index:947;background:rgba(2,6,23,.92);border:1px solid #334155;border-radius:14px;color:#f8fafc;padding:5px 8px 4px;box-shadow:0 10px 30px rgba(0,0,0,.5);max-height:33dvh;box-sizing:border-box}
+#hike-nav-bottom{position:absolute;left:8px;right:8px;bottom:calc(76px + env(safe-area-inset-bottom,0px));z-index:947;background:rgba(2,6,23,.92);border:1px solid #334155;border-radius:14px;color:#f8fafc;padding:5px 8px 4px;box-shadow:0 10px 30px rgba(0,0,0,.5);max-height:24dvh;box-sizing:border-box}
+#hike-nav-seg-row{display:flex;align-items:center;gap:6px;margin-bottom:4px}
+#hike-nav-seg-row button{background:#1e293b;color:#e2e8f0;border:1px solid #475569;border-radius:8px;padding:4px 9px;font-size:12.5px;font-weight:800;cursor:pointer;flex:none;min-height:30px}
+#hike-nav-seg-row button:disabled{opacity:.35;cursor:default}
+#hike-nav-seg-home{background:#14532d!important;border-color:#4ade80!important;color:#bbf7d0!important}
+#hike-nav-seg-label{flex:1;min-width:0;text-align:center;font-size:12.5px;font-weight:800;color:#e2e8f0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#hike-nav-seg-label.preview{color:#fbbf24}
 body.hike-nav-on #geo-status-chip{display:none!important}
 #hike-nav-arrow{flex:none;width:58px;height:58px;border-radius:50%;background:#14532d;border:3px solid #4ade80;color:#fff;font-size:36px;font-weight:900;line-height:52px;text-align:center;transition:transform .25s ease;box-shadow:0 4px 14px rgba(0,0,0,.5)}
 #hike-nav-arrow.off{background:#7f1d1d;border-color:#f87171}
 #hike-nav-arrow.far{background:#075985;border-color:#38bdf8}
-#hike-nav-profile{width:100%;height:150px;height:clamp(110px,22dvh,calc(33dvh - 36px));display:block;background:#020617;border-radius:8px}
+#hike-nav-profile{width:100%;height:120px;height:clamp(84px,15dvh,150px);display:block;background:#020617;border-radius:8px}
 #hike-nav-profile-labels{display:flex;justify-content:space-between;gap:8px;font-size:12px;font-weight:800;color:#e2e8f0;margin-top:2px;white-space:nowrap}
 #map{transition:transform .15s linear;transform-origin:50% 50%}
 body.nav-rotating{background:#e8e4d8}
@@ -6792,7 +6798,13 @@ body.nav-rotating{background:#e8e4d8}
  </div>
 </div>
 <div id="hike-nav-bottom" class="hidden">
- <canvas id="hike-nav-profile" width="1000" height="320"></canvas>
+ <div id="hike-nav-seg-row">
+  <button id="hike-nav-seg-prev" type="button" title="預覽上一段剖面">◀ 上一段</button>
+  <span id="hike-nav-seg-label">本段 —</span>
+  <button id="hike-nav-seg-home" type="button" style="display:none">回到目前段</button>
+  <button id="hike-nav-seg-next" type="button" title="預覽下一段剖面">下一段 ▶</button>
+ </div>
+ <canvas id="hike-nav-profile" width="1000" height="240"></canvas>
  <div id="hike-nav-profile-labels"><span id="hike-nav-done">已走 —</span><span id="hike-nav-here">目前 —</span><span id="hike-nav-left">剩餘 —</span></div>
 </div>
 <script>
@@ -6808,11 +6820,12 @@ navSub=document.getElementById('hike-nav-sub'),navDetail=document.getElementById
 navWake=document.getElementById('hike-nav-wake'),navFollow=document.getElementById('hike-nav-follow'),
 navVoice=document.getElementById('hike-nav-voice'),navRotate=document.getElementById('hike-nav-rotate'),
 navProfileCv=document.getElementById('hike-nav-profile'),navDone=document.getElementById('hike-nav-done'),
-navHere=document.getElementById('hike-nav-here'),navLeft=document.getElementById('hike-nav-left'),navArrow=document.getElementById('hike-nav-arrow'),legend=document.getElementById('hike-legend'),offlineBadge=document.getElementById('hike-offline-badge');
+navHere=document.getElementById('hike-nav-here'),navLeft=document.getElementById('hike-nav-left'),navArrow=document.getElementById('hike-nav-arrow'),legend=document.getElementById('hike-legend'),offlineBadge=document.getElementById('hike-offline-badge'),
+navSegPrev=document.getElementById('hike-nav-seg-prev'),navSegNext=document.getElementById('hike-nav-seg-next'),navSegHome=document.getElementById('hike-nav-seg-home'),navSegLabel=document.getElementById('hike-nav-seg-label');
 let active=false,lines=[],marker=null,searchMarker=null,current=null,samples=[],wps=[],wpMarkers=[],busy=false,
     segments=[],routeSeq=0,routing=false,restored=false;
 const NAV_KEY='gps-hike-route-v1';
-const nav={routeLayers:[],farFit:false,on:false,watchId:null,wakeLock:null,startMs:0,lastD:null,lastMs:0,pace:0,offWarnMs:0,arrived:false,marker:null,lastKm:null,voiceMs:{},wasOff:false,turnWarned:false,bearing:null,bearingTimer:null,lastHeading:NaN};
+const nav={routeLayers:[],farFit:false,on:false,watchId:null,wakeLock:null,startMs:0,lastD:null,lastMs:0,pace:0,offWarnMs:0,arrived:false,marker:null,lastKm:null,voiceMs:{},wasOff:false,turnWarned:false,bearing:null,bearingTimer:null,lastHeading:NaN,profilePreview:null,profileCurSeg:null,lastNavD:0,lastNavE:null};
 const segCache=new Map();
 const hav=(a,b)=>{const R=6371000,dLa=(b[0]-a[0])*Math.PI/180,dLo=(b[1]-a[1])*Math.PI/180,
  x=Math.sin(dLa/2)**2+Math.cos(a[0]*Math.PI/180)*Math.cos(b[0]*Math.PI/180)*Math.sin(dLo/2)**2;return 2*R*Math.asin(Math.sqrt(x))};
@@ -7151,59 +7164,96 @@ async function navAcquireWake(){
 async function navReleaseWake(){try{if(nav.wakeLock)await nav.wakeLock.release()}catch(e){}nav.wakeLock=null}
 document.addEventListener('visibilitychange',()=>{if(nav.on&&!document.hidden)navAcquireWake()});
 navWake.onchange=()=>{if(navWake.checked)navAcquireWake();else navReleaseWake()};
-// v57 導航剖面分頁：只顯示目前所在的 500m 段（0–500、500–1000…），走過自動換下一段，不連續捲動
+// v58 導航剖面：500m 分段＋左右預覽；剖面線依實際高程資料繪製，不平滑（Max：線條是實際路況就不改）
 function navProfileWindow(total,curD){
  const d=Math.max(0,Math.min(total,curD||0));
  let start=Math.floor(d/500)*500;
  if(start>=total)start=Math.max(0,Math.floor((total-1)/500)*500); // 終點落在整段邊界時留在最後一段
  return{start,end:Math.min(total,start+500)};
 }
+function navProfileSegStart(total,start){
+ const last=Math.max(0,Math.floor(Math.max(0,total-1)/500)*500);
+ return Math.max(0,Math.min(last,Math.round((start||0)/500)*500));
+}
 function drawNavProfile(curD,curE){
  const sm=samples;if(!navProfileCv||sm.length<2)return;
  const ctx=navProfileCv.getContext('2d'),W=navProfileCv.width,H=navProfileCv.height;
  const total=sm[sm.length-1].d||1;
  const d=Math.max(0,Math.min(total,curD||0));
- const win=navProfileWindow(total,d),w0=win.start,w1=win.end,span=Math.max(1,w1-w0);
- // 本段取樣：邊界內插點＋段內原始點，確保剖面貼齊 500m 段起訖
- const ws=[{d:w0,e:navProfileAt(sm,w0)}];
- for(const q of sm)if(q.d>w0&&q.d<w1)ws.push(q);
- ws.push({d:w1,e:navProfileAt(sm,w1)});
- const emin=Math.min(...ws.map(q=>q.e)),emax=Math.max(...ws.map(q=>q.e));
- const pad=Math.max(15,(emax-emin)*.18),lo=emin-pad,hi=emax+pad;
- const X=dd=>46+(dd-w0)/span*(W-70),Y=e=>H-42-(e-lo)/(hi-lo)*(H-72);
+ nav.lastNavD=d;nav.lastNavE=curE;
+ const curWin=navProfileWindow(total,d);
+ // 目前段換頁時自動結束預覽，回到目前段
+ if(nav.profileCurSeg!==null&&nav.profileCurSeg!==curWin.start)nav.profilePreview=null;
+ nav.profileCurSeg=curWin.start;
+ if(nav.profilePreview!==null&&navProfileSegStart(total,nav.profilePreview)===curWin.start)nav.profilePreview=null;
+ const previewing=nav.profilePreview!==null;
+ const w0=previewing?navProfileSegStart(total,nav.profilePreview):curWin.start;
+ const w1=Math.min(total,w0+500),span=Math.max(1,w1-w0);
+ const lastSeg=navProfileSegStart(total,total);
+ if(navSegPrev)navSegPrev.disabled=w0<=0;
+ if(navSegNext)navSegNext.disabled=w0>=lastSeg;
+ if(navSegHome)navSegHome.style.display=previewing?'':'none';
+ if(navSegLabel){
+  navSegLabel.textContent=previewing
+   ?'👀 預覽段 '+(w0/1000).toFixed(1)+'–'+(w1/1000).toFixed(1)+' km（目前段 '+(curWin.start/1000).toFixed(1)+'–'+(curWin.end/1000).toFixed(1)+'）'
+   :'本段 '+(w0/1000).toFixed(1)+'–'+(w1/1000).toFixed(1)+' km';
+  navSegLabel.classList.toggle('preview',previewing);
+ }
+ // 原始高程範圍（標籤與刻度用實際值）
+ const raw=[{d:w0,e:navProfileAt(sm,w0)}];
+ for(const q of sm)if(q.d>w0&&q.d<w1)raw.push(q);
+ raw.push({d:w1,e:navProfileAt(sm,w1)});
+ const emin=Math.min(...raw.map(q=>q.e)),emax=Math.max(...raw.map(q=>q.e));
+ // 實際高程折線，不做平滑
+ const curve=raw;
+ const pad=Math.max(12,(emax-emin)*.16),lo=emin-pad,hi=emax+pad;
+ const X=dd=>46+(dd-w0)/span*(W-70),Y=e=>H-38-(e-lo)/(hi-lo)*(H-62);
  ctx.clearRect(0,0,W,H);
  ctx.fillStyle='rgba(74,222,128,.13)';ctx.beginPath();
- ws.forEach((q,i)=>i?ctx.lineTo(X(q.d),Y(q.e)):ctx.moveTo(X(q.d),Y(q.e)));
- ctx.lineTo(X(w1),H-42);ctx.lineTo(X(w0),H-42);ctx.closePath();ctx.fill();
- ctx.lineWidth=5;ctx.lineCap='round';
- for(let i=1;i<ws.length;i++){const a=ws[i-1],b=ws[i];
+ curve.forEach((q,i)=>i?ctx.lineTo(X(q.d),Y(q.e)):ctx.moveTo(X(q.d),Y(q.e)));
+ ctx.lineTo(X(w1),H-38);ctx.lineTo(X(w0),H-38);ctx.closePath();ctx.fill();
+ ctx.lineWidth=5;ctx.lineCap='round';ctx.lineJoin='round';
+ for(let i=1;i<curve.length;i++){const a=curve[i-1],b=curve[i];
   const g=b.d>a.d?(b.e-a.e)/(b.d-a.d)*100:0;
   ctx.beginPath();ctx.moveTo(X(a.d),Y(a.e));ctx.lineTo(X(b.d),Y(b.e));
   ctx.strokeStyle=gradeColor(g);ctx.stroke()}
  // 本段每 100m 刻度，標里程（km）
- ctx.strokeStyle='#334155';ctx.fillStyle='#94a3b8';ctx.font='26px sans-serif';ctx.lineWidth=1;
+ ctx.strokeStyle='#334155';ctx.fillStyle='#94a3b8';ctx.font='24px sans-serif';ctx.lineWidth=1;
  for(let dd=w0;dd<=w1+1;dd+=100){const x=X(Math.min(dd,w1));
-  ctx.beginPath();ctx.moveTo(x,H-42);ctx.lineTo(x,H-32);ctx.stroke();
+  ctx.beginPath();ctx.moveTo(x,H-38);ctx.lineTo(x,H-29);ctx.stroke();
   const t=(Math.min(dd,w1)/1000).toFixed(1)+'k';
-  ctx.fillText(t,Math.max(2,Math.min(W-60,x-22)),H-8)}
+  ctx.fillText(t,Math.max(2,Math.min(W-60,x-22)),H-7)}
  ctx.fillText(Math.round(emax)+'m',2,Y(emax)+7);
  ctx.fillText(Math.round(emin)+'m',2,Y(emin)+7);
- // 本段範圍標示
- ctx.fillStyle='#e2e8f0';ctx.font='bold 26px sans-serif';
- const seg='本段 '+(w0/1000).toFixed(1)+'–'+(w1/1000).toFixed(1)+' km';
- ctx.fillText(seg,W-ctx.measureText(seg).width-10,30);
- // 目前位置（在本段內移動，跨段自動換頁）
  const e=(curE!=null&&isFinite(curE))?curE:navProfileAt(sm,d);
- const x=X(d),y=Y(Math.max(lo,Math.min(hi,e)));
- ctx.strokeStyle='#38bdf8';ctx.lineWidth=3;
- ctx.beginPath();ctx.moveTo(x,14);ctx.lineTo(x,H-42);ctx.stroke();
- ctx.beginPath();ctx.arc(x,y,11,0,Math.PI*2);
- ctx.fillStyle='#2563eb';ctx.fill();ctx.lineWidth=4;ctx.strokeStyle='#fff';ctx.stroke();
+ if(d>=w0&&d<=w1){
+  const x=X(d),y=Y(Math.max(lo,Math.min(hi,e)));
+  ctx.strokeStyle='#38bdf8';ctx.lineWidth=3;
+  ctx.beginPath();ctx.moveTo(x,12);ctx.lineTo(x,H-38);ctx.stroke();
+  ctx.beginPath();ctx.arc(x,y,10,0,Math.PI*2);
+  ctx.fillStyle='#2563eb';ctx.fill();ctx.lineWidth=4;ctx.strokeStyle='#fff';ctx.stroke();
+ }else{
+  ctx.fillStyle='#fbbf24';ctx.font='bold 24px sans-serif';
+  const t='目前位置不在本段';
+  ctx.fillText(t,W-ctx.measureText(t).width-10,26);
+ }
  const rem=Math.max(0,total-d);
  if(navDone)navDone.textContent='已走 '+(d/1000).toFixed(2)+' km';
  if(navHere)navHere.textContent='📍 '+(d/1000).toFixed(2)+' km・'+Math.round(e)+' m';
  if(navLeft)navLeft.textContent='剩餘 '+(rem/1000).toFixed(2)+' km';
 }
+function navSegStep(dir){
+ if(samples.length<2)return;
+ const total=samples[samples.length-1].d;
+ const cur=navProfileWindow(total,nav.lastNavD).start;
+ const base=nav.profilePreview!==null?navProfileSegStart(total,nav.profilePreview):cur;
+ const target=navProfileSegStart(total,base+dir*500);
+ nav.profilePreview=(target===cur)?null:target;
+ drawNavProfile(nav.lastNavD,nav.lastNavE);
+}
+if(navSegPrev)navSegPrev.onclick=()=>navSegStep(-1);
+if(navSegNext)navSegNext.onclick=()=>navSegStep(1);
+if(navSegHome)navSegHome.onclick=()=>{nav.profilePreview=null;drawNavProfile(nav.lastNavD,nav.lastNavE)};
 // v54 地圖隨羅盤轉動：Leaflet 無原生 bearing，旋轉 #map 容器（文字跟著轉，屬已知限制）；
 // 離線魯地圖 MapLibre 用 bearing 同步（標籤保持正向）。轉動期間暫停拖曳避免座標錯位。
 try{navRotate.checked=localStorage.getItem('gps-hike-rotate')!=='0'}catch(e){}
@@ -7259,7 +7309,7 @@ function stopNav(showPanel=true){
  if(nav.watchId!==null&&navigator.geolocation)navigator.geolocation.clearWatch(nav.watchId);
  nav.watchId=null;navReleaseWake();
  if(nav.marker){map.removeLayer(nav.marker);nav.marker=null}
- clearNavRoute();navHud.classList.add('hidden');navBottom.classList.add('hidden');navHud.classList.remove('off','far','expanded');if(window.speechSynthesis)speechSynthesis.cancel();
+ nav.profilePreview=null;nav.profileCurSeg=null;clearNavRoute();navHud.classList.add('hidden');navBottom.classList.add('hidden');navHud.classList.remove('off','far','expanded');if(window.speechSynthesis)speechSynthesis.cancel();
  if(showPanel){active=true;btn.classList.add('active');panel.classList.remove('hidden');refresh()}}
 document.getElementById('hike-nav-stop').onclick=()=>stopNav(true);
 document.getElementById('hike-nav-expand').onclick=e=>{const ex=navHud.classList.toggle('expanded');e.target.textContent=ex?'收起▴':'詳情▾'};
@@ -7357,7 +7407,7 @@ function navUpdate(pos){
 navBtn.onclick=()=>{
  if(!current||samples.length<2)return;
  if(!navigator.geolocation){msg.textContent='⚠️ 此裝置不支援 GPS 定位';return}
- nav.on=true;window.__hikeNavActive=true;document.body.classList.add('hike-nav-on');try{map.closePopup()}catch(e){}nav.farFit=false;nav.arrived=false;nav.pace=0;nav.lastD=null;nav.startMs=Date.now();nav.offWarnMs=0;nav.lastKm=null;nav.voiceMs={};nav.wasOff=false;nav.turnWarned=false;speak('開始登山導航','start',0);
+ nav.on=true;window.__hikeNavActive=true;document.body.classList.add('hike-nav-on');try{map.closePopup()}catch(e){}nav.farFit=false;nav.profilePreview=null;nav.profileCurSeg=null;nav.arrived=false;nav.pace=0;nav.lastD=null;nav.startMs=Date.now();nav.offWarnMs=0;nav.lastKm=null;nav.voiceMs={};nav.wasOff=false;nav.turnWarned=false;speak('開始登山導航','start',0);
  active=false;btn.classList.remove('active');panel.classList.add('hidden');
  navHud.classList.remove('hidden','off','far','expanded');navBottom.classList.remove('hidden');
  document.getElementById('hike-nav-expand').textContent='詳情▾';drawNavRoute();
@@ -7369,7 +7419,7 @@ navBtn.onclick=()=>{
   e=>{navSub.textContent='⚠️ GPS 定位失敗，請允許位置權限並到戶外空曠處'},
   {enableHighAccuracy:true,maximumAge:2000,timeout:20000});
 };
-window.__hikeNavTest={navProfileWindow,navSnap,navProfileAt,navAhead,navBearingBetween,navAngleDiff,navPointAt,navTurnLabel,navNextTurn,navDirection,navEtaMin,gradeColor,steepestSegment,sunsetTime};
+window.__hikeNavTest={navProfileWindow,navProfileSegStart,navSnap,navProfileAt,navAhead,navBearingBetween,navAngleDiff,navPointAt,navTurnLabel,navNextTurn,navDirection,navEtaMin,gradeColor,steepestSegment,sunsetTime};
 // restore last computed route for offline navigation
 try{const saved=JSON.parse(localStorage.getItem(NAV_KEY)||'null');
  if(saved&&Array.isArray(saved.samples)&&saved.samples.length>=2){
