@@ -11,7 +11,7 @@
   <link rel="manifest" href="manifest.webmanifest" />
   <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png" />
   <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png" />
-  <title>GPS 圖台（手機版 v60）— 街圖・定位・里程・軌跡</title>
+  <title>GPS 圖台（手機版 v61）— 街圖・定位・里程・軌跡</title>
 
   <link rel="preconnect" href="https://unpkg.com" crossorigin />
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
@@ -642,9 +642,9 @@
       <div class="min-w-0">
         <div class="flex items-center gap-2">
           <span class="text-lg">📍</span>
-          <h1 class="truncate text-sm font-bold tracking-tight text-white">GPS 圖台（手機版 v60）</h1>
+          <h1 class="truncate text-sm font-bold tracking-tight text-white">GPS 圖台（手機版 v61）</h1>
         </div>
-        <div class="mt-0.5 text-[11px] text-slate-400">街圖・定位・里程・軌跡（手機版 v60）</div>
+        <div class="mt-0.5 text-[11px] text-slate-400">街圖・定位・里程・軌跡（手機版 v61）</div>
       </div>
       <button id="sidebar-close-mobile" class="rounded-lg p-2 text-slate-400 hover:bg-slate-800 hover:text-white lg:hidden" title="收合選單">✕</button>
     </div>
@@ -7264,7 +7264,7 @@ function drawNavProfile(curD,curE){
  }
  const rem=Math.max(0,total-d);
  if(navDone)navDone.textContent='已走 '+(d/1000).toFixed(2)+' km';
- if(navHere)navHere.textContent='📍 '+(d/1000).toFixed(2)+' km・'+Math.round(e)+' m';
+ if(navHere)navHere.textContent='📍 '+(d/1000).toFixed(2)+' km・'+(nav.far?'路線起點高程 ':'路線高程 ')+Math.round(nav.far?sm[0].e:e)+' m';
  if(navLeft)navLeft.textContent='剩餘 '+(rem/1000).toFixed(2)+' km';
 }
 function navSegStep(dir){
@@ -7394,7 +7394,7 @@ function navUpdate(pos){
  const rem=Math.max(0,total-snap.d),dest=sm[sm.length-1].p;
  const straight=hav(pos,dest),a100=navAhead(sm,snap.d,100);
  const gpsAlt=(pos.alt!=null&&isFinite(pos.alt))?Math.round(pos.alt)+' m':'—';
- const far=snap.off>1000,toStart=hav(pos,sm[0].p);
+ const far=snap.off>1000,toStart=hav(pos,sm[0].p);nav.far=far;
  let curHeading=NaN;
  try{if(typeof geoDisplayHeading==='function')curHeading=geoDisplayHeading()}catch(e){}
  if(!Number.isFinite(curHeading)&&pos.heading!=null&&isFinite(pos.heading)&&(pos.speed==null||pos.speed>0.5))curHeading=pos.heading;
@@ -7417,13 +7417,13 @@ function navUpdate(pos){
   ?`下個轉彎 ${fmtDist(dir.nextTurn.dist)} 後${dir.nextTurn.label}（方位 ${Math.round(dir.nextTurn.bearing)}°）`
   :'前方無明顯轉彎';
  navSub.innerHTML=far
-  ?`${navTurnLabel(startRel)}前往起點｜起點方位 ${Math.round(startBearing)}°<br>全程 ${fmtDist(total)}｜起點高程 ${Math.round(sm[0].e)} m`
-  :`<b style="font-size:16px;color:#4ade80">${dir.label}</b>｜路線方位 ${Math.round(dir.routeBearing)}°｜高程 <b>${Math.round(snap.e)} m</b><br>`+
+  ?`${navTurnLabel(startRel)}前往起點｜起點方位 ${Math.round(startBearing)}°<br>全程 ${fmtDist(total)}｜路線起點高程 ${Math.round(sm[0].e)} m｜你目前GPS高程 ${gpsAlt}`
+  :`<b style="font-size:16px;color:#4ade80">${dir.label}</b>｜路線方位 ${Math.round(dir.routeBearing)}°｜路線高程 <b>${Math.round(snap.e)} m</b><br>`+
    `前方100m <b style="color:#4ade80">▲${Math.round(a100.asc)}m</b> <b style="color:#fda4af">▼${Math.round(a100.desc)}m</b>｜${turnTxt}｜約 ${fmtEta(navEtaMin(sm,snap.d,nav.pace))}`;
  navDetail.innerHTML=
   `前方 100m：<b style="color:#4ade80">▲${Math.round(a100.asc)}m</b> <b style="color:#fda4af">▼${Math.round(a100.desc)}m</b>（淨 ${a100.delta>=0?'+':''}${Math.round(a100.delta)}m）<br>`+
   `行走方向：${far?navTurnLabel(startRel)+'前往起點（方位 '+Math.round(startBearing)+'°）':dir.label+'（路線方位 '+Math.round(dir.routeBearing)+'°）'}｜${turnTxt}<br>`+
-  `已走 ${fmtDist(snap.d)}｜目前高程 ${Math.round(snap.e)} m｜GPS 高程 ${gpsAlt}｜距目的地 沿線 ${fmtDist(rem)}・直線 ${fmtDist(straight)}｜預估剩餘 ${fmtEta(navEtaMin(sm,snap.d,nav.pace))}<br>`+
+  `已走 ${fmtDist(snap.d)}｜${far?'路線起點高程 '+Math.round(sm[0].e)+' m':'路線高程 '+Math.round(snap.e)+' m'}｜你目前GPS高程 ${gpsAlt}｜距目的地 沿線 ${fmtDist(rem)}・直線 ${fmtDist(straight)}｜預估剩餘 ${fmtEta(navEtaMin(sm,snap.d,nav.pace))}<br>`+
   (far?`📍 尚未到達路線起點（距起點 ${fmtDist(toStart)}），到起點附近自動開始導航提示`
    :snap.off>50?`<b style="color:#f87171">⚠️ 已偏離路線 ${Math.round(snap.off)} m，請回到路徑</b>`
    :`偏離路線 ${Math.round(snap.off)} m`) +
