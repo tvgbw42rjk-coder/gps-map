@@ -11,7 +11,7 @@
   <link rel="manifest" href="manifest.webmanifest" />
   <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png" />
   <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png" />
-  <title>GPS 圖台（手機版 v69）— 街圖・定位・里程・軌跡</title>
+  <title>GPS 圖台（手機版 v70）— 街圖・定位・里程・軌跡</title>
 
   <link rel="preconnect" href="https://unpkg.com" crossorigin />
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
@@ -635,18 +635,18 @@
 
 
   <!-- 行動裝置側邊欄遮罩 -->
-  <div id="mobile-overlay" class="fixed inset-0 z-[1040] hidden bg-black/60 backdrop-blur-xs lg:hidden"></div>
+  <div id="mobile-overlay" class="fixed inset-0 z-[1040] hidden bg-black/60 lg:hidden"></div>
 
   <!-- 左側控制側邊欄 -->
-  <aside id="sidebar" class="fixed inset-y-0 left-0 z-[1050] flex w-[340px] max-w-[90vw] flex-col border-r border-slate-700/80 bg-slate-900/95 shadow-2xl backdrop-blur-md transition-transform duration-200 lg:static lg:translate-x-0 -translate-x-full">
+  <aside id="sidebar" class="fixed inset-y-0 left-0 z-[1050] flex w-[340px] max-w-[90vw] flex-col border-r border-slate-700/80 bg-slate-900/95 shadow-2xl transition-transform duration-200 lg:static lg:translate-x-0 -translate-x-full">
     <!-- 頂部標題列 -->
     <div id="sidebar-header" class="flex items-center justify-between border-b border-slate-700/80 px-4 py-3 bg-slate-900">
       <div class="min-w-0">
         <div class="flex items-center gap-2">
           <span class="text-lg">📍</span>
-          <h1 class="truncate text-sm font-bold tracking-tight text-white">GPS 圖台（手機版 v69）</h1>
+          <h1 class="truncate text-sm font-bold tracking-tight text-white">GPS 圖台（手機版 v70）</h1>
         </div>
-        <div class="mt-0.5 text-[11px] text-slate-400">街圖・定位・里程・軌跡（手機版 v69）</div>
+        <div class="mt-0.5 text-[11px] text-slate-400">街圖・定位・里程・軌跡（手機版 v70）</div>
       </div>
       <button id="sidebar-close-mobile" class="rounded-lg p-2 text-slate-400 hover:bg-slate-800 hover:text-white lg:hidden" title="收合選單">✕</button>
     </div>
@@ -752,7 +752,7 @@
     <div id="map" class="h-full w-full z-0"></div>
 
     <!-- 軌跡剖面浮動面板 -->
-    <div id="track-profile-panel" class="hidden absolute bottom-3 left-3 right-3 sm:left-auto sm:right-3 sm:w-[560px] z-[900] rounded-xl border border-orange-700/60 bg-slate-900/95 shadow-2xl backdrop-blur-md p-2.5 space-y-1.5">
+    <div id="track-profile-panel" class="hidden absolute bottom-3 left-3 right-3 sm:left-auto sm:right-3 sm:w-[560px] z-[900] rounded-xl border border-orange-700/60 bg-slate-900/95 shadow-2xl p-2.5 space-y-1.5">
       <div class="flex items-center gap-1.5">
         <span class="text-[11.5px] font-bold text-orange-300 truncate flex-1" id="track-profile-title">🥾 軌跡剖面</span>
         <button id="track-profile-maxbtn" class="rounded bg-slate-800 px-1.5 py-0.5 text-[10px] text-amber-300 hover:bg-slate-700" title="定位最高點">▲最高</button>
@@ -767,11 +767,11 @@
     <!-- 頂部浮動工具列：行動版展開鈕 + 國道百公尺里程直達定位 -->
     <div id="map-top-bar" class="pointer-events-none absolute top-3 left-3 right-3 z-[900] flex flex-wrap items-start gap-2">
       <!-- 行動版選單按鈕 -->
-      <button id="sidebar-toggle-btn" aria-label="開啟工具列" title="工具列" class="pointer-events-auto flex lg:hidden items-center justify-center rounded-xl border border-slate-600 bg-slate-900/92 px-3 py-2 text-xs font-bold text-white shadow-lg backdrop-blur-md hover:bg-slate-800">☰</button>
+      <button id="sidebar-toggle-btn" aria-label="開啟工具列" title="工具列" class="pointer-events-auto flex lg:hidden items-center justify-center rounded-xl border border-slate-600 bg-slate-900/92 px-3 py-2 text-xs font-bold text-white shadow-lg hover:bg-slate-800">☰</button>
       <button id="mileage-toggle-btn" type="button" aria-expanded="false" title="國道里程定位" class="pointer-events-auto">🛣️ 里程</button>
 
       <!-- 🛣️ 國道百公尺里程定位與內插列 -->
-      <div id="mileage-toolbar" class="pointer-events-auto flex flex-wrap items-center gap-1.5 rounded-xl border border-slate-600/90 bg-slate-900/92 px-2.5 py-1.5 shadow-xl backdrop-blur-md">
+      <div id="mileage-toolbar" class="pointer-events-auto flex flex-wrap items-center gap-1.5 rounded-xl border border-slate-600/90 bg-slate-900/92 px-2.5 py-1.5 shadow-xl">
         <span class="hidden sm:inline text-xs font-bold text-emerald-400 mr-0.5">🛣️ 里程</span>
         <select id="ml-route-select" class="rounded-lg border border-slate-600 bg-slate-800 px-2 py-1 text-xs font-bold text-white focus:border-emerald-400 focus:outline-none">
           <option value="國1">國1 (南北)</option>
@@ -904,7 +904,7 @@
     <div id="embed-notice" class="hidden"><button type="button" id="embed-notice-close">✕</button>⚠️ 此頁目前嵌在其他頁面（App/分享頁）裡開啟，定位權限可能被嵌入頁擋下、不會跳詢問。請用<b>直接的 HTTPS 連結</b>在手機瀏覽器開啟再按「定位」。</div>
 
     <!-- v44 目前位置里程標籤（定位後顯示） -->
-    <div id="geo-status-chip" title="點一下展開／收合" class="hidden absolute bottom-16 left-3 z-[860] max-w-[calc(100vw-24px)] rounded-lg border border-sky-500/50 bg-slate-900/90 px-2.5 py-1.5 text-[11px] font-semibold text-sky-200 shadow-lg backdrop-blur-md"></div>
+    <div id="geo-status-chip" title="點一下展開／收合" class="hidden absolute bottom-16 left-3 z-[860] max-w-[calc(100vw-24px)] rounded-lg border border-sky-500/50 bg-slate-900/90 px-2.5 py-1.5 text-[11px] font-semibold text-sky-200 shadow-lg"></div>
 
     <button id="geo-black-btn" type="button" class="hidden" title="黑屏省電：螢幕保持開啟但全黑，記錄不中斷；點黑屏回到地圖">🌑 黑屏省電</button>
     <div id="geo-black-overlay" role="button" aria-label="黑屏省電中，點一下回到地圖">
@@ -965,20 +965,20 @@
     </div>
 
     <!-- v44 手機底部操作列（桌機隱藏） -->
-    <div id="mobile-action-bar" class="absolute bottom-0 left-0 right-0 z-[950] flex lg:hidden items-stretch gap-1.5 border-t border-slate-700/80 bg-slate-900/95 px-2 pt-2 pb-2 backdrop-blur-md">
+    <div id="mobile-action-bar" class="absolute bottom-0 left-0 right-0 z-[950] flex lg:hidden items-stretch gap-1.5 border-t border-slate-700/80 bg-slate-900/95 px-2 pt-2 pb-2">
       <button id="mbar-locate" class="flex-1 min-h-[54px] rounded-xl bg-sky-600 px-1 text-sm font-bold text-white active:bg-sky-500">◎ 定位</button>
       <button id="mbar-follow" class="flex-1 min-h-[54px] rounded-xl bg-slate-700 px-1 text-sm font-bold text-white active:bg-slate-600">🎯 跟隨</button>
       <button id="mbar-record" class="flex-1 min-h-[54px] rounded-xl bg-rose-600 px-1 text-sm font-bold text-white active:bg-rose-500">⏺ 記錄</button>
     </div>
 
     <!-- 右下角即時座標與里程 HUD -->
-    <div id="map-coord-hud" class="pointer-events-none absolute bottom-3 right-3 z-[850] rounded-lg border border-slate-700/80 bg-slate-900/85 px-2.5 py-1 text-[11px] font-mono text-slate-300 shadow-lg backdrop-blur-md">
+    <div id="map-coord-hud" class="pointer-events-none absolute bottom-3 right-3 z-[850] rounded-lg border border-slate-700/80 bg-slate-900/85 px-2.5 py-1 text-[11px] font-mono text-slate-300 shadow-lg">
       移動滑鼠檢視座標｜右鍵可內插國道里程與開街景
     </div>
   </main>
 
   <!-- 自訂確認對話框（絕不使用原生 alert/confirm） -->
-  <div id="confirm-modal" class="modal-backdrop fixed inset-0 z-[2400] items-center justify-center bg-black/75 p-4 backdrop-blur-xs">
+  <div id="confirm-modal" class="modal-backdrop fixed inset-0 z-[2400] items-center justify-center bg-black/75 p-4">
     <div class="w-full max-w-sm rounded-2xl border border-slate-700 bg-slate-900 p-5 shadow-2xl space-y-3">
       <h3 id="confirm-title" class="text-sm font-bold text-white">確認操作</h3>
       <p id="confirm-message" class="text-xs text-slate-300 leading-relaxed"></p>
@@ -8155,6 +8155,79 @@ body.nav-rotating .hike-wp{rotate:var(--nav-bearing-deg,0deg)}
  }
  window.addEventListener('nav-bearing',syncVars);syncVars();
  window.__v69NavGuard={blocked:Object.keys(blocked)};
+})();
+</script>
+
+<!-- v70 修正（Max 截圖：圖層按鈕打不開、登山面板透明/模糊、頂列按鈕消失） -->
+<style>
+/* 1) 全面移除 backdrop-filter：iOS PWA 上會造成面板透明/整片模糊，且平移重繪昂貴 */
+*,*::before,*::after{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+/* 2) 所有面板/卡片/HUD 一律實心不透明底色，容器底色覆蓋整個面板（含 sticky 標題/底部列） */
+#sidebar,#layers-panel,#tracks-panel,#basemap-menu,#hike-panel,#hike-nav-hud,#hike-nav-bottom,
+.tool-sheet,#track-profile-panel,#mileage-toolbar,#geo-status-chip,#map-coord-hud,#embed-notice,
+#confirm-modal>div,#pwa-modal .card,.leaflet-popup-content-wrapper,.leaflet-popup-tip{
+ background:#0f172a!important;background-color:#0f172a!important;opacity:1!important}
+#hike-panel>div:first-child,#hike-panel>div:nth-last-child(2){
+ background:#0f172a!important;background-color:#0f172a!important;opacity:1!important}
+#layers-panel .lp-row,#tracks-panel .lp-row,#photo-list .ph-row{background:#1e293b!important;opacity:1!important}
+#mobile-action-bar{background:#0f172a!important;opacity:1!important}
+/* 3) 頂列永遠可見：固定定位、最高層級（低於密碼門/黑屏/toast）、不被遮罩或面板蓋住 */
+#map-top-bar{position:fixed!important;z-index:1070!important;display:flex!important;visibility:visible!important;opacity:1!important;pointer-events:none}
+#map-top-bar button,#map-top-bar #mileage-toolbar{pointer-events:auto}
+#basemap-menu-wrap{position:fixed!important;z-index:1070!important;display:flex!important;visibility:visible!important;opacity:1!important;pointer-events:auto}
+#tracks-btn,#layers-btn,#basemap-btn,#sidebar-toggle-btn,#mileage-toggle-btn{
+ visibility:visible!important;opacity:1!important;background:#0f172a!important;pointer-events:auto!important;flex:none}
+#layers-panel,#tracks-panel,#basemap-menu{z-index:1071!important;pointer-events:auto!important}
+/* 遮罩只在側欄開啟時存在，且永遠低於頂列，不擋圖層/軌跡/底圖按鈕 */
+#mobile-overlay{z-index:1040!important;background:rgba(0,0,0,.6)!important}
+</style>
+<script>
+/* v70 面板開關回歸修正：
+   - 側欄遮罩殘留時會擋住頂列點擊（z1040 > 底圖列 z960）：任何入口點擊先關側欄+遮罩，
+     遮罩本身點一下也關閉（原本無 handler，開了就卡住）。
+   - 圖層/軌跡/底圖按鈕重綁 robust handler：先清遮罩、互斥關其他面板、再切換自己；
+     render 若出錯仍顯示面板與錯誤訊息，不再「按了沒反應」。 */
+(function(){
+ function $(id){return document.getElementById(id)}
+ function closeSidebar(){
+  var sb=$('sidebar');if(sb&&window.innerWidth<1024)sb.classList.add('-translate-x-full');
+  var ov=$('mobile-overlay');if(ov)ov.classList.add('hidden');
+ }
+ var ov=$('mobile-overlay');
+ if(ov)ov.addEventListener('click',closeSidebar);
+ var entries=['basemap-btn','layers-btn','tracks-btn','mileage-toggle-btn','tool-measure-btn','tool-photo-btn','tool-coord-btn','hike-btn'];
+ document.addEventListener('click',function(e){
+  if(!e.target||!e.target.closest)return;
+  for(var i=0;i<entries.length;i++){if(e.target.closest('#'+entries[i])){closeSidebar();return}}
+ },true);
+ function togglePanel(panelId,btnId,renderFn){
+  var panel=$(panelId),btn=$(btnId);if(!panel||!btn)return;
+  var willOpen=panel.classList.contains('hidden');
+  closeSidebar();
+  ['layers-panel','tracks-panel','basemap-menu'].forEach(function(id){
+   if(id!==panelId){var el=$(id);if(el)el.classList.add('hidden')}});
+  ['layers-btn','tracks-btn','basemap-btn'].forEach(function(id){
+   if(id!==btnId){var el=$(id);if(el)el.setAttribute('aria-expanded','false')}});
+  if(window.innerWidth<1024&&typeof setMileageToolbar==='function'){try{setMileageToolbar(false)}catch(e){}}
+  panel.classList.toggle('hidden',!willOpen);
+  btn.setAttribute('aria-expanded',willOpen?'true':'false');
+  if(willOpen&&renderFn){
+   try{renderFn()}catch(err){
+    panel.innerHTML='<div style="padding:12px;color:#fca5a5;font-size:13px;line-height:1.6">面板載入出錯：'+
+     String(err&&err.message||err).replace(/</g,'&lt;')+'<br>請重新整理頁面再試。</div>';
+   }
+  }
+ }
+ var lb=$('layers-btn');
+ if(lb)lb.onclick=function(e){e.stopPropagation();togglePanel('layers-panel','layers-btn',
+   typeof renderLayerPanel==='function'?renderLayerPanel:null)};
+ var tb=$('tracks-btn');
+ if(tb)tb.onclick=function(e){e.stopPropagation();togglePanel('tracks-panel','tracks-btn',
+   typeof renderTrackPanel==='function'?renderTrackPanel:null)};
+ var bb=$('basemap-btn');
+ if(bb)bb.onclick=function(e){e.stopPropagation();togglePanel('basemap-menu','basemap-btn',function(){
+   if(window.__rudyOffline&&window.__rudyOffline.refreshUi)window.__rudyOffline.refreshUi()})};
+ window.__v70PanelFix={togglePanel:togglePanel,closeSidebar:closeSidebar};
 })();
 </script>
 </body>
