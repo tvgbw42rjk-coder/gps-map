@@ -11,7 +11,7 @@
   <link rel="manifest" href="manifest.webmanifest" />
   <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png" />
   <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png" />
-  <title>GPS 圖台（手機版 v56）— 街圖・定位・里程・軌跡</title>
+  <title>GPS 圖台（手機版 v57）— 街圖・定位・里程・軌跡</title>
 
   <link rel="preconnect" href="https://unpkg.com" crossorigin />
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
@@ -642,9 +642,9 @@
       <div class="min-w-0">
         <div class="flex items-center gap-2">
           <span class="text-lg">📍</span>
-          <h1 class="truncate text-sm font-bold tracking-tight text-white">GPS 圖台（手機版 v56）</h1>
+          <h1 class="truncate text-sm font-bold tracking-tight text-white">GPS 圖台（手機版 v57）</h1>
         </div>
-        <div class="mt-0.5 text-[11px] text-slate-400">街圖・定位・里程・軌跡（手機版 v56）</div>
+        <div class="mt-0.5 text-[11px] text-slate-400">街圖・定位・里程・軌跡（手機版 v57）</div>
       </div>
       <button id="sidebar-close-mobile" class="rounded-lg p-2 text-slate-400 hover:bg-slate-800 hover:text-white lg:hidden" title="收合選單">✕</button>
     </div>
@@ -7151,35 +7151,50 @@ async function navAcquireWake(){
 async function navReleaseWake(){try{if(nav.wakeLock)await nav.wakeLock.release()}catch(e){}nav.wakeLock=null}
 document.addEventListener('visibilitychange',()=>{if(nav.on&&!document.hidden)navAcquireWake()});
 navWake.onchange=()=>{if(navWake.checked)navAcquireWake();else navReleaseWake()};
-// v54 導航迷你剖面：目前位置＋公里刻度＋已走/剩餘里程，坡度色沿用 gradeColor
+// v57 導航剖面分頁：只顯示目前所在的 500m 段（0–500、500–1000…），走過自動換下一段，不連續捲動
+function navProfileWindow(total,curD){
+ const d=Math.max(0,Math.min(total,curD||0));
+ let start=Math.floor(d/500)*500;
+ if(start>=total)start=Math.max(0,Math.floor((total-1)/500)*500); // 終點落在整段邊界時留在最後一段
+ return{start,end:Math.min(total,start+500)};
+}
 function drawNavProfile(curD,curE){
  const sm=samples;if(!navProfileCv||sm.length<2)return;
  const ctx=navProfileCv.getContext('2d'),W=navProfileCv.width,H=navProfileCv.height;
  const total=sm[sm.length-1].d||1;
- const emin=Math.min(...sm.map(q=>q.e)),emax=Math.max(...sm.map(q=>q.e));
- const pad=Math.max(20,(emax-emin)*.15),lo=emin-pad,hi=emax+pad;
- const X=d=>46+d/total*(W-70),Y=e=>H-42-(e-lo)/(hi-lo)*(H-72);
+ const d=Math.max(0,Math.min(total,curD||0));
+ const win=navProfileWindow(total,d),w0=win.start,w1=win.end,span=Math.max(1,w1-w0);
+ // 本段取樣：邊界內插點＋段內原始點，確保剖面貼齊 500m 段起訖
+ const ws=[{d:w0,e:navProfileAt(sm,w0)}];
+ for(const q of sm)if(q.d>w0&&q.d<w1)ws.push(q);
+ ws.push({d:w1,e:navProfileAt(sm,w1)});
+ const emin=Math.min(...ws.map(q=>q.e)),emax=Math.max(...ws.map(q=>q.e));
+ const pad=Math.max(15,(emax-emin)*.18),lo=emin-pad,hi=emax+pad;
+ const X=dd=>46+(dd-w0)/span*(W-70),Y=e=>H-42-(e-lo)/(hi-lo)*(H-72);
  ctx.clearRect(0,0,W,H);
  ctx.fillStyle='rgba(74,222,128,.13)';ctx.beginPath();
- sm.forEach((q,i)=>i?ctx.lineTo(X(q.d),Y(q.e)):ctx.moveTo(X(q.d),Y(q.e)));
- ctx.lineTo(X(total),H-42);ctx.lineTo(X(0),H-42);ctx.closePath();ctx.fill();
+ ws.forEach((q,i)=>i?ctx.lineTo(X(q.d),Y(q.e)):ctx.moveTo(X(q.d),Y(q.e)));
+ ctx.lineTo(X(w1),H-42);ctx.lineTo(X(w0),H-42);ctx.closePath();ctx.fill();
  ctx.lineWidth=5;ctx.lineCap='round';
- for(let i=1;i<sm.length;i++){const a=sm[i-1],b=sm[i];
+ for(let i=1;i<ws.length;i++){const a=ws[i-1],b=ws[i];
   const g=b.d>a.d?(b.e-a.e)/(b.d-a.d)*100:0;
   ctx.beginPath();ctx.moveTo(X(a.d),Y(a.e));ctx.lineTo(X(b.d),Y(b.e));
   ctx.strokeStyle=gradeColor(g);ctx.stroke()}
- // 公里刻度：依總長選間距，避免標籤擠爆
- const step=total<=3000?500:total<=8000?1000:total<=20000?2000:5000;
+ // 本段每 100m 刻度，標里程（km）
  ctx.strokeStyle='#334155';ctx.fillStyle='#94a3b8';ctx.font='26px sans-serif';ctx.lineWidth=1;
- for(let d=0;d<=total+1;d+=step){const x=X(Math.min(d,total));
+ for(let dd=w0;dd<=w1+1;dd+=100){const x=X(Math.min(dd,w1));
   ctx.beginPath();ctx.moveTo(x,H-42);ctx.lineTo(x,H-32);ctx.stroke();
-  const t=(d/1000).toFixed(step<1000?1:0)+'k';
-  ctx.fillText(t,Math.max(2,Math.min(W-52,x-16)),H-8)}
+  const t=(Math.min(dd,w1)/1000).toFixed(1)+'k';
+  ctx.fillText(t,Math.max(2,Math.min(W-60,x-22)),H-8)}
  ctx.fillText(Math.round(emax)+'m',2,Y(emax)+7);
  ctx.fillText(Math.round(emin)+'m',2,Y(emin)+7);
- // 目前位置
- const d=Math.max(0,Math.min(total,curD||0)),e=(curE!=null&&isFinite(curE))?curE:navProfileAt(sm,d);
- const x=X(d),y=Y(e);
+ // 本段範圍標示
+ ctx.fillStyle='#e2e8f0';ctx.font='bold 26px sans-serif';
+ const seg='本段 '+(w0/1000).toFixed(1)+'–'+(w1/1000).toFixed(1)+' km';
+ ctx.fillText(seg,W-ctx.measureText(seg).width-10,30);
+ // 目前位置（在本段內移動，跨段自動換頁）
+ const e=(curE!=null&&isFinite(curE))?curE:navProfileAt(sm,d);
+ const x=X(d),y=Y(Math.max(lo,Math.min(hi,e)));
  ctx.strokeStyle='#38bdf8';ctx.lineWidth=3;
  ctx.beginPath();ctx.moveTo(x,14);ctx.lineTo(x,H-42);ctx.stroke();
  ctx.beginPath();ctx.arc(x,y,11,0,Math.PI*2);
@@ -7354,7 +7369,7 @@ navBtn.onclick=()=>{
   e=>{navSub.textContent='⚠️ GPS 定位失敗，請允許位置權限並到戶外空曠處'},
   {enableHighAccuracy:true,maximumAge:2000,timeout:20000});
 };
-window.__hikeNavTest={navSnap,navProfileAt,navAhead,navBearingBetween,navAngleDiff,navPointAt,navTurnLabel,navNextTurn,navDirection,navEtaMin,gradeColor,steepestSegment,sunsetTime};
+window.__hikeNavTest={navProfileWindow,navSnap,navProfileAt,navAhead,navBearingBetween,navAngleDiff,navPointAt,navTurnLabel,navNextTurn,navDirection,navEtaMin,gradeColor,steepestSegment,sunsetTime};
 // restore last computed route for offline navigation
 try{const saved=JSON.parse(localStorage.getItem(NAV_KEY)||'null');
  if(saved&&Array.isArray(saved.samples)&&saved.samples.length>=2){
