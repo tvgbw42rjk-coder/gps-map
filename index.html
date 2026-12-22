@@ -11,7 +11,7 @@
   <link rel="manifest" href="manifest.webmanifest" />
   <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png" />
   <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png" />
-  <title>GPS 圖台（手機版 v51）— 街圖・定位・里程・軌跡</title>
+  <title>GPS 圖台（手機版 v52）— 街圖・定位・里程・軌跡</title>
 
   <link rel="preconnect" href="https://unpkg.com" crossorigin />
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
@@ -642,9 +642,9 @@
       <div class="min-w-0">
         <div class="flex items-center gap-2">
           <span class="text-lg">📍</span>
-          <h1 class="truncate text-sm font-bold tracking-tight text-white">GPS 圖台（手機版 v51）</h1>
+          <h1 class="truncate text-sm font-bold tracking-tight text-white">GPS 圖台（手機版 v52）</h1>
         </div>
-        <div class="mt-0.5 text-[11px] text-slate-400">街圖・定位・里程・軌跡（手機版 v51）</div>
+        <div class="mt-0.5 text-[11px] text-slate-400">街圖・定位・里程・軌跡（手機版 v52）</div>
       </div>
       <button id="sidebar-close-mobile" class="rounded-lg p-2 text-slate-400 hover:bg-slate-800 hover:text-white lg:hidden" title="收合選單">✕</button>
     </div>
@@ -7159,17 +7159,12 @@ gpxBtn.onclick=()=>{
 </script>
 
 
-<!-- v48 魯地圖離線下載：目前畫面/登山路線範圍圖磚存 Cache Storage，SW cache-first -->
+<!-- v52 魯地圖離線整包（分區圖磚下載已移除；已下載圖磚仍由 SW cache-first 供應） -->
 <style>
 #offline-panel{position:absolute;left:8px;right:8px;bottom:calc(76px + env(safe-area-inset-bottom,0px));z-index:947;background:rgba(15,23,42,.97);border:1px solid #334155;border-radius:16px;color:#e2e8f0;padding:12px;max-height:62vh;overflow:auto;box-shadow:0 18px 50px rgba(0,0,0,.55)}
 #offline-panel.hidden{display:none}
 #offline-panel button{background:#1e293b;color:#e2e8f0;border:1px solid #475569;border-radius:9px;padding:7px 10px;font-weight:700;cursor:pointer}
 #offline-panel button:disabled{opacity:.45;cursor:default}
-#offline-panel select{background:#020617;color:#f8fafc;border:1px solid #475569;border-radius:9px;padding:7px}
-#offline-go{background:#166534!important;border-color:#4ade80!important;color:#fff!important}
-#offline-bar-wrap{height:12px;background:#1e293b;border-radius:6px;overflow:hidden;margin:8px 0;display:none}
-#offline-bar{height:100%;width:0;background:#4ade80;transition:width .2s}
-.offline-area{display:flex;justify-content:space-between;align-items:center;gap:8px;background:#1e293b;border:1px solid #334155;border-radius:10px;padding:8px 10px;margin:6px 0;font-size:12.5px}
 @media(min-width:1024px){#offline-panel{left:auto;width:520px;bottom:16px}}
 </style>
 <div id="offline-panel" class="hidden">
@@ -7177,7 +7172,8 @@ gpxBtn.onclick=()=>{
  <div style="background:#082f49;border:1px solid #0369a1;border-radius:12px;padding:10px;margin:8px 0">
   <b style="font-size:14px">📴 全台魯地圖整包（向量圖磚）</b>
   <div id="pkg-status" style="font-size:12.5px;color:#bae6fd;margin:6px 0;line-height:1.6"></div>
-  <div id="pkg-bar-wrap"><div id="pkg-bar"></div></div>
+  <div id="pkg-bar-wrap"><div id="pkg-bar"></div><div id="pkg-bar-pct">0%</div></div>
+  <div id="pkg-progress" style="font-size:13px;color:#e0f2fe;margin:4px 0;line-height:1.6"></div>
   <div style="display:flex;gap:8px;flex-wrap:wrap">
    <button id="pkg-go">⬇ 下載全台整包（約315MB）</button>
    <button id="pkg-cancel" style="display:none">取消</button>
@@ -7186,128 +7182,25 @@ gpxBtn.onclick=()=>{
   </div>
   <div style="font-size:11px;color:#7dd3fc;margin-top:6px">下載一次全台離線可用，換山不用再下載。iOS 主畫面與 Safari 儲存分開，要在哪個入口用就在哪下載；首次啟用需連網載入渲染函式庫，之後離線可用。</div>
  </div>
- <div style="font-size:12.5px;color:#94a3b8;margin:6px 0"><b style="color:#e2e8f0">或分區下載圖磚</b>（小範圍、省空間）。出發前先下載，山區沒訊號也能看魯地圖。下載範圍二選一：</div>
- <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
-  <label><input type="radio" name="offline-src" value="view" checked> 目前畫面</label>
-  <label><input type="radio" name="offline-src" value="hike" id="offline-src-hike"> 登山規劃路線</label>
-  <label>最高縮放 <select id="offline-maxz"><option>15</option><option>16</option><option selected>17</option><option>18</option></select></label>
- </div>
- <div id="offline-est" style="font-size:13px;margin:8px 0;line-height:1.6"></div>
- <div id="offline-bar-wrap"><div id="offline-bar"></div></div>
- <div style="display:flex;gap:8px;flex-wrap:wrap">
-  <button id="offline-go">⬇ 開始下載</button>
-  <button id="offline-cancel" style="display:none">取消</button>
- </div>
- <div id="offline-quota" style="font-size:11.5px;color:#94a3b8;margin:8px 0"></div>
- <b style="font-size:13px">已下載區域</b>
- <div id="offline-areas"></div>
 </div>
 <script>
 (function(){
-const TILE='https://tiles.rudymap.tw/latest/{z}/{x}/{y}.png',CACHE='rudy-offline-v1',MINZ=13,CAP=3000,AVG=40*1024,CONC=4;
-const panel=document.getElementById('offline-panel'),est=document.getElementById('offline-est'),
-goBtn=document.getElementById('offline-go'),cancelBtn=document.getElementById('offline-cancel'),
-barWrap=document.getElementById('offline-bar-wrap'),bar=document.getElementById('offline-bar'),
-areasEl=document.getElementById('offline-areas'),quotaEl=document.getElementById('offline-quota'),
-maxzSel=document.getElementById('offline-maxz'),hikeRadio=document.getElementById('offline-src-hike');
-let downloading=false,cancel=false;
-const esc=s=>String(s==null?'':s).replace(/[<>&"]/g,c=>({'<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;'}[c]));
-const mb=b=>(b/1048576).toFixed(1)+' MB';
-function tileXY(lat,lng,z){const n=2**z,x=Math.floor((lng+180)/360*n),
- y=Math.floor((1-Math.log(Math.tan(lat*Math.PI/180)+1/Math.cos(lat*Math.PI/180))/Math.PI)/2*n);
- return[Math.max(0,Math.min(n-1,x)),Math.max(0,Math.min(n-1,y))]}
-function tileUrls(bounds,maxz){const urls=[];
- for(let z=MINZ;z<=maxz;z++){
-  const[x0,y0]=tileXY(bounds.getNorth(),bounds.getWest(),z),
-       [x1,y1]=tileXY(bounds.getSouth(),bounds.getEast(),z);
-  for(let x=x0;x<=x1;x++)for(let y=y0;y<=y1;y++)
-   urls.push(TILE.replace('{z}',z).replace('{x}',x).replace('{y}',y))}
- return urls}
-function srcBounds(){
- const v=document.querySelector('input[name=offline-src]:checked').value;
- if(v==='hike'){const b=window.__hikeBounds&&window.__hikeBounds();return b||null}
- return map.getBounds()}
-function loadAreas(){try{return JSON.parse(localStorage.getItem('rudy-offline-areas')||'[]')}catch(e){return[]}}
-function saveAreas(a){try{localStorage.setItem('rudy-offline-areas',JSON.stringify(a))}catch(e){}}
-async function quota(){try{
- if(navigator.storage&&navigator.storage.estimate){const e=await navigator.storage.estimate();
-  quotaEl.textContent=`裝置儲存：已用約 ${mb(e.usage||0)}／可用額度約 ${mb(e.quota||0)}（瀏覽器可能在空間不足時清除，重要路線出發前再確認）`}
-}catch(e){}}
-function renderAreas(){const a=loadAreas();
- areasEl.innerHTML=a.length?'':'<div style="font-size:12.5px;color:#94a3b8;margin:6px 0">尚無，選好範圍按「開始下載」</div>';
- a.forEach(ar=>{const d=document.createElement('div');d.className='offline-area';
-  d.innerHTML=`<span>🗺️ ${esc(ar.name)}<br><small style="color:#94a3b8">Z${MINZ}–${ar.maxz}｜${ar.tiles} 張｜約 ${mb(ar.bytes)}｜${esc(ar.date)}</small></span>`;
-  const del=document.createElement('button');del.textContent='刪除';
-  del.onclick=async()=>{if(downloading)return;del.disabled=true;del.textContent='刪除中…';
-   const others=new Set();loadAreas().filter(o=>o.id!==ar.id)
-    .forEach(o=>tileUrls(L.latLngBounds(o.bounds),o.maxz).forEach(u=>others.add(u)));
-   const cache=await caches.open(CACHE);
-   for(const u of tileUrls(L.latLngBounds(ar.bounds),ar.maxz))
-    if(!others.has(u))await cache.delete(u);
-   saveAreas(loadAreas().filter(o=>o.id!==ar.id));renderAreas();quota();refresh()};
-  d.appendChild(del);areasEl.appendChild(d)})}
-function refresh(){
- const hb=window.__hikeBounds&&window.__hikeBounds();
- hikeRadio.disabled=!hb;
- if(!hb&&hikeRadio.checked)document.querySelector('input[name=offline-src][value=view]').checked=true;
- const b=srcBounds(),maxz=+maxzSel.value;
- if(!b){est.innerHTML='⚠️ 尚無登山路線，先在⛰️登山面板點選路線';goBtn.disabled=true;return}
- const n=tileUrls(b,maxz).length,over=n>CAP;
- est.innerHTML=`範圍 Z${MINZ}–${maxz}：共 <b>${n}</b> 張圖磚，估計約 <b>${mb(n*AVG)}</b>`+
-  (over?`<br><span style="color:#fda4af">⚠️ 超過上限 ${CAP} 張，請放大地圖縮小範圍，或降低最高縮放</span>`:'');
- goBtn.disabled=over||downloading||!('caches' in window);
- if(!('caches' in window))est.innerHTML+='<br><span style="color:#fda4af">此瀏覽器不支援離線快取</span>'}
+const panel=document.getElementById('offline-panel');
 document.getElementById('offline-rudy-btn').onclick=()=>{
  document.getElementById('basemap-menu').classList.add('hidden');
- panel.classList.remove('hidden');refresh();renderAreas();quota()};
+ panel.classList.remove('hidden');
+ if(window.__rudyOffline&&window.__rudyOffline.refreshUi)window.__rudyOffline.refreshUi()};
 document.getElementById('offline-close').onclick=()=>panel.classList.add('hidden');
-panel.querySelectorAll('input[name=offline-src]').forEach(r=>r.onchange=refresh);
-maxzSel.onchange=refresh;
-map.on('moveend',()=>{if(!panel.classList.contains('hidden')&&!downloading)refresh()});
-cancelBtn.onclick=()=>{cancel=true};
-goBtn.onclick=async()=>{
- const b=srcBounds(),maxz=+maxzSel.value;if(!b||downloading)return;
- const urls=tileUrls(b,maxz);
- if(urls.length>CAP)return;
- if(!confirm(`下載魯地圖離線圖磚 ${urls.length} 張，估計約 ${mb(urls.length*AVG)}，繼續？`))return;
- downloading=true;cancel=false;goBtn.disabled=true;cancelBtn.style.display='';
- barWrap.style.display='block';bar.style.width='0';
- try{if(navigator.storage&&navigator.storage.persist)await navigator.storage.persist()}catch(e){}
- const cache=await caches.open(CACHE);
- let done=0,bytes=0,failed=0,idx=0;
- async function worker(){
-  while(idx<urls.length&&!cancel){
-   const u=urls[idx++];
-   try{const hit=await cache.match(u);
-    if(hit){const bl=await hit.clone().blob();bytes+=bl.size}
-    else{const r=await fetch(u);if(!r.ok)throw new Error(r.status);
-     const bl=await r.clone().blob();bytes+=bl.size;await cache.put(u,r)}}
-   catch(e){failed++}
-   done++;bar.style.width=(done/urls.length*100)+'%';
-   est.innerHTML=`下載中 ${done}／${urls.length} 張（${Math.round(done/urls.length*100)}%）${failed?`｜失敗 ${failed}`:''}`}}
- await Promise.all(Array.from({length:CONC},worker));
- downloading=false;cancelBtn.style.display='none';barWrap.style.display='none';
- const c=b.getCenter(),areas=loadAreas();
- if(!cancel&&done>failed){
-  areas.unshift({id:Date.now(),name:(document.querySelector('input[name=offline-src]:checked').value==='hike'?'登山路線 ':'畫面 ')
-   +c.lat.toFixed(4)+', '+c.lng.toFixed(4),
-   date:new Date().toLocaleString('zh-TW',{hour12:false}),
-   bounds:[[b.getSouth(),b.getWest()],[b.getNorth(),b.getEast()]],
-   maxz,tiles:done-failed,bytes});
-  saveAreas(areas)}
- est.innerHTML=cancel?'已取消下載（已下載部分保留，可再按開始續傳補齊）'
-  :`✅ 完成 ${done-failed} 張，約 ${mb(bytes)}${failed?`，失敗 ${failed} 張（再按開始可補）`:''}。切魯地圖底圖，離線即可看`;
- renderAreas();quota();refresh()};
-window.__offlineTileCount=(bounds,maxz)=>tileUrls(bounds,maxz).length;
 })();
 </script>
-<!-- v51 全台魯地圖整包離線（PMTiles 向量圖磚，可選下載） -->
+<!-- v52 全台魯地圖整包離線（PMTiles 向量圖磚，可選下載；不用原生 confirm，iOS PWA 會靜默失效） -->
 <style>
 #rudy-gl{position:absolute;inset:0;z-index:0;display:none;background:#e8e4d8}
 #rudy-gl-credit{position:absolute;right:6px;bottom:calc(64px + env(safe-area-inset-bottom,0px));z-index:5;display:none;font-size:10px;color:#334155;background:rgba(255,255,255,.75);padding:1px 6px;border-radius:6px}
 body.rudy-offline-on #map{z-index:1}
 body.rudy-offline-on .leaflet-container{background:transparent!important}
-#pkg-bar-wrap{height:12px;background:#1e293b;border-radius:6px;overflow:hidden;margin:8px 0;display:none}
+#pkg-bar-wrap{height:22px;background:#1e293b;border:1px solid #38bdf8;border-radius:8px;overflow:hidden;margin:8px 0;display:none;position:relative}
+#pkg-bar-pct{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:800;color:#fff;text-shadow:0 1px 3px #000}
 #pkg-bar{height:100%;width:0;background:#38bdf8;transition:width .2s}
 #pkg-go{background:#075985!important;border-color:#38bdf8!important;color:#fff!important}
 </style>
@@ -7342,11 +7235,19 @@ async function opfsFile(create){if(!navigator.storage||!navigator.storage.getDir
  try{const root=await navigator.storage.getDirectory();
   const fh=await root.getFileHandle('rudy-taiwan.pmtiles',{create:!!create});
   if(create&&!fh.createWritable)return null;return fh}catch(e){return null}}
-async function storageKind(){return (await opfsFile(false))||(await opfsFile(true))?'opfs':'idb'}
+async function storageKind(){
+ // iOS Safari 部分版本有 OPFS 但 createWritable 不可用，實際試開一次，失敗退 IndexedDB
+ const fh=await opfsFile(true);
+ if(fh){try{const w=await fh.createWritable({keepExistingData:true});await w.close();return 'opfs'}catch(e){}}
+ return 'idb'}
+let opfsWriter=null;
 async function writeChunk(offset,buf,kind){
- if(kind==='opfs'){const fh=await opfsFile(true);const w=await fh.createWritable({keepExistingData:true});
-  await w.seek(offset);await w.write(buf);await w.close()}
+ if(kind==='opfs'){if(!opfsWriter){const fh=await opfsFile(true);
+   if(!fh)throw new Error('OPFS 無法開啟檔案');
+   opfsWriter=await fh.createWritable({keepExistingData:true})}
+  await opfsWriter.seek(offset);await opfsWriter.write(buf)}
  else await idbPut('chunks',Math.floor(offset/CHUNK),buf)}
+async function closeWriter(){if(opfsWriter){try{await opfsWriter.close()}catch(e){}opfsWriter=null}}
 async function readBytes(offset,length){
  const kind=meta&&meta.kind;
  if(kind==='opfs'){const fh=await opfsFile(false);if(!fh)throw new Error('離線檔案遺失');
@@ -7358,9 +7259,11 @@ async function readBytes(offset,length){
   out.set(new Uint8Array(c,within,take),done);done+=take}
  return out.buffer}
 /* ---------- 面板 UI ---------- */
-function pkgUi(){
+function pkgUi(keepStatus){
  const st=$('pkg-status'),go=$('pkg-go'),del=$('pkg-del'),use=$('pkg-use');
  if(!st)return;
+ if(keepStatus){go.disabled=downloading;$('pkg-cancel').style.display=downloading?'':'none';
+  if(!downloading)go.textContent=isComplete()?'↻ 更新整包':(meta&&meta.downloaded>0?'⬇ 繼續下載整包':'⬇ 下載全台整包（約315MB）');return}
  if(isComplete()){st.innerHTML=`✅ 已下載全台整包（${mb(meta.total)}，${meta.date||''}）<br><small style="color:#94a3b8">底圖選單選「魯地圖離線整包」即可離線使用，換山不用再下載</small>`;
   go.textContent='↻ 更新整包';del.style.display='';use.style.display=''}
  else if(meta&&meta.downloaded>0){st.innerHTML=`⏸ 已下載 ${mb(meta.downloaded)}／約 ${mb(meta.total||330767315)}，可續傳`;
@@ -7378,55 +7281,112 @@ async function downloadStyleAssets(signal){
  for(const n of names){const buf=await zip.files[n].async('arraybuffer');await idbPut('assets',n,buf)}
  meta.assets=true;saveMeta()}
 function setStatus(html){const st=$('pkg-status');if(st)st.innerHTML=html}
+let armGoUntil=0, armDelUntil=0;
+function setProgress(offset,total,t0,baseOffset){
+ const pct=total?Math.min(100,Math.round(offset/total*100)):0;
+ const bar=$('pkg-bar');if(bar)bar.style.width=pct+'%';
+ const pc=$('pkg-bar-pct');if(pc)pc.textContent=pct+'%';
+ const el=(Date.now()-t0)/1000, got=offset-baseOffset;
+ const speed=el>1?got/el:0;
+ const eta=speed>0&&total>offset?Math.ceil((total-offset)/speed):null;
+ const etaTxt=eta==null?'計算中':(eta>=60?Math.floor(eta/60)+' 分 '+(eta%60)+' 秒':eta+' 秒');
+ const pr=$('pkg-progress');
+ if(pr)pr.innerHTML=`⬇ 下載中 <b>${mb(offset)}</b>／${total?mb(total):'約 315 MB'}（<b>${pct}%</b>）<br>速度 ${speed?(speed/1048576).toFixed(1)+' MB/s':'—'}｜預估剩餘 ${etaTxt}｜可取消，下次續傳`;
+ setStatus('⬇ 整包下載中，請勿關閉圖台…')}
 async function downloadPackage(){
- if(downloading)return;
+ if(downloading){setStatus('⏳ 已在下載中…');return}
  const resume=meta&&meta.downloaded>0&&!meta.complete;
- if(!confirm(resume?`繼續下載魯地圖整包（已下載 ${mb(meta.downloaded)}）？`
-   :'下載全台魯地圖整包約 315 MB＋風格包 4 MB？建議使用 Wi-Fi，手機需留約 350 MB 空間。'))return;
+ // 不用原生 confirm（iOS PWA/內嵌瀏覽器會靜默回 false，看起來像沒反應）→ 面板內兩段確認
+ if(Date.now()>armGoUntil){armGoUntil=Date.now()+20000;
+  setStatus(resume?`⏸ 已下載 ${mb(meta.downloaded)}。<b>再按一次「繼續下載」</b>開始續傳（20 秒內）`
+   :'全台整包約 <b>315 MB</b>＋風格包 4 MB，建議 Wi-Fi、手機留約 350 MB。<b>再按一次下載按鈕</b>確認開始（20 秒內）');
+  $('pkg-go').textContent='⚠️ 再按一次確認下載';return}
+ armGoUntil=0;
  downloading=true;cancelFlag=false;abortCtl=new AbortController();pkgUi();
  $('pkg-bar-wrap').style.display='block';
+ setStatus('✅ 已開始：檢查儲存空間…');
+ const t0=Date.now();let baseOffset=0;
  try{
   if(navigator.storage&&navigator.storage.persist)await navigator.storage.persist().catch(()=>{});
   if(navigator.storage&&navigator.storage.estimate){const e=await navigator.storage.estimate();
-   if(e.quota&&e.quota-(e.usage||0)<380*1048576)
-    if(!confirm(`瀏覽器可用空間約 ${mb(e.quota-(e.usage||0))}，可能不足，仍要試？`))throw new Error('cancelled')}
+   const free=e.quota?e.quota-(e.usage||0):0;
+   setStatus(`儲存檢查：可用約 ${mb(free)}，準備下載…`);
+   if(e.quota&&free<380*1048576)
+    setStatus(`⚠️ 可用空間約 ${mb(free)}，可能不足，仍嘗試下載（失敗會顯示原因）…`)}
   const kind=await storageKind();
+  setStatus('儲存方式：'+(kind==='opfs'?'OPFS 檔案':'IndexedDB')+'，連線下載風格/字型包…');
   if(!meta||meta.kind!==kind||(meta.complete))meta={downloaded:0,total:0,complete:false,assets:meta&&meta.assets,kind};
   meta.kind=kind;saveMeta();
   await downloadStyleAssets(abortCtl.signal);
-  let offset=meta.downloaded||0;
+  let offset=meta.downloaded||0;baseOffset=offset;
+  setStatus('連線整包伺服器（rudymap.tw）…');
+  setProgress(offset,meta.total||330767315,t0,baseOffset);
+  let rangeFailed=false;
   while(!meta.total||offset<meta.total){
    if(cancelFlag)throw new Error('cancelled');
    const end=meta.total?Math.min(offset+CHUNK,meta.total)-1:offset+CHUNK-1;
-   const r=await fetch(PM_URL,{headers:{Range:`bytes=${offset}-${end}`},signal:abortCtl.signal});
-   if(r.status!==206)throw new Error('伺服器未支援分段下載（'+r.status+'）');
+   let r=null,lastErr=null;
+   for(let attempt=1;attempt<=3&&!r;attempt++){
+    try{const resp=await fetch(PM_URL,{headers:{Range:`bytes=${offset}-${end}`},signal:abortCtl.signal});
+     if(resp.status===206)r=resp;
+     else if(resp.ok){rangeFailed=true;r=resp} // 伺服器忽略 Range 回整檔 → 改串流整檔
+     else throw new Error('HTTP '+resp.status)}
+    catch(e){if(e.name==='AbortError')throw e;lastErr=e;
+     setStatus(`⚠️ 連線失敗（第 ${attempt}/3 次）：${e.message||e}，重試中…`);
+     await new Promise(res=>setTimeout(res,1500*attempt))}}
+   if(!r)throw new Error('連不上整包伺服器：'+(lastErr&&lastErr.message||lastErr));
+   if(rangeFailed){
+    // 整檔串流：從頭寫入，逐段顯示進度
+    setStatus('伺服器未支援分段，改整檔串流下載…');
+    offset=0;baseOffset=0;meta.downloaded=0;
+    const total=parseInt(r.headers.get('content-length')||'0',10)||330767315;
+    meta.total=total;saveMeta();
+    const reader=r.body&&r.body.getReader?r.body.getReader():null;
+    if(!reader){const buf=await r.arrayBuffer();await writeChunk(0,buf,kind);offset=buf.byteLength}
+    else{let carry=new Uint8Array(0);
+     while(true){if(cancelFlag)throw new Error('cancelled');
+      const{done,value}=await reader.read();if(done)break;
+      const merged=new Uint8Array(carry.length+value.length);
+      merged.set(carry);merged.set(value,carry.length);carry=merged;
+      while(carry.length>=CHUNK){const piece=carry.slice(0,CHUNK);
+       await writeChunk(offset,piece.buffer,kind);offset+=CHUNK;
+       meta.downloaded=offset;saveMeta();setProgress(offset,total,t0,baseOffset);
+       carry=carry.slice(CHUNK)}}
+     if(carry.length){await writeChunk(offset,carry.buffer,kind);offset+=carry.length}}
+    meta.downloaded=offset;meta.total=offset;saveMeta();
+    setProgress(offset,offset,t0,baseOffset);break}
    const cr=r.headers.get('content-range')||'';
    const total=parseInt((cr.split('/')[1]||'0'),10);
-   if(!total)throw new Error('無法取得整包大小');
-   if(meta.total&&total!==meta.total){ // 圖資已更新，重新開始
-     meta={downloaded:0,total,complete:false,assets:meta.assets,kind};offset=0;saveMeta();continue}
+   if(!total)throw new Error('無法取得整包大小（伺服器回應異常）');
+   if(meta.total&&total!==meta.total){
+     meta={downloaded:0,total,complete:false,assets:meta.assets,kind};offset=0;baseOffset=0;saveMeta();continue}
    meta.total=total;
    const buf=await r.arrayBuffer();
    if(!buf.byteLength)throw new Error('下載中斷（空資料）');
    await writeChunk(offset,buf,kind);
    offset+=buf.byteLength;meta.downloaded=offset;saveMeta();
-   const pct=Math.round(offset/total*100);
-   $('pkg-bar').style.width=pct+'%';
-   setStatus(`下載中 ${mb(offset)}／${mb(total)}（${pct}%）…可取消，下次續傳`);
+   setProgress(offset,total,t0,baseOffset);
   }
-  // 驗證 PMTiles 檔頭
+  await closeWriter();
+  setStatus('驗證檔案…');
   const head=new Uint8Array(await readBytes(0,7));
-  if(String.fromCharCode(...head)!=='PMTiles')throw new Error('檔案驗證失敗，請刪除後重下');
+  if(String.fromCharCode(...head)!=='PMTiles')throw new Error('檔案驗證失敗，請刪除整包後重下');
   meta.complete=true;meta.date=new Date().toLocaleString('zh-TW',{hour12:false});saveMeta();
+  setProgress(meta.total,meta.total,t0,baseOffset);
   setStatus('✅ 整包下載完成');
   if(typeof showToast==='function')showToast('✅ 全台魯地圖整包下載完成，底圖選「魯地圖離線整包」',5000);
  }catch(e){
+  await closeWriter();
   if(e&&(e.message==='cancelled'||e.name==='AbortError'))
-   setStatus(`⏸ 已取消，已下載 ${mb(meta&&meta.downloaded||0)}，下次可續傳`);
-  else setStatus('⚠️ 下載失敗：'+(e&&e.message||e)+'（已下載部分保留，可續傳）');
- }finally{downloading=false;$('pkg-bar-wrap').style.display='none';pkgUi()}}
+   setStatus(`⏸ 已取消，已下載 ${mb(meta&&meta.downloaded||0)}，下次按下載可續傳`);
+  else setStatus('⚠️ 下載失敗：'+(e&&e.message||e)+'（已下載部分保留，再按下載續傳）');
+ }finally{downloading=false;pkgUi(true);
+  if(!(meta&&meta.complete))$('pkg-bar-wrap').style.display=meta&&meta.downloaded>0?'block':'none'}}
 async function deletePackage(){
- if(downloading||!confirm('刪除全台魯地圖整包（約 315 MB）？'))return;
+ if(downloading)return;
+ if(Date.now()>armDelUntil){armDelUntil=Date.now()+20000;
+  setStatus('⚠️ <b>再按一次「刪除整包」</b>確認刪除（20 秒內）');return}
+ armDelUntil=0;
  deactivate();
  try{const root=await navigator.storage.getDirectory();await root.removeEntry('rudy-taiwan.pmtiles')}catch(e){}
  try{await idbClear('chunks');await idbClear('assets')}catch(e){}
@@ -7501,16 +7461,15 @@ function deactivate(){if(!active)return;active=false;
  if(d)d.style.display='none';if(c)c.style.display='none'}
 map.on('move zoom moveend zoomend resize',syncGl);
 window.addEventListener('resize',()=>{if(glMap&&active){glMap.resize();syncGl()}});
-/* 面板按鈕 */
-document.addEventListener('click',e=>{
- if(e.target.id==='pkg-go')downloadPackage();
- else if(e.target.id==='pkg-cancel'){cancelFlag=true;if(abortCtl)abortCtl.abort()}
- else if(e.target.id==='pkg-del')deletePackage();
- else if(e.target.id==='pkg-use'){document.getElementById('offline-close').click();activate()}});
+/* 面板按鈕：直接綁定（不用 document 委派，避免被其他面板 outside-click 處理吞掉） */
+$('pkg-go').onclick=()=>{setStatus('👆 已收到點擊，準備下載…');downloadPackage()};
+$('pkg-cancel').onclick=()=>{cancelFlag=true;setStatus('⏸ 取消中…');if(abortCtl)abortCtl.abort()};
+$('pkg-del').onclick=()=>deletePackage();
+$('pkg-use').onclick=()=>{document.getElementById('offline-close').click();activate()};
 const obs=new MutationObserver(()=>pkgUi());
 const panel=$('offline-panel');if(panel)obs.observe(panel,{attributes:true,attributeFilter:['class']});
 pkgUi();
-window.__rudyOffline={activate,deactivate,isComplete,downloadPackage,
+window.__rudyOffline={activate,deactivate,isComplete,downloadPackage,refreshUi:pkgUi,
   _test:{readBytes,styleObject}};
 })();
 </script>
