@@ -11,7 +11,7 @@
   <link rel="manifest" href="manifest.webmanifest" />
   <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png" />
   <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png" />
-  <title>GPS 圖台（手機版 v40）— 街圖・定位・里程・軌跡</title>
+  <title>GPS 圖台（手機版 v41）— 街圖・定位・里程・軌跡</title>
 
   <link rel="preconnect" href="https://unpkg.com" crossorigin />
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
@@ -529,21 +529,23 @@
     }
   
     /* v28 量測工具＋照片定位：右側羅盤下方直排兩鈕，底部卡片面板 */
-    #tool-measure-btn, #tool-photo-btn { position:absolute; right:calc(12px + env(safe-area-inset-right,0px)); z-index:880;
+    #tool-measure-btn, #tool-photo-btn, #tool-coord-btn { position:absolute; right:calc(12px + env(safe-area-inset-right,0px)); z-index:880;
       width:54px; min-height:52px; padding:4px 2px 3px; border-radius:14px; border:1px solid rgba(100,116,139,.9);
       background:rgba(15,23,42,.92); color:#e2e8f0; box-shadow:0 4px 14px rgba(0,0,0,.45);
       display:flex; flex-direction:column; align-items:center; justify-content:center; gap:1px;
       font-size:19px; line-height:1.1; touch-action:manipulation; }
     #tool-measure-btn { top:calc(134px + env(safe-area-inset-top,0px)); }
     #tool-photo-btn { top:calc(194px + env(safe-area-inset-top,0px)); }
-    #tool-measure-btn .tl, #tool-photo-btn .tl { font-size:10px; font-weight:700; }
+    #tool-coord-btn { top:calc(254px + env(safe-area-inset-top,0px)); }
+    #tool-measure-btn .tl, #tool-photo-btn .tl, #tool-coord-btn .tl { font-size:10px; font-weight:700; }
     #tool-measure-btn.active { background:rgba(217,119,6,.95); border-color:#fbbf24; color:#fff; }
     #tool-photo-btn .cnt { position:absolute; top:-5px; right:-5px; font-size:10px; background:#0284c7; color:#fff;
       border-radius:9999px; padding:1px 6px; font-weight:800; }
     @media (max-width:1023px) {
-      #tool-measure-btn, #tool-photo-btn { right:calc(8px + env(safe-area-inset-right,0px)); }
+      #tool-measure-btn, #tool-photo-btn, #tool-coord-btn { right:calc(8px + env(safe-area-inset-right,0px)); }
       #tool-measure-btn { top:calc(130px + env(safe-area-inset-top,0px)); }
       #tool-photo-btn { top:calc(190px + env(safe-area-inset-top,0px)); }
+      #tool-coord-btn { top:calc(250px + env(safe-area-inset-top,0px)); }
     }
     .tool-sheet { position:absolute; left:8px; right:8px; z-index:945;
       bottom:calc(76px + env(safe-area-inset-bottom,0px));
@@ -640,9 +642,9 @@
       <div class="min-w-0">
         <div class="flex items-center gap-2">
           <span class="text-lg">📍</span>
-          <h1 class="truncate text-sm font-bold tracking-tight text-white">GPS 圖台（手機版 v40）</h1>
+          <h1 class="truncate text-sm font-bold tracking-tight text-white">GPS 圖台（手機版 v41）</h1>
         </div>
-        <div class="mt-0.5 text-[11px] text-slate-400">街圖・定位・里程・軌跡（手機版 v40）</div>
+        <div class="mt-0.5 text-[11px] text-slate-400">街圖・定位・里程・軌跡（手機版 v41）</div>
       </div>
       <button id="sidebar-close-mobile" class="rounded-lg p-2 text-slate-400 hover:bg-slate-800 hover:text-white lg:hidden" title="收合選單">✕</button>
     </div>
@@ -920,6 +922,21 @@
         <button type="button" id="photo-add">＋ 再選照片</button>
         <button type="button" id="photo-clear" class="warn">清除照片點位</button>
         <button type="button" id="photo-close" class="primary">關閉清單</button>
+      </div>
+    </div>
+
+    
+    <!-- v41 座標貼上定位 -->
+    <button id="tool-coord-btn" type="button" title="貼上座標定位（Google 地圖／Earth 格式或 TWD97）">🔍<span class="tl">座標</span></button>
+    <div id="coord-sheet" class="tool-sheet hidden" role="dialog" aria-label="座標貼上定位">
+      <div class="ts-head"><span class="ts-title">🔍 座標貼上定位</span><span class="ts-sub">Google／Earth／TWD97</span></div>
+      <input id="coord-input" type="text" inputmode="text" autocomplete="off" placeholder="貼上座標，如 (23.6175, 120.8840)"
+        style="width:100%;box-sizing:border-box;height:46px;margin-top:7px;border-radius:10px;border:1px solid #475569;background:#020617;color:#f8fafc;padding:0 12px;font-size:16px;outline:none" />
+      <div class="ts-sub" style="margin-top:5px">支援 (23.6175022, 120.8840228)、23.617497°N 120.884035°E、度分秒、TWD97（213000 2614000）。</div>
+      <div class="ts-actions">
+        <button type="button" id="coord-paste">📋 貼上並定位</button>
+        <button type="button" id="coord-go" class="primary">🎯 定位</button>
+        <button type="button" id="coord-close">關閉</button>
       </div>
     </div>
 
@@ -6459,6 +6476,174 @@
       });
     }
   })();
-  </script>
+  
+    // ===== 座標貼上定位（手機 v41／桌機 v62）=====
+    // COORD_CORE_START
+    function twd97ToLatLng(x, y) {
+      const a = 6378137, f = 1 / 298.257222101, k0 = 0.9999, lon0 = 121 * Math.PI / 180, FE = 250000;
+      const e2 = f * (2 - f), ep2 = e2 / (1 - e2);
+      const M = y / k0, mu = M / (a * (1 - e2 / 4 - 3 * e2 * e2 / 64 - 5 * e2 ** 3 / 256));
+      const e1 = (1 - Math.sqrt(1 - e2)) / (1 + Math.sqrt(1 - e2));
+      const fp = mu + (3 * e1 / 2 - 27 * e1 ** 3 / 32) * Math.sin(2 * mu)
+        + (21 * e1 * e1 / 16 - 55 * e1 ** 4 / 32) * Math.sin(4 * mu)
+        + (151 * e1 ** 3 / 96) * Math.sin(6 * mu) + (1097 * e1 ** 4 / 512) * Math.sin(8 * mu);
+      const sinF = Math.sin(fp), cosF = Math.cos(fp), tanF = Math.tan(fp);
+      const N1 = a / Math.sqrt(1 - e2 * sinF * sinF);
+      const R1 = a * (1 - e2) / Math.pow(1 - e2 * sinF * sinF, 1.5);
+      const T1 = tanF * tanF, C1 = ep2 * cosF * cosF, D = (x - FE) / (N1 * k0);
+      const lat = fp - (N1 * tanF / R1) * (D * D / 2
+        - (5 + 3 * T1 + 10 * C1 - 4 * C1 * C1 - 9 * ep2) * D ** 4 / 24
+        + (61 + 90 * T1 + 298 * C1 + 45 * T1 * T1 - 252 * ep2 - 3 * C1 * C1) * D ** 6 / 720);
+      const lng = lon0 + (D - (1 + 2 * T1 + C1) * D ** 3 / 6
+        + (5 - 2 * C1 + 28 * T1 - 8 * C1 * C1 + 8 * ep2 + 24 * T1 * T1) * D ** 5 / 120) / cosF;
+      return { lat: lat * 180 / Math.PI, lng: lng * 180 / Math.PI };
+    }
+    function latLngToTwd97(lat, lng) {
+      const a = 6378137, f = 1 / 298.257222101, k0 = 0.9999, lon0 = 121 * Math.PI / 180, FE = 250000;
+      const e2 = f * (2 - f), ep2 = e2 / (1 - e2);
+      const phi = lat * Math.PI / 180, lam = lng * Math.PI / 180;
+      const sinP = Math.sin(phi), cosP = Math.cos(phi), tanP = Math.tan(phi);
+      const N = a / Math.sqrt(1 - e2 * sinP * sinP), T = tanP * tanP, C = ep2 * cosP * cosP, A = (lam - lon0) * cosP;
+      const M = a * ((1 - e2 / 4 - 3 * e2 * e2 / 64 - 5 * e2 ** 3 / 256) * phi
+        - (3 * e2 / 8 + 3 * e2 * e2 / 32 + 45 * e2 ** 3 / 1024) * Math.sin(2 * phi)
+        + (15 * e2 * e2 / 256 + 45 * e2 ** 3 / 1024) * Math.sin(4 * phi)
+        - (35 * e2 ** 3 / 3072) * Math.sin(6 * phi));
+      return {
+        x: FE + k0 * N * (A + (1 - T + C) * A ** 3 / 6 + (5 - 18 * T + T * T + 72 * C - 58 * ep2) * A ** 5 / 120),
+        y: k0 * (M + N * tanP * (A * A / 2 + (5 - T + 9 * C + 4 * C * C) * A ** 4 / 24
+          + (61 - 58 * T + T * T + 600 * C - 330 * ep2) * A ** 6 / 720))
+      };
+    }
+    function parseCoordInput(raw) {
+      let s = String(raw || '').trim()
+        .replace(/[，、；]/g, ',').replace(/[（）]/g, (c) => c === '（' ? '(' : ')')
+        .replace(/[′’]/g, "'").replace(/[″”]/g, '"').replace(/º/g, '°');
+      if (!s) return null;
+      // DMS：23°37'03.0"N 120°53'02.5"E（或 N 在前）
+      const dms = [...s.matchAll(/([NSEW])?\s*(-?\d{1,3})\s*°\s*(\d{1,2}(?:\.\d+)?)\s*'\s*(\d{1,2}(?:\.\d+)?)?\s*"?\s*([NSEW])?/gi)]
+        .filter(m => m[1] || m[5]);
+      if (dms.length >= 2) {
+        let lat = null, lng = null;
+        for (const m of dms.slice(0, 2)) {
+          const hemi = (m[1] || m[5]).toUpperCase();
+          let v = Math.abs(+m[2]) + (+m[3]) / 60 + (+(m[4] || 0)) / 3600;
+          if (hemi === 'S' || hemi === 'W' || +m[2] < 0) v = -v;
+          if (hemi === 'N' || hemi === 'S') lat = v; else lng = v;
+        }
+        if (lat !== null && lng !== null) return { lat, lng, kind: 'DMS 度分秒' };
+      }
+      // 度分：23°37.05'N 120°53.04'E
+      const dm = [...s.matchAll(/([NSEW])?\s*(-?\d{1,3})\s*°\s*(\d{1,2}\.\d+)\s*'\s*([NSEW])?/gi)].filter(m => m[1] || m[4]);
+      if (dm.length >= 2) {
+        let lat = null, lng = null;
+        for (const m of dm.slice(0, 2)) {
+          const hemi = (m[1] || m[4]).toUpperCase();
+          let v = Math.abs(+m[2]) + (+m[3]) / 60;
+          if (hemi === 'S' || hemi === 'W' || +m[2] < 0) v = -v;
+          if (hemi === 'N' || hemi === 'S') lat = v; else lng = v;
+        }
+        if (lat !== null && lng !== null) return { lat, lng, kind: '度分' };
+      }
+      // 十進位＋方位字母：23.617497°N 120.884035°E / N23.617 E120.884
+      const hemiDec = [...s.matchAll(/([NSEW])?\s*(-?\d{1,3}(?:\.\d+)?)\s*°?\s*([NSEW](?![\d.]))?/gi)]
+        .filter(m => (m[1] || m[3]) && /\d/.test(m[2]));
+      if (hemiDec.length >= 2 && /[NSEW]/i.test(s)) {
+        let lat = null, lng = null;
+        for (const m of hemiDec.slice(0, 2)) {
+          const hemi = (m[1] || m[3]).toUpperCase();
+          let v = Math.abs(parseFloat(m[2]));
+          if (hemi === 'S' || hemi === 'W') v = -v;
+          if (hemi === 'N' || hemi === 'S') lat = v; else lng = v;
+        }
+        if (lat !== null && lng !== null && Math.abs(lat) <= 90 && Math.abs(lng) <= 180)
+          return { lat, lng, kind: '十進位（N/E）' };
+      }
+      // 純數字兩值：(lat, lng) / lng,lat / TWD97 X Y
+      const nums = (s.replace(/[()]/g, ' ').match(/-?\d+(?:\.\d+)?/g) || []).map(Number);
+      if (nums.length !== 2) return null;
+      const [a, b] = nums;
+      const isTwdX = v => v >= 50000 && v <= 500000, isTwdY = v => v >= 2000000 && v <= 3000000;
+      if (isTwdX(a) && isTwdY(b)) { const p = twd97ToLatLng(a, b); return { ...p, kind: 'TWD97', twd97: { x: a, y: b } }; }
+      if (isTwdY(a) && isTwdX(b)) { const p = twd97ToLatLng(b, a); return { ...p, kind: 'TWD97（Y,X 已校正）', twd97: { x: b, y: a } }; }
+      const inTwLat = v => v >= 20 && v <= 27, inTwLng = v => v >= 117 && v <= 124;
+      if (inTwLng(a) && inTwLat(b)) return { lat: b, lng: a, kind: '十進位（經度,緯度 已校正）' };
+      if (Math.abs(a) <= 90 && Math.abs(b) <= 180) return { lat: a, lng: b, kind: '十進位' };
+      if (Math.abs(b) <= 90 && Math.abs(a) <= 180) return { lat: b, lng: a, kind: '十進位（經度,緯度 已校正）' };
+      return null;
+    }
+    // COORD_CORE_END
+    let coordPinMarker = null, coordPinCircle = null;
+    function locateCoordInput(raw, opts) {
+      opts = opts || {};
+      const p = parseCoordInput(raw);
+      if (!p || !Number.isFinite(p.lat) || !Number.isFinite(p.lng)
+          || Math.abs(p.lat) > 90 || Math.abs(p.lng) > 180) {
+        showToast('⚠️ 座標格式看不懂，請貼上如 (23.6175, 120.8840)、23.6175°N 120.8840°E 或 TWD97 213000 2614000', 6000);
+        return false;
+      }
+      const { lat, lng } = p;
+      const tw = p.twd97 || latLngToTwd97(lat, lng);
+      if (coordPinMarker) { map.removeLayer(coordPinMarker); coordPinMarker = null; }
+      if (coordPinCircle) { map.removeLayer(coordPinCircle); coordPinCircle = null; }
+      coordPinCircle = L.circle([lat, lng], { radius: 30, color: '#f59e0b', weight: 2, fillColor: '#f59e0b', fillOpacity: 0.18 }).addTo(map);
+      coordPinMarker = L.marker([lat, lng]).addTo(map);
+      const gPoint = `https://maps.google.com/?q=${lat.toFixed(6)},${lng.toFixed(6)}`;
+      const gNav = `https://www.google.com/maps/dir/?api=1&destination=${lat.toFixed(6)},${lng.toFixed(6)}`;
+      const extra = (typeof shareCopyBtnHtml === 'function')
+        ? shareCopyBtnHtml(['📍 貼上座標定位'], lat, lng) + (typeof cadLinkBtnHtml === 'function' ? cadLinkBtnHtml(lat, lng) : '')
+        : `<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:6px">
+             <button type="button" class="popup-btn popup-btn-sky coord-copy-btn">📋 複製</button>
+             <button type="button" class="popup-btn coord-nlsc-btn" style="background:#14532d;color:#bbf7d0">🏷️ 測繪雲查地號</button></div>`;
+      const box = document.createElement('div');
+      box.className = 'text-xs space-y-2 min-w-[250px]';
+      box.innerHTML = `<div class="font-bold text-amber-300">📍 貼上座標定位（${escapeHtml(p.kind)}）</div>
+        <div class="text-slate-300 leading-relaxed">WGS84：${lat.toFixed(7)}, ${lng.toFixed(7)}<br/>
+        TWD97：X ${tw.x.toFixed(1)}　Y ${tw.y.toFixed(1)}<br/>
+        <a href="${gPoint}" target="_blank" rel="noopener" style="color:#7dd3fc">Google Maps 點位</a>　·　
+        <a href="${gNav}" target="_blank" rel="noopener" style="color:#7dd3fc">導航</a></div>${extra}
+        <button type="button" class="popup-btn coord-clear-btn" style="width:100%;margin-top:6px">✕ 清除標記</button>`;
+      L.DomEvent.disableClickPropagation(box);
+      const copyBtn = box.querySelector('.coord-copy-btn');
+      if (copyBtn) copyBtn.onclick = () => {
+        const txt = `📍 貼上座標定位\n座標：${lat.toFixed(6)}, ${lng.toFixed(6)}\nGoogle Maps 點位\n${gPoint}\n導航\n${gNav}`;
+        if (copyTextSafe(txt)) showToast('📋 已複製，可貼到 LINE 分享（含 Google Maps 點位與導航）');
+      };
+      const nlscBtn = box.querySelector('.coord-nlsc-btn');
+      if (nlscBtn) nlscBtn.onclick = () => {
+        if (typeof openNlscCadastral === 'function') openNlscCadastral(lat, lng);
+        else if (typeof openNlscCad === 'function') openNlscCad(lat, lng, '📋 已複製座標，開啟測繪雲（已帶座標＋地籍圖套疊，點該地查地號）');
+      };
+      box.querySelector('.coord-clear-btn').onclick = () => {
+        if (coordPinMarker) { map.removeLayer(coordPinMarker); coordPinMarker = null; }
+        if (coordPinCircle) { map.removeLayer(coordPinCircle); coordPinCircle = null; }
+        map.closePopup();
+      };
+      coordPinMarker.bindPopup(box, { maxWidth: 330 });
+      map.flyTo([lat, lng], Math.max(map.getZoom(), 17), { duration: 0.8 });
+      setTimeout(() => { if (coordPinMarker) coordPinMarker.openPopup(); }, 850);
+      showToast(`🎯 已定位 ${lat.toFixed(6)}, ${lng.toFixed(6)}`);
+      return true;
+    }
+
+    (function initCoordPasteMobile() {
+      const btn = document.getElementById('tool-coord-btn'), sheet = document.getElementById('coord-sheet'),
+        input = document.getElementById('coord-input');
+      if (!btn || !sheet || !input) return;
+      btn.onclick = (e) => { e.stopPropagation(); sheet.classList.toggle('hidden');
+        if (!sheet.classList.contains('hidden')) setTimeout(() => input.focus(), 60); };
+      document.getElementById('coord-close').onclick = () => sheet.classList.add('hidden');
+      const go = () => { if (locateCoordInput(input.value)) sheet.classList.add('hidden'); };
+      document.getElementById('coord-go').onclick = go;
+      input.addEventListener('keydown', (e) => { if (e.key === 'Enter') go(); });
+      input.addEventListener('paste', () => setTimeout(go, 30)); // 貼上即定位
+      document.getElementById('coord-paste').onclick = async () => {
+        try {
+          const t = await navigator.clipboard.readText();
+          if (t) { input.value = t.trim(); go(); return; }
+          showToast('剪貼簿是空的，請長按輸入框貼上座標', 4500); input.focus();
+        } catch (e) { showToast('無法直接讀剪貼簿，請長按輸入框貼上座標', 4500); input.focus(); }
+      };
+    })();
+</script>
 </body>
 </html>
