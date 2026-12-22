@@ -11,7 +11,7 @@
   <link rel="manifest" href="manifest.webmanifest" />
   <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png" />
   <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png" />
-  <title>GPS 圖台（手機版 v63）— 街圖・定位・里程・軌跡</title>
+  <title>GPS 圖台（手機版 v64）— 街圖・定位・里程・軌跡</title>
 
   <link rel="preconnect" href="https://unpkg.com" crossorigin />
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
@@ -644,9 +644,9 @@
       <div class="min-w-0">
         <div class="flex items-center gap-2">
           <span class="text-lg">📍</span>
-          <h1 class="truncate text-sm font-bold tracking-tight text-white">GPS 圖台（手機版 v63）</h1>
+          <h1 class="truncate text-sm font-bold tracking-tight text-white">GPS 圖台（手機版 v64）</h1>
         </div>
-        <div class="mt-0.5 text-[11px] text-slate-400">街圖・定位・里程・軌跡（手機版 v63）</div>
+        <div class="mt-0.5 text-[11px] text-slate-400">街圖・定位・里程・軌跡（手機版 v64）</div>
       </div>
       <button id="sidebar-close-mobile" class="rounded-lg p-2 text-slate-400 hover:bg-slate-800 hover:text-white lg:hidden" title="收合選單">✕</button>
     </div>
@@ -1062,10 +1062,8 @@
     function shareCopyBtnHtml(lines, lat, lng) {
       if (!Number.isFinite(lat) || !Number.isFinite(lng)) return '';
       const data = encodeURIComponent((Array.isArray(lines) ? lines : [lines]).join('\n'));
-      // v33：複製＋系統分享並排；分享走 navigator.share（iOS/Android 分享表，可直選 LINE），不支援時退回複製
-      return `<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:6px">`
-        + `<button type="button" class="popup-btn popup-btn-sky share-copy-btn" data-lat="${lat}" data-lng="${lng}" data-lines="${data}">📋 複製</button>`
-        + `<button type="button" class="popup-btn share-native-btn" data-lat="${lat}" data-lng="${lng}" data-lines="${data}" style="background:#166534;color:#dcfce7">📤 分享</button></div>`;
+      // v64：彈窗只留分享（全寬）；分享走 navigator.share（iOS/Android 分享表，可直選 LINE），不支援時退回複製
+      return `<button type="button" class="popup-btn share-native-btn" data-lat="${lat}" data-lng="${lng}" data-lines="${data}" style="background:#166534;color:#dcfce7;width:100%;margin-top:6px">📤 分享</button>`;
     }
     async function shareNativeText(lines, lat, lng) {
       const text = buildShareCopyText(lines, lat, lng);
@@ -2484,8 +2482,7 @@
         <div style="color:#cbd5e1; margin-bottom:8px; line-height:1.5;">
           內插座標：${res.lat.toFixed(6)}, ${res.lng.toFixed(6)}<br/>
         </div>
-        <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:6px;">
-          <button type="button" class="popup-btn popup-btn-sky" id="ml-copy-share">📋 複製</button>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px;">
           <button type="button" class="popup-btn" id="ml-native-share" style="background:#166534;color:#dcfce7">📤 分享</button>
           <button type="button" class="popup-btn popup-btn-amber" id="ml-open-sv">🚶 街景</button>
         </div>
@@ -2494,10 +2491,6 @@
       L.DomEvent.disableClickPropagation(popupEl);
       popupEl.querySelector('#ml-open-sv').onclick = () => openGoogleStreetView(res.lat, res.lng, res.heading);
       popupEl.querySelector('#ml-native-share').onclick = () => shareNativeText([`📍 ${titleLabel}`], res.lat, res.lng);
-      popupEl.querySelector('#ml-copy-share').onclick = () => {
-        const txt = buildShareCopyText([`📍 ${titleLabel}`], res.lat, res.lng);
-        if (copyTextSafe(txt)) showToast('📋 已複製，可貼到 LINE 分享（含 Google Maps 點位與導航）');
-      };
 
       mileageTargetMarker.bindPopup(popupEl, { maxWidth: 280 });
       document.getElementById('clear-mileage-pin-btn').classList.remove('hidden');
@@ -6005,18 +5998,6 @@
         }
         return;
       }
-      const sb = e.target && e.target.closest ? e.target.closest('.share-copy-btn') : null;
-      if (sb) {
-        const slat = parseFloat(sb.dataset.lat), slng = parseFloat(sb.dataset.lng);
-        if (Number.isFinite(slat) && Number.isFinite(slng)) {
-          let lines = [];
-          try { lines = decodeURIComponent(sb.dataset.lines || '').split('\n'); } catch (err) { lines = []; }
-          if (copyTextSafe(buildShareCopyText(lines, slat, slng))) {
-            showToast('📋 已複製，可貼到 LINE 分享（含 Google Maps 點位與導航）');
-          }
-        }
-        return;
-      }
       const b = e.target && e.target.closest ? e.target.closest('.cad-nlsc-btn') : null;
       if (!b) return;
       const lat = parseFloat(b.dataset.lat), lng = parseFloat(b.dataset.lng);
@@ -6027,7 +6008,7 @@
     map.on('popupopen', (e) => {
       const ll = e.popup && e.popup.getLatLng ? e.popup.getLatLng() : null;
       const el = e.popup && e.popup.getElement ? e.popup.getElement() : null;
-      if (ll && el) el.querySelectorAll('.cad-nlsc-btn, .share-copy-btn, .share-native-btn').forEach((b) => {
+      if (ll && el) el.querySelectorAll('.cad-nlsc-btn, .share-native-btn').forEach((b) => {
         b.dataset.lat = ll.lat; b.dataset.lng = ll.lng;
       });
     });
@@ -6050,20 +6031,13 @@
         </div>
         ${farNote}
         <div class="grid grid-cols-2 gap-1.5">
-          <button class="popup-btn popup-btn-sky ctx-copy">📋 複製</button>
-          <button class="popup-btn ctx-share" style="background:#166534;color:#dcfce7">📤 分享</button>
+          <button class="popup-btn ctx-share" style="background:#166534;color:#dcfce7;grid-column:1/-1">📤 分享</button>
           <button class="popup-btn popup-btn-amber ctx-sv">🚶 街景</button>
           <button class="popup-btn ctx-clear">✕ 清除標記</button>
         </div>
         <button class="popup-btn cad-nlsc w-full" style="background:#14532d;color:#bbf7d0">🏷️ 測繪雲查地號</button>
       `;
       L.DomEvent.disableClickPropagation(box);
-      box.querySelector('.ctx-copy').onclick = () => {
-        const txt = buildShareCopyText(proj
-          ? [`📍 ${formatMileageBadgeText(proj)}`, formatCenterlineDistanceText(proj)]
-          : ['📍 查詢點'], lat, lng);
-        if (copyTextSafe(txt)) showToast('📋 已複製，可貼到 LINE 分享（含 Google Maps 點位與導航）');
-      };
       box.querySelector('.ctx-share').onclick = () => shareNativeText(proj
         ? [`📍 ${formatMileageBadgeText(proj)}`, formatCenterlineDistanceText(proj)] : ['📍 查詢點'], lat, lng);
       box.querySelector('.ctx-sv').onclick = () => openGoogleStreetView(lat, lng, null);
@@ -6434,13 +6408,9 @@
           (p.time ? esc(fmtTime(p.time)) + '<br>' : '') +
           p.lat.toFixed(6) + ', ' + p.lng.toFixed(6) +
           '<br>' + (altDirText(p) ? '⛰️ ' + esc(altDirText(p)) : '高度/方向：無資料（照片可能被編輯或分享移除）') + '</div>' +
-          '<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:6px">' +
-          '<button type="button" class="popup-btn popup-btn-sky share-copy-btn" data-lat="' + p.lat + '" data-lng="' + p.lng +
-          '" data-lines="' + encodeURIComponent('📷 ' + p.name + (p.time ? '\n拍攝時間：' + fmtTime(p.time) : '') + (altDirText(p) ? '\n' + altDirText(p) : '')) +
-          '">📋 複製</button>' +
           '<button type="button" class="popup-btn share-native-btn" data-lat="' + p.lat + '" data-lng="' + p.lng +
           '" data-lines="' + encodeURIComponent('📷 ' + p.name + (p.time ? '\n拍攝時間：' + fmtTime(p.time) : '') + (altDirText(p) ? '\n' + altDirText(p) : '')) +
-          '" style="background:#166534;color:#dcfce7">📤 分享</button></div>' +
+          '" style="background:#166534;color:#dcfce7;width:100%;margin-top:6px">📤 分享</button>' +
           '<button type="button" class="popup-btn cad-nlsc-btn" data-lat="' + p.lat + '" data-lng="' + p.lng +
           '" style="background:#14532d;color:#bbf7d0;width:100%;margin-top:6px">🏷️ 測繪雲查地號</button></div>', { maxWidth: 260 })
         .addTo(photoLayer);
@@ -6650,9 +6620,7 @@
       const gNav = `https://tvgbw42rjk-coder.github.io/gps-map/go.html?lat=${lat.toFixed(6)}&lng=${lng.toFixed(6)}&mode=nav`;
       const extra = (typeof shareCopyBtnHtml === 'function')
         ? shareCopyBtnHtml(['📍 貼上座標定位'], lat, lng) + (typeof cadLinkBtnHtml === 'function' ? cadLinkBtnHtml(lat, lng) : '')
-        : `<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:6px">
-             <button type="button" class="popup-btn popup-btn-sky coord-copy-btn">📋 複製</button>
-             <button type="button" class="popup-btn coord-nlsc-btn" style="background:#14532d;color:#bbf7d0">🏷️ 測繪雲查地號</button></div>`;
+        : `<button type="button" class="popup-btn coord-nlsc-btn" style="background:#14532d;color:#bbf7d0;width:100%;margin-top:6px">🏷️ 測繪雲查地號</button>`;
       const box = document.createElement('div');
       box.className = 'text-xs space-y-2 min-w-[250px]';
       box.innerHTML = `<div class="font-bold text-amber-300">📍 貼上座標定位（${escapeHtml(p.kind)}）</div>
@@ -6662,11 +6630,6 @@
         <a href="${gNav}" target="_blank" rel="noopener" style="color:#7dd3fc">導航</a></div>${extra}
         <button type="button" class="popup-btn coord-clear-btn" style="width:100%;margin-top:6px">✕ 清除標記</button>`;
       L.DomEvent.disableClickPropagation(box);
-      const copyBtn = box.querySelector('.coord-copy-btn');
-      if (copyBtn) copyBtn.onclick = () => {
-        const txt = `📍 貼上座標定位\n座標：${lat.toFixed(6)}, ${lng.toFixed(6)}\nGoogle Maps 點位\n${gPoint}\n導航\n${gNav}`;
-        if (copyTextSafe(txt)) showToast('📋 已複製，可貼到 LINE 分享（含 Google Maps 點位與導航）');
-      };
       const nlscBtn = box.querySelector('.coord-nlsc-btn');
       if (nlscBtn) nlscBtn.onclick = () => {
         if (typeof openNlscCadastral === 'function') openNlscCadastral(lat, lng);
