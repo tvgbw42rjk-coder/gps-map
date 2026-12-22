@@ -11,7 +11,7 @@
   <link rel="manifest" href="manifest.webmanifest" />
   <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png" />
   <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png" />
-  <title>GPS 圖台（手機版 v70）— 街圖・定位・里程・軌跡</title>
+  <title>GPS 圖台（手機版 v71）— 街圖・定位・里程・軌跡</title>
 
   <link rel="preconnect" href="https://unpkg.com" crossorigin />
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
@@ -644,9 +644,9 @@
       <div class="min-w-0">
         <div class="flex items-center gap-2">
           <span class="text-lg">📍</span>
-          <h1 class="truncate text-sm font-bold tracking-tight text-white">GPS 圖台（手機版 v70）</h1>
+          <h1 class="truncate text-sm font-bold tracking-tight text-white">GPS 圖台（手機版 v71）</h1>
         </div>
-        <div class="mt-0.5 text-[11px] text-slate-400">街圖・定位・里程・軌跡（手機版 v70）</div>
+        <div class="mt-0.5 text-[11px] text-slate-400">街圖・定位・里程・軌跡（手機版 v71）</div>
       </div>
       <button id="sidebar-close-mobile" class="rounded-lg p-2 text-slate-400 hover:bg-slate-800 hover:text-white lg:hidden" title="收合選單">✕</button>
     </div>
@@ -8228,6 +8228,29 @@ body.nav-rotating .hike-wp{rotate:var(--nav-bearing-deg,0deg)}
  if(bb)bb.onclick=function(e){e.stopPropagation();togglePanel('basemap-menu','basemap-btn',function(){
    if(window.__rudyOffline&&window.__rudyOffline.refreshUi)window.__rudyOffline.refreshUi()})};
  window.__v70PanelFix={togglePanel:togglePanel,closeSidebar:closeSidebar};
+})();
+</script>
+
+<!-- v71 修正（手機寬實測：v70 頂列 z1070 蓋住側欄抽屜標題與 ✕；桌機頂列 fixed 誤壓側欄） -->
+<style>
+/* 桌機：頂列回到 main 內 absolute（v69 行為），不壓左側欄；手機維持 fixed */
+@media(min-width:1024px){#map-top-bar{position:absolute!important}}
+/* 手機側欄抽屜開啟時：頂列/右上按鈕列暫隱，讓抽屜標題與 ✕ 可見可按；關抽屜即恢復 */
+@media(max-width:1023px){
+ body.sidebar-open #map-top-bar,body.sidebar-open #basemap-menu-wrap{
+  visibility:hidden!important;pointer-events:none!important}
+}
+</style>
+<script>
+(function(){
+ var sb=document.getElementById('sidebar');if(!sb)return;
+ function sync(){
+  var open=window.innerWidth<1024&&!sb.classList.contains('-translate-x-full');
+  document.body.classList.toggle('sidebar-open',open);
+ }
+ new MutationObserver(sync).observe(sb,{attributes:true,attributeFilter:['class']});
+ window.addEventListener('resize',sync);sync();
+ window.__v71SidebarSync=sync;
 })();
 </script>
 </body>
