@@ -11,7 +11,7 @@
   <link rel="manifest" href="manifest.webmanifest" />
   <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png" />
   <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png" />
-  <title>GPS 圖台（手機版 v62）— 街圖・定位・里程・軌跡</title>
+  <title>GPS 圖台（手機版 v63）— 街圖・定位・里程・軌跡</title>
 
   <link rel="preconnect" href="https://unpkg.com" crossorigin />
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
@@ -586,14 +586,16 @@
     }
     /* v36 黑屏省電鈕左移，避開右下縮放鈕 */
     #geo-black-btn { right:calc(76px + env(safe-area-inset-right,0px)); }
-    #photo-list { max-height:34dvh; overflow-y:auto; overscroll-behavior:contain; margin-top:6px; }
+    /* v63 照片清單只顯示 3 張高，剩下在清單內滑動；標題與底部按鈕固定不捲 */
+    #photo-list { max-height:202px; overflow-y:auto; -webkit-overflow-scrolling:touch; touch-action:pan-y;
+      overscroll-behavior:contain; margin-top:6px; scrollbar-width:thin; }
     #photo-list .ph-row { display:flex; align-items:center; gap:8px; width:100%; text-align:left; border:none;
       background:rgba(30,41,59,.85); color:#e2e8f0; border-radius:10px; padding:6px 8px; margin:4px 0;
-      font-size:12px; min-height:48px; touch-action:manipulation; }
+      font-size:12px; height:62px; box-sizing:border-box; overflow:hidden; touch-action:pan-y; }
     #photo-list .ph-row img { width:40px; height:40px; object-fit:cover; border-radius:7px; flex:0 0 auto; background:#334155; }
     #photo-list .ph-meta { flex:1; min-width:0; }
     #photo-list .ph-name { font-weight:700; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-    #photo-list .ph-sub { font-size:10.5px; color:#94a3b8; }
+    #photo-list .ph-sub { font-size:10.5px; color:#94a3b8; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
     .measure-seg-label { background:rgba(15,23,42,.88); color:#fcd34d; border:1px solid rgba(251,191,36,.6);
       border-radius:6px; padding:1px 5px; font-size:10.5px; font-weight:800; white-space:nowrap; }
     .photo-pin { width:42px; height:42px; border-radius:50%; border:2.5px solid #38bdf8; overflow:hidden;
@@ -642,9 +644,9 @@
       <div class="min-w-0">
         <div class="flex items-center gap-2">
           <span class="text-lg">📍</span>
-          <h1 class="truncate text-sm font-bold tracking-tight text-white">GPS 圖台（手機版 v62）</h1>
+          <h1 class="truncate text-sm font-bold tracking-tight text-white">GPS 圖台（手機版 v63）</h1>
         </div>
-        <div class="mt-0.5 text-[11px] text-slate-400">街圖・定位・里程・軌跡（手機版 v62）</div>
+        <div class="mt-0.5 text-[11px] text-slate-400">街圖・定位・里程・軌跡（手機版 v63）</div>
       </div>
       <button id="sidebar-close-mobile" class="rounded-lg p-2 text-slate-400 hover:bg-slate-800 hover:text-white lg:hidden" title="收合選單">✕</button>
     </div>
