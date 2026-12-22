@@ -1,5 +1,6 @@
-// GPS 圖台手機版 v47 service worker：app shell 快取，圖磚走網路不快取
-const CACHE = 'gps-map-v47';
+// GPS 圖台手機版 v48 service worker：app shell 快取；魯地圖離線圖磚專用快取 cache-first
+const CACHE = 'gps-map-v48';
+const RUDY_CACHE = 'rudy-offline-v1';
 const SHELL = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png', './go.html'];
 
 self.addEventListener('install', (event) => {
@@ -11,7 +12,7 @@ self.addEventListener('install', (event) => {
 self.addEventListener('activate', (event) => {
   event.waitUntil(
     caches.keys()
-      .then((keys) => Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k))))
+      .then((keys) => Promise.all(keys.filter((k) => k !== CACHE && k !== RUDY_CACHE).map((k) => caches.delete(k))))
       .then(() => self.clients.claim())
   );
 });
@@ -20,9 +21,17 @@ self.addEventListener('fetch', (event) => {
   const req = event.request;
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
-  // 地圖圖磚與外部 API：一律走網路，不進快取（避免舊圖資與爆量）
+  // 魯地圖圖磚：已下載離線的優先用快取，沒有才走網路（不自動快取瀏覽圖磚，避免爆量）
+  if (url.hostname === 'tiles.rudymap.tw') {
+    event.respondWith(
+      caches.open(RUDY_CACHE)
+        .then((cache) => cache.match(req))
+        .then((cached) => cached || fetch(req))
+    );
+    return;
+  }
+  // 其他外部圖磚與 API：一律走網路
   if (url.origin !== self.location.origin) return;
-  // 同源 app shell：cache-first，背景更新 index
   event.respondWith(
     caches.match(req, { ignoreSearch: true }).then((cached) => {
       const network = fetch(req).then((res) => {

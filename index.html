@@ -11,7 +11,7 @@
   <link rel="manifest" href="manifest.webmanifest" />
   <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png" />
   <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png" />
-  <title>GPS 圖台（手機版 v47）— 街圖・定位・里程・軌跡</title>
+  <title>GPS 圖台（手機版 v48）— 街圖・定位・里程・軌跡</title>
 
   <link rel="preconnect" href="https://unpkg.com" crossorigin />
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
@@ -642,9 +642,9 @@
       <div class="min-w-0">
         <div class="flex items-center gap-2">
           <span class="text-lg">📍</span>
-          <h1 class="truncate text-sm font-bold tracking-tight text-white">GPS 圖台（手機版 v47）</h1>
+          <h1 class="truncate text-sm font-bold tracking-tight text-white">GPS 圖台（手機版 v48）</h1>
         </div>
-        <div class="mt-0.5 text-[11px] text-slate-400">街圖・定位・里程・軌跡（手機版 v47）</div>
+        <div class="mt-0.5 text-[11px] text-slate-400">街圖・定位・里程・軌跡（手機版 v48）</div>
       </div>
       <button id="sidebar-close-mobile" class="rounded-lg p-2 text-slate-400 hover:bg-slate-800 hover:text-white lg:hidden" title="收合選單">✕</button>
     </div>
@@ -806,6 +806,7 @@
         <div style="padding:2px 10px 6px;font-size:10.5px;line-height:1.45;color:#94a3b8">查地籍建議用測繪雲衛星（正射）：公有土地地籍圖與正射底圖對齊；Google衛星有攝影角度、未完全正射，建物傾斜處界線會有落差。</div>
         <button type="button" role="menuitemradio" aria-checked="false" data-base="esri-street"><span>🗺️ Esri街圖（備援）</span><span class="check">✓</span></button>
         <button type="button" role="menuitemradio" aria-checked="false" data-base="rudy"><span>⛰️ 魯地圖</span><span class="check">✓</span></button>
+        <button type="button" id="offline-rudy-btn"><span>📥 魯地圖離線下載</span><span class="check"></span></button>
         <button type="button" role="menuitemradio" aria-checked="false" data-base="esri-sat"><span>🛰️ Esri衛星（備援）</span><span class="check">✓</span></button>
         <div class="menu-divider"></div>
         <div class="menu-section-title">歷年套疊</div>
@@ -6755,6 +6756,7 @@ async function routeSegment(a,b){
   seg={pts,snapped:true};
  }catch(e){seg={pts:[a,b],snapped:false}}
  segCache.set(key,seg);return seg}
+window.__hikeBounds=()=>{const p=routedPoints().length?routedPoints():wps;return p.length?L.latLngBounds(p).pad(0.15):null};
 function routedPoints(){const out=[];
  segments.forEach((s,i)=>{const pts=s.pts;out.push(...(i?pts.slice(1):pts))});
  return out}
@@ -6903,5 +6905,136 @@ gpxBtn.onclick=()=>{
 })();
 </script>
 
+
+<!-- v48 魯地圖離線下載：目前畫面/登山路線範圍圖磚存 Cache Storage，SW cache-first -->
+<style>
+#offline-panel{position:absolute;left:8px;right:8px;bottom:calc(76px + env(safe-area-inset-bottom,0px));z-index:947;background:rgba(15,23,42,.97);border:1px solid #334155;border-radius:16px;color:#e2e8f0;padding:12px;max-height:62vh;overflow:auto;box-shadow:0 18px 50px rgba(0,0,0,.55)}
+#offline-panel.hidden{display:none}
+#offline-panel button{background:#1e293b;color:#e2e8f0;border:1px solid #475569;border-radius:9px;padding:7px 10px;font-weight:700;cursor:pointer}
+#offline-panel button:disabled{opacity:.45;cursor:default}
+#offline-panel select{background:#020617;color:#f8fafc;border:1px solid #475569;border-radius:9px;padding:7px}
+#offline-go{background:#166534!important;border-color:#4ade80!important;color:#fff!important}
+#offline-bar-wrap{height:12px;background:#1e293b;border-radius:6px;overflow:hidden;margin:8px 0;display:none}
+#offline-bar{height:100%;width:0;background:#4ade80;transition:width .2s}
+.offline-area{display:flex;justify-content:space-between;align-items:center;gap:8px;background:#1e293b;border:1px solid #334155;border-radius:10px;padding:8px 10px;margin:6px 0;font-size:12.5px}
+@media(min-width:1024px){#offline-panel{left:auto;width:520px;bottom:16px}}
+</style>
+<div id="offline-panel" class="hidden">
+ <div style="display:flex;justify-content:space-between;align-items:center"><b>📥 魯地圖離線下載</b><button id="offline-close">✕</button></div>
+ <div style="font-size:12.5px;color:#94a3b8;margin:6px 0">出發前先下載，山區沒訊號也能看魯地圖。下載範圍二選一：</div>
+ <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+  <label><input type="radio" name="offline-src" value="view" checked> 目前畫面</label>
+  <label><input type="radio" name="offline-src" value="hike" id="offline-src-hike"> 登山規劃路線</label>
+  <label>最高縮放 <select id="offline-maxz"><option>15</option><option>16</option><option selected>17</option><option>18</option></select></label>
+ </div>
+ <div id="offline-est" style="font-size:13px;margin:8px 0;line-height:1.6"></div>
+ <div id="offline-bar-wrap"><div id="offline-bar"></div></div>
+ <div style="display:flex;gap:8px;flex-wrap:wrap">
+  <button id="offline-go">⬇ 開始下載</button>
+  <button id="offline-cancel" style="display:none">取消</button>
+ </div>
+ <div id="offline-quota" style="font-size:11.5px;color:#94a3b8;margin:8px 0"></div>
+ <b style="font-size:13px">已下載區域</b>
+ <div id="offline-areas"></div>
+</div>
+<script>
+(function(){
+const TILE='https://tiles.rudymap.tw/latest/{z}/{x}/{y}.png',CACHE='rudy-offline-v1',MINZ=13,CAP=3000,AVG=40*1024,CONC=4;
+const panel=document.getElementById('offline-panel'),est=document.getElementById('offline-est'),
+goBtn=document.getElementById('offline-go'),cancelBtn=document.getElementById('offline-cancel'),
+barWrap=document.getElementById('offline-bar-wrap'),bar=document.getElementById('offline-bar'),
+areasEl=document.getElementById('offline-areas'),quotaEl=document.getElementById('offline-quota'),
+maxzSel=document.getElementById('offline-maxz'),hikeRadio=document.getElementById('offline-src-hike');
+let downloading=false,cancel=false;
+const esc=s=>String(s==null?'':s).replace(/[<>&"]/g,c=>({'<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;'}[c]));
+const mb=b=>(b/1048576).toFixed(1)+' MB';
+function tileXY(lat,lng,z){const n=2**z,x=Math.floor((lng+180)/360*n),
+ y=Math.floor((1-Math.log(Math.tan(lat*Math.PI/180)+1/Math.cos(lat*Math.PI/180))/Math.PI)/2*n);
+ return[Math.max(0,Math.min(n-1,x)),Math.max(0,Math.min(n-1,y))]}
+function tileUrls(bounds,maxz){const urls=[];
+ for(let z=MINZ;z<=maxz;z++){
+  const[x0,y0]=tileXY(bounds.getNorth(),bounds.getWest(),z),
+       [x1,y1]=tileXY(bounds.getSouth(),bounds.getEast(),z);
+  for(let x=x0;x<=x1;x++)for(let y=y0;y<=y1;y++)
+   urls.push(TILE.replace('{z}',z).replace('{x}',x).replace('{y}',y))}
+ return urls}
+function srcBounds(){
+ const v=document.querySelector('input[name=offline-src]:checked').value;
+ if(v==='hike'){const b=window.__hikeBounds&&window.__hikeBounds();return b||null}
+ return map.getBounds()}
+function loadAreas(){try{return JSON.parse(localStorage.getItem('rudy-offline-areas')||'[]')}catch(e){return[]}}
+function saveAreas(a){try{localStorage.setItem('rudy-offline-areas',JSON.stringify(a))}catch(e){}}
+async function quota(){try{
+ if(navigator.storage&&navigator.storage.estimate){const e=await navigator.storage.estimate();
+  quotaEl.textContent=`裝置儲存：已用約 ${mb(e.usage||0)}／可用額度約 ${mb(e.quota||0)}（瀏覽器可能在空間不足時清除，重要路線出發前再確認）`}
+}catch(e){}}
+function renderAreas(){const a=loadAreas();
+ areasEl.innerHTML=a.length?'':'<div style="font-size:12.5px;color:#94a3b8;margin:6px 0">尚無，選好範圍按「開始下載」</div>';
+ a.forEach(ar=>{const d=document.createElement('div');d.className='offline-area';
+  d.innerHTML=`<span>🗺️ ${esc(ar.name)}<br><small style="color:#94a3b8">Z${MINZ}–${ar.maxz}｜${ar.tiles} 張｜約 ${mb(ar.bytes)}｜${esc(ar.date)}</small></span>`;
+  const del=document.createElement('button');del.textContent='刪除';
+  del.onclick=async()=>{if(downloading)return;del.disabled=true;del.textContent='刪除中…';
+   const others=new Set();loadAreas().filter(o=>o.id!==ar.id)
+    .forEach(o=>tileUrls(L.latLngBounds(o.bounds),o.maxz).forEach(u=>others.add(u)));
+   const cache=await caches.open(CACHE);
+   for(const u of tileUrls(L.latLngBounds(ar.bounds),ar.maxz))
+    if(!others.has(u))await cache.delete(u);
+   saveAreas(loadAreas().filter(o=>o.id!==ar.id));renderAreas();quota();refresh()};
+  d.appendChild(del);areasEl.appendChild(d)})}
+function refresh(){
+ const hb=window.__hikeBounds&&window.__hikeBounds();
+ hikeRadio.disabled=!hb;
+ if(!hb&&hikeRadio.checked)document.querySelector('input[name=offline-src][value=view]').checked=true;
+ const b=srcBounds(),maxz=+maxzSel.value;
+ if(!b){est.innerHTML='⚠️ 尚無登山路線，先在⛰️登山面板點選路線';goBtn.disabled=true;return}
+ const n=tileUrls(b,maxz).length,over=n>CAP;
+ est.innerHTML=`範圍 Z${MINZ}–${maxz}：共 <b>${n}</b> 張圖磚，估計約 <b>${mb(n*AVG)}</b>`+
+  (over?`<br><span style="color:#fda4af">⚠️ 超過上限 ${CAP} 張，請放大地圖縮小範圍，或降低最高縮放</span>`:'');
+ goBtn.disabled=over||downloading||!('caches' in window);
+ if(!('caches' in window))est.innerHTML+='<br><span style="color:#fda4af">此瀏覽器不支援離線快取</span>'}
+document.getElementById('offline-rudy-btn').onclick=()=>{
+ document.getElementById('basemap-menu').classList.add('hidden');
+ panel.classList.remove('hidden');refresh();renderAreas();quota()};
+document.getElementById('offline-close').onclick=()=>panel.classList.add('hidden');
+panel.querySelectorAll('input[name=offline-src]').forEach(r=>r.onchange=refresh);
+maxzSel.onchange=refresh;
+map.on('moveend',()=>{if(!panel.classList.contains('hidden')&&!downloading)refresh()});
+cancelBtn.onclick=()=>{cancel=true};
+goBtn.onclick=async()=>{
+ const b=srcBounds(),maxz=+maxzSel.value;if(!b||downloading)return;
+ const urls=tileUrls(b,maxz);
+ if(urls.length>CAP)return;
+ if(!confirm(`下載魯地圖離線圖磚 ${urls.length} 張，估計約 ${mb(urls.length*AVG)}，繼續？`))return;
+ downloading=true;cancel=false;goBtn.disabled=true;cancelBtn.style.display='';
+ barWrap.style.display='block';bar.style.width='0';
+ try{if(navigator.storage&&navigator.storage.persist)await navigator.storage.persist()}catch(e){}
+ const cache=await caches.open(CACHE);
+ let done=0,bytes=0,failed=0,idx=0;
+ async function worker(){
+  while(idx<urls.length&&!cancel){
+   const u=urls[idx++];
+   try{const hit=await cache.match(u);
+    if(hit){const bl=await hit.clone().blob();bytes+=bl.size}
+    else{const r=await fetch(u);if(!r.ok)throw new Error(r.status);
+     const bl=await r.clone().blob();bytes+=bl.size;await cache.put(u,r)}}
+   catch(e){failed++}
+   done++;bar.style.width=(done/urls.length*100)+'%';
+   est.innerHTML=`下載中 ${done}／${urls.length} 張（${Math.round(done/urls.length*100)}%）${failed?`｜失敗 ${failed}`:''}`}}
+ await Promise.all(Array.from({length:CONC},worker));
+ downloading=false;cancelBtn.style.display='none';barWrap.style.display='none';
+ const c=b.getCenter(),areas=loadAreas();
+ if(!cancel&&done>failed){
+  areas.unshift({id:Date.now(),name:(document.querySelector('input[name=offline-src]:checked').value==='hike'?'登山路線 ':'畫面 ')
+   +c.lat.toFixed(4)+', '+c.lng.toFixed(4),
+   date:new Date().toLocaleString('zh-TW',{hour12:false}),
+   bounds:[[b.getSouth(),b.getWest()],[b.getNorth(),b.getEast()]],
+   maxz,tiles:done-failed,bytes});
+  saveAreas(areas)}
+ est.innerHTML=cancel?'已取消下載（已下載部分保留，可再按開始續傳補齊）'
+  :`✅ 完成 ${done-failed} 張，約 ${mb(bytes)}${failed?`，失敗 ${failed} 張（再按開始可補）`:''}。切魯地圖底圖，離線即可看`;
+ renderAreas();quota();refresh()};
+window.__offlineTileCount=(bounds,maxz)=>tileUrls(bounds,maxz).length;
+})();
+</script>
 </body>
 </html>
