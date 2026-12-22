@@ -1,5 +1,5 @@
-// GPS 圖台手機版 v50 service worker：app shell 快取；魯地圖離線圖磚專用快取 cache-first
-const CACHE = 'gps-map-v50';
+// GPS 圖台手機版 v51 service worker：app shell 快取；魯地圖離線圖磚專用快取 cache-first
+const CACHE = 'gps-map-v51';
 const RUDY_CACHE = 'rudy-offline-v1';
 const SHELL = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png', './go.html'];
 
@@ -28,6 +28,17 @@ self.addEventListener('fetch', (event) => {
         .then((cache) => cache.match(req))
         .then((cached) => cached || fetch(req))
     );
+    return;
+  }
+  // MapLibre/PMTiles 渲染函式庫：cache-first，首次連網載入後離線可用（魯地圖整包渲染用）
+  if (url.hostname === 'unpkg.com' && /maplibre-gl|pmtiles/.test(url.pathname)) {
+    event.respondWith(caches.open(CACHE).then(async (cache) => {
+      const hit = await cache.match(req);
+      if (hit) return hit;
+      const res = await fetch(req);
+      if (res && res.ok) cache.put(req, res.clone());
+      return res;
+    }));
     return;
   }
   // 其他外部圖磚與 API：一律走網路
