@@ -11,7 +11,7 @@
   <link rel="manifest" href="manifest.webmanifest" />
   <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png" />
   <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png" />
-  <title>GPS 圖台（手機版 v64）— 街圖・定位・里程・軌跡</title>
+  <title>GPS 圖台（手機版 v65）— 街圖・定位・里程・軌跡</title>
 
   <link rel="preconnect" href="https://unpkg.com" crossorigin />
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
@@ -644,9 +644,9 @@
       <div class="min-w-0">
         <div class="flex items-center gap-2">
           <span class="text-lg">📍</span>
-          <h1 class="truncate text-sm font-bold tracking-tight text-white">GPS 圖台（手機版 v64）</h1>
+          <h1 class="truncate text-sm font-bold tracking-tight text-white">GPS 圖台（手機版 v65）</h1>
         </div>
-        <div class="mt-0.5 text-[11px] text-slate-400">街圖・定位・里程・軌跡（手機版 v64）</div>
+        <div class="mt-0.5 text-[11px] text-slate-400">街圖・定位・里程・軌跡（手機版 v65）</div>
       </div>
       <button id="sidebar-close-mobile" class="rounded-lg p-2 text-slate-400 hover:bg-slate-800 hover:text-white lg:hidden" title="收合選單">✕</button>
     </div>
@@ -6710,7 +6710,7 @@
 #hike-nav-seg-label{flex:1;min-width:0;text-align:center;font-size:12.5px;font-weight:800;color:#e2e8f0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #hike-nav-seg-label.preview{color:#fbbf24}
 body.hike-nav-on #geo-status-chip{display:none!important}
-#hike-nav-arrow{flex:none;width:46px;height:46px;border-radius:50%;background:#14532d;border:3px solid #4ade80;color:#fff;font-size:29px;font-weight:900;line-height:40px;text-align:center;transition:transform .25s ease;box-shadow:0 4px 14px rgba(0,0,0,.5)}
+#hike-nav-arrow{flex:none;width:46px;height:46px;border-radius:50%;background:#14532d;border:3px solid #4ade80;color:#fff;font-size:29px;font-weight:900;line-height:40px;text-align:center;transition:transform .15s linear;box-shadow:0 4px 14px rgba(0,0,0,.5)}
 #hike-nav-arrow.off{background:#7f1d1d;border-color:#f87171}
 #hike-nav-arrow.far{background:#075985;border-color:#38bdf8}
 #hike-nav-profile{width:100%;height:120px;height:clamp(84px,15dvh,150px);display:block;background:#020617;border-radius:8px}
@@ -6725,7 +6725,7 @@ body.nav-rotating{background:#e8e4d8}
 /* v62 導航黑屏：30 秒沒碰螢幕全黑只留大箭頭（OLED 省電），點一下回地圖；WakeLock/語音照常 */
 #hike-nav-black{position:fixed;inset:0;z-index:2000;background:#000;display:none;flex-direction:column;align-items:center;justify-content:center;gap:14px;color:#3f6212;text-align:center;padding:24px;box-sizing:border-box;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 #hike-nav-black.on{display:flex}
-#hike-nav-black-arrow{font-size:min(52vw,300px);line-height:1;font-weight:900;color:#15803d;transition:transform .25s ease}
+#hike-nav-black-arrow{font-size:min(52vw,300px);line-height:1;font-weight:900;color:#15803d;transition:transform .15s linear}
 #hike-nav-black-arrow.off{color:#991b1b}
 #hike-nav-black-arrow.far{color:#075985}
 #hike-nav-black-main{font-size:26px;font-weight:900;color:#4d7c0f;line-height:1.35}
@@ -6816,7 +6816,7 @@ navSegPrev=document.getElementById('hike-nav-seg-prev'),navSegNext=document.getE
 let active=false,lines=[],marker=null,searchMarker=null,current=null,samples=[],wps=[],wpMarkers=[],busy=false,
     segments=[],routeSeq=0,routing=false,restored=false;
 const NAV_KEY='gps-hike-route-v1';
-const nav={routeLayers:[],farFit:false,on:false,watchId:null,wakeLock:null,startMs:0,lastD:null,lastMs:0,pace:0,offWarnMs:0,arrived:false,marker:null,lastKm:null,voiceMs:{},wasOff:false,turnWarned:false,bearing:null,bearingTimer:null,lastHeading:NaN,profilePreview:null,profileCurSeg:null,lastNavD:0,lastNavE:null,blackTimer:null,blackOn:false,blackSwallow:false};
+const nav={routeLayers:[],farFit:false,on:false,watchId:null,wakeLock:null,startMs:0,lastD:null,lastMs:0,pace:0,offWarnMs:0,arrived:false,marker:null,lastKm:null,voiceMs:{},wasOff:false,turnWarned:false,bearing:null,bearingTimer:null,lastHeading:NaN,profilePreview:null,profileCurSeg:null,lastNavD:0,lastNavE:null,blackTimer:null,blackOn:false,blackSwallow:false,targetBearing:null,arrivedFlag:false,arrowDeg:null,compassOn:false,compassLastMs:0,compassHeading:NaN};
 const segCache=new Map();
 const hav=(a,b)=>{const R=6371000,dLa=(b[0]-a[0])*Math.PI/180,dLo=(b[1]-a[1])*Math.PI/180,
  x=Math.sin(dLa/2)**2+Math.cos(a[0]*Math.PI/180)*Math.cos(b[0]*Math.PI/180)*Math.sin(dLo/2)**2;return 2*R*Math.asin(Math.sqrt(x))};
@@ -7328,8 +7328,62 @@ document.addEventListener('pointerdown',e=>{if(!nav.on)return;
 // 喚醒那一下不能穿透去按到下面的按鈕/地圖
 ['pointerup','click'].forEach(t=>document.addEventListener(t,e=>{
  if(nav.blackSwallow){e.preventDefault();e.stopPropagation();if(t==='click')nav.blackSwallow=false}},true));
+// v65 羅盤即時轉箭頭：原地轉手機時 GPS 不一定回報，箭頭不能只靠 navUpdate。
+// 導航中獨立監聽 deviceorientation（約 10fps 節流），黑屏與 HUD 箭頭同步；
+// 旋轉角 = 目標方位 - 手機羅盤方位，累積角度避免跨 ±180° 時反向大旋轉。
+function navArrowNextDeg(prevDeg,rel){
+ if(prevDeg==null||!Number.isFinite(prevDeg))return rel;
+ const cur=((prevDeg+540)%360)-180;
+ return prevDeg+navAngleDiff(rel,cur);
+}
+function applyNavArrow(rel,arrived){
+ if(arrived){nav.arrowDeg=null;
+  if(navArrow){navArrow.textContent='🏁';navArrow.style.transform=''}
+  navBlackArrow.textContent='🏁';navBlackArrow.style.transform='';return}
+ nav.arrowDeg=navArrowNextDeg(nav.arrowDeg,rel);
+ const t='rotate('+nav.arrowDeg.toFixed(1)+'deg)';
+ if(navArrow){navArrow.textContent='⬆';navArrow.style.transform=t}
+ navBlackArrow.textContent='⬆';navBlackArrow.style.transform=t;
+ document.querySelectorAll('.hike-dir-label').forEach(el=>{
+  el.textContent=nav.far?navTurnLabel(rel)+'前往起點':navTurnLabel(rel)});
+}
+function onNavOrientation(e){
+ if(!nav.on)return;
+ let hd=NaN;
+ if(Number.isFinite(e.webkitCompassHeading))hd=e.webkitCompassHeading; // iOS：0=北順時針
+ else if(e.absolute&&Number.isFinite(e.alpha))hd=(360-e.alpha)%360;
+ if(!Number.isFinite(hd))return;
+ nav.compassHeading=hd;
+ const now=performance.now();
+ if(now-nav.compassLastMs<100)return; // 約 10fps
+ nav.compassLastMs=now;
+ if(nav.targetBearing==null||nav.arrivedFlag)return;
+ applyNavArrow(navAngleDiff(nav.targetBearing,hd),false);
+}
+function startNavCompass(){
+ // 必須在「開始導航」點按手勢內呼叫，iOS 才會跳動作感測授權（與地圖羅盤開關/地圖旋轉無關）
+ if(typeof DeviceOrientationEvent==='undefined')return;
+ const listen=()=>{if(nav.compassOn)return;nav.compassOn=true;
+  window.addEventListener('deviceorientationabsolute',onNavOrientation);
+  window.addEventListener('deviceorientation',onNavOrientation)};
+ // 主羅盤已授權/授權中/待首次點按授權時不重複請求，只掛監聽等事件進來
+ let mainCompassBusy=false;
+ try{mainCompassBusy=Boolean(geoCompassOn||geoCompassStarting||geoCompassPending)}catch(e){}
+ if(mainCompassBusy)listen();
+ else if(typeof DeviceOrientationEvent.requestPermission==='function'){
+  DeviceOrientationEvent.requestPermission().then(r=>{
+   if(r==='granted')listen();
+   else if(window.showToast)showToast('羅盤權限未允許，導航箭頭改用 GPS 移動方向');
+  }).catch(()=>{});
+ }else listen();
+}
+function stopNavCompass(){
+ if(!nav.compassOn)return;nav.compassOn=false;
+ window.removeEventListener('deviceorientationabsolute',onNavOrientation);
+ window.removeEventListener('deviceorientation',onNavOrientation);
+}
 function stopNav(showPanel=true){
- blackStop();stopBearing();
+ blackStop();stopBearing();stopNavCompass();nav.targetBearing=null;nav.arrowDeg=null;
  nav.on=false;window.__hikeNavActive=false;document.body.classList.remove('hike-nav-on');
  if(nav.watchId!==null&&navigator.geolocation)navigator.geolocation.clearWatch(nav.watchId);
  nav.watchId=null;navReleaseWake();
@@ -7395,30 +7449,27 @@ function navUpdate(pos){
  const straight=hav(pos,dest),a100=navAhead(sm,snap.d,100);
  const gpsAlt=(pos.alt!=null&&isFinite(pos.alt))?Math.round(pos.alt)+' m':'—';
  const far=snap.off>1000,toStart=hav(pos,sm[0].p);nav.far=far;
- let curHeading=NaN;
- try{if(typeof geoDisplayHeading==='function')curHeading=geoDisplayHeading()}catch(e){}
+ let curHeading=Number.isFinite(nav.compassHeading)?nav.compassHeading:NaN;
+ if(!Number.isFinite(curHeading)){try{if(typeof geoDisplayHeading==='function')curHeading=geoDisplayHeading()}catch(e){}}
  if(!Number.isFinite(curHeading)&&pos.heading!=null&&isFinite(pos.heading)&&(pos.speed==null||pos.speed>0.5))curHeading=pos.heading;
  if(!Number.isFinite(curHeading))curHeading=nav.lastHeading;
  const dir=navDirection(sm,snap.d,curHeading);
  const startBearing=navBearingBetween(pos,sm[0].p);
  const startRel=Number.isFinite(curHeading)?navAngleDiff(startBearing,curHeading):0;
  const arrived=rem<30&&snap.off<50;
+ nav.targetBearing=far?startBearing:dir.routeBearing;nav.arrivedFlag=arrived;
+ applyNavArrow(far?startRel:dir.rel,arrived);
  if(navArrow){
-  const rel=far?startRel:dir.rel;
-  navArrow.textContent=arrived?'🏁':'⬆';
-  navArrow.style.transform=arrived?'':'rotate('+rel.toFixed(0)+'deg)';
   navArrow.classList.toggle('off',!far&&snap.off>50);
   navArrow.classList.toggle('far',far);
  }
  navHud.classList.toggle('off',!far&&snap.off>50);navHud.classList.toggle('far',far);
  // v62 黑屏內容同步（即使黑屏未顯示也先更新，顯示時即最新）
- navBlackArrow.textContent=arrived?'🏁':'⬆';
- navBlackArrow.style.transform=arrived?'':'rotate('+(far?startRel:dir.rel).toFixed(0)+'deg)';
  navBlackArrow.classList.toggle('off',!far&&snap.off>50);
  navBlackArrow.classList.toggle('far',far);
  navBlackMain.textContent=far?`距路線起點 ${fmtDist(toStart)}`
   :arrived?'🏁 已到達目的地':`${dir.label}｜剩 ${fmtDist(rem)}`;
- navBlackSub.innerHTML=(far?`${navTurnLabel(startRel)}前往起點（方位 ${Math.round(startBearing)}°）`
+ navBlackSub.innerHTML=(far?`<span class="hike-dir-label">${navTurnLabel(startRel)}前往起點</span>（方位 ${Math.round(startBearing)}°）`
    :dir.nextTurn?`${fmtDist(dir.nextTurn.dist)} 後${dir.nextTurn.label}`:'前方無明顯轉彎')
   +`<br>剩餘 ${fmtDist(rem)}｜前方100m <span class="up">▲${Math.round(a100.asc)}m</span> <span class="dn">▼${Math.round(a100.desc)}m</span>`;
  navMain.textContent=far?`📍 距路線起點 ${fmtDist(toStart)}`
@@ -7427,12 +7478,12 @@ function navUpdate(pos){
   ?`下個轉彎 ${fmtDist(dir.nextTurn.dist)} 後${dir.nextTurn.label}（方位 ${Math.round(dir.nextTurn.bearing)}°）`
   :'前方無明顯轉彎';
  navSub.innerHTML=far
-  ?`${navTurnLabel(startRel)}前往起點｜起點方位 ${Math.round(startBearing)}°<br>全程 ${fmtDist(total)}｜路線起點高程 ${Math.round(sm[0].e)} m｜你目前GPS高程 ${gpsAlt}`
-  :`<b style="font-size:16px;color:#4ade80">${dir.label}</b>｜路線方位 ${Math.round(dir.routeBearing)}°｜路線高程 <b>${Math.round(snap.e)} m</b><br>`+
+  ?`<span class="hike-dir-label">${navTurnLabel(startRel)}前往起點</span>｜起點方位 ${Math.round(startBearing)}°<br>全程 ${fmtDist(total)}｜路線起點高程 ${Math.round(sm[0].e)} m｜你目前GPS高程 ${gpsAlt}`
+  :`<b class="hike-dir-label" style="font-size:16px;color:#4ade80">${dir.label}</b>｜路線方位 ${Math.round(dir.routeBearing)}°｜路線高程 <b>${Math.round(snap.e)} m</b><br>`+
    `前方100m <b style="color:#4ade80">▲${Math.round(a100.asc)}m</b> <b style="color:#fda4af">▼${Math.round(a100.desc)}m</b>｜${turnTxt}｜約 ${fmtEta(navEtaMin(sm,snap.d,nav.pace))}`;
  navDetail.innerHTML=
   `前方 100m：<b style="color:#4ade80">▲${Math.round(a100.asc)}m</b> <b style="color:#fda4af">▼${Math.round(a100.desc)}m</b>（淨 ${a100.delta>=0?'+':''}${Math.round(a100.delta)}m）<br>`+
-  `行走方向：${far?navTurnLabel(startRel)+'前往起點（方位 '+Math.round(startBearing)+'°）':dir.label+'（路線方位 '+Math.round(dir.routeBearing)+'°）'}｜${turnTxt}<br>`+
+  `行走方向：<span class="hike-dir-label">${far?navTurnLabel(startRel)+'前往起點':dir.label}</span>${far?'（方位 '+Math.round(startBearing)+'°）':'（路線方位 '+Math.round(dir.routeBearing)+'°）'}｜${turnTxt}<br>`+
   `已走 ${fmtDist(snap.d)}｜${far?'路線起點高程 '+Math.round(sm[0].e)+' m':'路線高程 '+Math.round(snap.e)+' m'}｜你目前GPS高程 ${gpsAlt}｜距目的地 沿線 ${fmtDist(rem)}・直線 ${fmtDist(straight)}｜預估剩餘 ${fmtEta(navEtaMin(sm,snap.d,nav.pace))}<br>`+
   (far?`📍 尚未到達路線起點（距起點 ${fmtDist(toStart)}），到起點附近自動開始導航提示`
    :snap.off>50?`<b style="color:#f87171">⚠️ 已偏離路線 ${Math.round(snap.off)} m，請回到路徑</b>`
@@ -7486,6 +7537,7 @@ function navUpdate(pos){
 navBtn.onclick=()=>{
  if(!current||samples.length<2)return;
  if(!navigator.geolocation){msg.textContent='⚠️ 此裝置不支援 GPS 定位';return}
+ startNavCompass();nav.targetBearing=null;nav.arrowDeg=null;nav.arrivedFlag=false;nav.compassHeading=NaN;
  nav.on=true;window.__hikeNavActive=true;document.body.classList.add('hike-nav-on');try{map.closePopup()}catch(e){}nav.farFit=false;nav.profilePreview=null;nav.profileCurSeg=null;nav.arrived=false;nav.pace=0;nav.lastD=null;nav.startMs=Date.now();nav.offWarnMs=0;nav.lastKm=null;nav.voiceMs={};nav.wasOff=false;nav.turnWarned=false;speak('開始登山導航','start',0);
  active=false;btn.classList.remove('active');panel.classList.add('hidden');
  navHud.classList.remove('hidden','off','far','expanded');navBottom.classList.remove('hidden');applyNavProfilePos();
@@ -7499,7 +7551,7 @@ navBtn.onclick=()=>{
   e=>{navSub.textContent='⚠️ GPS 定位失敗，請允許位置權限並到戶外空曠處'},
   {enableHighAccuracy:true,maximumAge:2000,timeout:20000});
 };
-window.__hikeNavTest={navProfileClampBottom,navProfileWindow,navProfileSegStart,navSnap,navProfileAt,navAhead,navBearingBetween,navAngleDiff,navPointAt,navTurnLabel,navNextTurn,navDirection,navEtaMin,gradeColor,steepestSegment,sunsetTime};
+window.__hikeNavTest={navProfileClampBottom,navProfileWindow,navProfileSegStart,navSnap,navProfileAt,navAhead,navBearingBetween,navAngleDiff,navPointAt,navTurnLabel,navNextTurn,navDirection,navEtaMin,navArrowNextDeg,gradeColor,steepestSegment,sunsetTime};
 // restore last computed route for offline navigation
 try{const saved=JSON.parse(localStorage.getItem(NAV_KEY)||'null');
  if(saved&&Array.isArray(saved.samples)&&saved.samples.length>=2){
