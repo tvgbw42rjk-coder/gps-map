@@ -11,7 +11,7 @@
   <link rel="manifest" href="manifest.webmanifest" />
   <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png" />
   <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png" />
-  <title>GPS 圖台（手機版 v44）— 街圖・定位・里程・軌跡</title>
+  <title>GPS 圖台（手機版 v45）— 街圖・定位・里程・軌跡</title>
 
   <link rel="preconnect" href="https://unpkg.com" crossorigin />
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
@@ -642,9 +642,9 @@
       <div class="min-w-0">
         <div class="flex items-center gap-2">
           <span class="text-lg">📍</span>
-          <h1 class="truncate text-sm font-bold tracking-tight text-white">GPS 圖台（手機版 v44）</h1>
+          <h1 class="truncate text-sm font-bold tracking-tight text-white">GPS 圖台（手機版 v45）</h1>
         </div>
-        <div class="mt-0.5 text-[11px] text-slate-400">街圖・定位・里程・軌跡（手機版 v44）</div>
+        <div class="mt-0.5 text-[11px] text-slate-400">街圖・定位・里程・軌跡（手機版 v45）</div>
       </div>
       <button id="sidebar-close-mobile" class="rounded-lg p-2 text-slate-400 hover:bg-slate-800 hover:text-white lg:hidden" title="收合選單">✕</button>
     </div>
@@ -6279,7 +6279,7 @@
         return arr;
       }
       var ifd0 = readIFD(u32(base + 4));
-      var result = { lat: null, lng: null, time: '' };
+      var result = { lat: null, lng: null, time: '', altitude: null, heading: null, headingRef: '' };
       if (ifd0[0x8769]) {
         var exif = readIFD(ifd0[0x8769].raw);
         result.time = ascii(exif[0x9003]) || ascii(exif[0x9004]);
@@ -6288,6 +6288,19 @@
       if (ifd0[0x8825]) {
         var gps = readIFD(ifd0[0x8825].raw);
         var la = rationals(gps[2]), lo = rationals(gps[4]);
+        // v45：拍攝高度（tag5 ref: 0 海平面上/1 海平面下；tag6 rational 公尺）
+        var alt = rationals(gps[6]);
+        if (alt.length && isFinite(alt[0])) {
+          var altRef = gps[5] ? dv.getUint8(gps[5].valOff) : 0;
+          result.altitude = altRef === 1 ? -Math.abs(alt[0]) : alt[0];
+        }
+        // v45：鏡頭方向（tag16 ref T真北/M磁北；tag17 GPSImgDirection；無則退 tag23/24 DestBearing）
+        var dir = rationals(gps[17]), dirRef = ascii(gps[16]);
+        if (!dir.length || !isFinite(dir[0])) { dir = rationals(gps[24]); dirRef = ascii(gps[23]); }
+        if (dir.length && isFinite(dir[0])) {
+          result.heading = ((dir[0] % 360) + 360) % 360;
+          result.headingRef = (dirRef === 'M' || dirRef === 'T') ? dirRef : '';
+        }
         if (la.length >= 3 && lo.length >= 3) {
           result.lat = la[0] + la[1] / 60 + la[2] / 3600;
           result.lng = lo[0] + lo[1] / 60 + lo[2] / 3600;
@@ -6342,6 +6355,18 @@
       var m = /^(\d{4}):(\d{2}):(\d{2}) (\d{2}):(\d{2})/.exec(t || '');
       return m ? m[1] + '/' + m[2] + '/' + m[3] + ' ' + m[4] + ':' + m[5] : (t || '');
     }
+    function compassName(deg) {
+      var names = ['北','東北','東','東南','南','西南','西','西北'];
+      return names[Math.round((((deg % 360) + 360) % 360) / 45) % 8];
+    }
+    function altDirText(p) {
+      var parts = [];
+      if (p.altitude != null && isFinite(p.altitude)) parts.push('高度 ' + Math.round(p.altitude) + ' m');
+      if (p.heading != null && isFinite(p.heading))
+        parts.push('方向 ' + Math.round(p.heading) + '°（' + compassName(p.heading) +
+          (p.headingRef === 'M' ? '・磁北' : p.headingRef === 'T' ? '・真北' : '') + '）');
+      return parts.join('｜');
+    }
     function renderPhotoList() {
       var withGps = photos.filter(function (p) { return p.lat != null; });
       var noGps = photos.length - withGps.length;
@@ -6357,7 +6382,8 @@
         row.innerHTML = '<img alt="" src="' + p.url + '">' +
           '<span class="ph-meta"><span class="ph-name">' + esc(p.name) + '</span><br>' +
           '<span class="ph-sub">' + (p.lat != null
-            ? '📍 ' + p.lat.toFixed(6) + ', ' + p.lng.toFixed(6) + (p.time ? '｜' + esc(fmtTime(p.time)) : '')
+            ? '📍 ' + p.lat.toFixed(6) + ', ' + p.lng.toFixed(6) + (p.time ? '｜' + esc(fmtTime(p.time)) : '') +
+              (altDirText(p) ? '<br>⛰️ ' + esc(altDirText(p)) : '')
             : '無 GPS 座標（可能已關閉定位或被移除）') + '</span></span>' +
           (p.lat != null ? '<span>🎯</span>' : '');
         if (p.lat != null) row.addEventListener('click', function () { flyToPhoto(p); });
@@ -6369,21 +6395,25 @@
       setTimeout(function () { if (p.marker) p.marker.openPopup(); }, 650);
     }
     function addPhotoMarker(p) {
+      var cone = (p.heading != null && isFinite(p.heading))
+        ? '<svg width="64" height="64" viewBox="0 0 64 64" style="position:absolute;left:-11px;top:-11px;transform:rotate(' + p.heading + 'deg);overflow:visible;pointer-events:none"><path d="M32,32 L17,4 A30,30 0 0,1 47,4 Z" fill="rgba(56,189,248,.40)" stroke="#38bdf8" stroke-width="1.5"/></svg>'
+        : '';
       p.marker = L.marker([p.lat, p.lng], { icon: L.divIcon({ className: '',
-        html: '<div class="photo-pin"><img alt="" src="' + p.url + '"></div>',
+        html: '<div class="photo-pin" style="position:relative">' + cone + '<img alt="" src="' + p.url + '"></div>',
         iconSize: [42, 42], iconAnchor: [21, 21] }) })
         .bindPopup('<div style="min-width:180px"><img alt="" src="' + p.url +
           '" style="width:100%;max-height:220px;object-fit:contain;border-radius:8px">' +
           '<div style="font-weight:700;margin-top:5px">' + esc(p.name) + '</div>' +
           '<div style="font-size:11px;color:#475569">' +
           (p.time ? esc(fmtTime(p.time)) + '<br>' : '') +
-          p.lat.toFixed(6) + ', ' + p.lng.toFixed(6) + '</div>' +
+          p.lat.toFixed(6) + ', ' + p.lng.toFixed(6) +
+          '<br>' + (altDirText(p) ? '⛰️ ' + esc(altDirText(p)) : '高度/方向：無資料（照片可能被編輯或分享移除）') + '</div>' +
           '<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:6px">' +
           '<button type="button" class="popup-btn popup-btn-sky share-copy-btn" data-lat="' + p.lat + '" data-lng="' + p.lng +
-          '" data-lines="' + encodeURIComponent('📷 ' + p.name + (p.time ? '\n拍攝時間：' + fmtTime(p.time) : '')) +
+          '" data-lines="' + encodeURIComponent('📷 ' + p.name + (p.time ? '\n拍攝時間：' + fmtTime(p.time) : '') + (altDirText(p) ? '\n' + altDirText(p) : '')) +
           '">📋 複製</button>' +
           '<button type="button" class="popup-btn share-native-btn" data-lat="' + p.lat + '" data-lng="' + p.lng +
-          '" data-lines="' + encodeURIComponent('📷 ' + p.name + (p.time ? '\n拍攝時間：' + fmtTime(p.time) : '')) +
+          '" data-lines="' + encodeURIComponent('📷 ' + p.name + (p.time ? '\n拍攝時間：' + fmtTime(p.time) : '') + (altDirText(p) ? '\n' + altDirText(p) : '')) +
           '" style="background:#166534;color:#dcfce7">📤 分享</button></div>' +
           '<button type="button" class="popup-btn cad-nlsc-btn" data-lat="' + p.lat + '" data-lng="' + p.lng +
           '" style="background:#14532d;color:#bbf7d0;width:100%;margin-top:6px">🏷️ 測繪雲查地號</button></div>', { maxWidth: 260 })
@@ -6399,6 +6429,8 @@
         try { info = parseExif(await f.arrayBuffer()); } catch (e) { info = null; }
         var p = { name: f.name, url: URL.createObjectURL(f),
           lat: info ? info.lat : null, lng: info ? info.lng : null,
+          altitude: info ? info.altitude : null, heading: info ? info.heading : null,
+          headingRef: info ? info.headingRef : '',
           time: info ? info.time : '', marker: null };
         if (p.lat != null) { addPhotoMarker(p); added.push(p); }
         photos.push(p);
