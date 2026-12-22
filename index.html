@@ -11,7 +11,7 @@
   <link rel="manifest" href="manifest.webmanifest" />
   <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png" />
   <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png" />
-  <title>GPS 圖台（手機版 v52）— 街圖・定位・里程・軌跡</title>
+  <title>GPS 圖台（手機版 v53）— 街圖・定位・里程・軌跡</title>
 
   <link rel="preconnect" href="https://unpkg.com" crossorigin />
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
@@ -642,9 +642,9 @@
       <div class="min-w-0">
         <div class="flex items-center gap-2">
           <span class="text-lg">📍</span>
-          <h1 class="truncate text-sm font-bold tracking-tight text-white">GPS 圖台（手機版 v52）</h1>
+          <h1 class="truncate text-sm font-bold tracking-tight text-white">GPS 圖台（手機版 v53）</h1>
         </div>
-        <div class="mt-0.5 text-[11px] text-slate-400">街圖・定位・里程・軌跡（手機版 v52）</div>
+        <div class="mt-0.5 text-[11px] text-slate-400">街圖・定位・里程・軌跡（手機版 v53）</div>
       </div>
       <button id="sidebar-close-mobile" class="rounded-lg p-2 text-slate-400 hover:bg-slate-800 hover:text-white lg:hidden" title="收合選單">✕</button>
     </div>
@@ -806,8 +806,22 @@
         <div style="padding:2px 10px 6px;font-size:10.5px;line-height:1.45;color:#94a3b8">查地籍建議用測繪雲衛星（正射）：公有土地地籍圖與正射底圖對齊；Google衛星有攝影角度、未完全正射，建物傾斜處界線會有落差。</div>
         <button type="button" role="menuitemradio" aria-checked="false" data-base="esri-street"><span>🗺️ Esri街圖（備援）</span><span class="check">✓</span></button>
         <button type="button" role="menuitemradio" aria-checked="false" data-base="rudy"><span>⛰️ 魯地圖</span><span class="check">✓</span></button>
-        <button type="button" role="menuitemradio" aria-checked="false" data-base="rudy-offline"><span>📴 魯地圖離線整包</span><span class="check">✓</span></button>
-        <button type="button" id="offline-rudy-btn"><span>📥 魯地圖離線下載</span><span class="check"></span></button>
+        <div style="display:flex;gap:4px;align-items:stretch">
+          <button type="button" id="rudy-offline-item" role="menuitemradio" aria-checked="false" data-base="rudy-offline" style="flex:1"><span>📴 魯地圖離線整包 <small id="pkg-state" style="color:#7dd3fc;font-size:11px"></small></span><span class="check">✓</span></button>
+          <button type="button" id="pkg-manage" title="更新／刪除整包" aria-label="更新／刪除整包" style="display:none;width:44px;flex:none;justify-content:center">⋯</button>
+        </div>
+        <div id="pkg-inline" class="hidden">
+          <div id="pkg-status"></div>
+          <div id="pkg-bar-wrap"><div id="pkg-bar"></div><div id="pkg-bar-pct">0%</div></div>
+          <div id="pkg-progress"></div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap">
+            <button type="button" id="pkg-go">⬇ 下載全台整包（約315MB）</button>
+            <button type="button" id="pkg-cancel" style="display:none">取消</button>
+            <button type="button" id="pkg-use" style="display:none">使用離線整包底圖</button>
+            <button type="button" id="pkg-del" style="display:none">刪除整包</button>
+          </div>
+          <div style="font-size:11px;color:#7dd3fc;margin-top:6px;line-height:1.5">下載一次全台離線可用，換山不用再下載。iOS 主畫面與 Safari 儲存分開，要在哪個入口用就在哪下載；首次啟用需連網載入渲染函式庫，之後離線可用。</div>
+        </div>
         <button type="button" role="menuitemradio" aria-checked="false" data-base="esri-sat"><span>🛰️ Esri衛星（備援）</span><span class="check">✓</span></button>
         <div class="menu-divider"></div>
         <div class="menu-section-title">歷年套疊</div>
@@ -5684,9 +5698,12 @@
       if (open) { const lp=document.getElementById('layers-panel'); if(lp) lp.classList.add('hidden'); const lb=document.getElementById('layers-btn'); if(lb) lb.setAttribute('aria-expanded','false'); const tp=document.getElementById('tracks-panel'); if(tp) tp.classList.add('hidden'); const tb=document.getElementById('tracks-btn'); if(tb) tb.setAttribute('aria-expanded','false'); }
       if (open && window.innerWidth < 1024) setMileageToolbar(false); // 手機開底圖選單時收起里程工具列，避免上下疊
     }
-    if (basemapBtn) basemapBtn.onclick = (e) => { e.stopPropagation(); setBasemapMenu(basemapMenu.classList.contains('hidden')); };
+    if (basemapBtn) basemapBtn.onclick = (e) => { e.stopPropagation(); setBasemapMenu(basemapMenu.classList.contains('hidden')); if (window.__rudyOffline) window.__rudyOffline.refreshUi(); };
     document.querySelectorAll('#basemap-menu button[data-base]').forEach(b => {
-      b.onclick = (e) => { e.stopPropagation(); switchBaseMap(b.dataset.base); saveSettings(); setBasemapMenu(false); };
+      b.onclick = (e) => { e.stopPropagation();
+        if (b.dataset.base === 'rudy-offline' && !(window.__rudyOffline && window.__rudyOffline.isComplete())) {
+          if (window.__rudyOffline) window.__rudyOffline.openInline(); return; }
+        switchBaseMap(b.dataset.base); saveSettings(); setBasemapMenu(false); };
     });
     document.addEventListener('click', (e) => {
       if (!e.target.isConnected) return; // v23：重繪移除的節點不算外面點擊
@@ -7159,41 +7176,7 @@ gpxBtn.onclick=()=>{
 </script>
 
 
-<!-- v52 魯地圖離線整包（分區圖磚下載已移除；已下載圖磚仍由 SW cache-first 供應） -->
-<style>
-#offline-panel{position:absolute;left:8px;right:8px;bottom:calc(76px + env(safe-area-inset-bottom,0px));z-index:947;background:rgba(15,23,42,.97);border:1px solid #334155;border-radius:16px;color:#e2e8f0;padding:12px;max-height:62vh;overflow:auto;box-shadow:0 18px 50px rgba(0,0,0,.55)}
-#offline-panel.hidden{display:none}
-#offline-panel button{background:#1e293b;color:#e2e8f0;border:1px solid #475569;border-radius:9px;padding:7px 10px;font-weight:700;cursor:pointer}
-#offline-panel button:disabled{opacity:.45;cursor:default}
-@media(min-width:1024px){#offline-panel{left:auto;width:520px;bottom:16px}}
-</style>
-<div id="offline-panel" class="hidden">
- <div style="display:flex;justify-content:space-between;align-items:center"><b>📥 魯地圖離線下載</b><button id="offline-close">✕</button></div>
- <div style="background:#082f49;border:1px solid #0369a1;border-radius:12px;padding:10px;margin:8px 0">
-  <b style="font-size:14px">📴 全台魯地圖整包（向量圖磚）</b>
-  <div id="pkg-status" style="font-size:12.5px;color:#bae6fd;margin:6px 0;line-height:1.6"></div>
-  <div id="pkg-bar-wrap"><div id="pkg-bar"></div><div id="pkg-bar-pct">0%</div></div>
-  <div id="pkg-progress" style="font-size:13px;color:#e0f2fe;margin:4px 0;line-height:1.6"></div>
-  <div style="display:flex;gap:8px;flex-wrap:wrap">
-   <button id="pkg-go">⬇ 下載全台整包（約315MB）</button>
-   <button id="pkg-cancel" style="display:none">取消</button>
-   <button id="pkg-use" style="display:none">使用離線整包底圖</button>
-   <button id="pkg-del" style="display:none">刪除整包</button>
-  </div>
-  <div style="font-size:11px;color:#7dd3fc;margin-top:6px">下載一次全台離線可用，換山不用再下載。iOS 主畫面與 Safari 儲存分開，要在哪個入口用就在哪下載；首次啟用需連網載入渲染函式庫，之後離線可用。</div>
- </div>
-</div>
-<script>
-(function(){
-const panel=document.getElementById('offline-panel');
-document.getElementById('offline-rudy-btn').onclick=()=>{
- document.getElementById('basemap-menu').classList.add('hidden');
- panel.classList.remove('hidden');
- if(window.__rudyOffline&&window.__rudyOffline.refreshUi)window.__rudyOffline.refreshUi()};
-document.getElementById('offline-close').onclick=()=>panel.classList.add('hidden');
-})();
-</script>
-<!-- v52 全台魯地圖整包離線（PMTiles 向量圖磚，可選下載；不用原生 confirm，iOS PWA 會靜默失效） -->
+<!-- v53 全台魯地圖整包離線（下載整合在底圖選單離線整包項目內，無獨立面板）（PMTiles 向量圖磚，可選下載；不用原生 confirm，iOS PWA 會靜默失效） -->
 <style>
 #rudy-gl{position:absolute;inset:0;z-index:0;display:none;background:#e8e4d8}
 #rudy-gl-credit{position:absolute;right:6px;bottom:calc(64px + env(safe-area-inset-bottom,0px));z-index:5;display:none;font-size:10px;color:#334155;background:rgba(255,255,255,.75);padding:1px 6px;border-radius:6px}
@@ -7203,6 +7186,12 @@ body.rudy-offline-on .leaflet-container{background:transparent!important}
 #pkg-bar-pct{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:800;color:#fff;text-shadow:0 1px 3px #000}
 #pkg-bar{height:100%;width:0;background:#38bdf8;transition:width .2s}
 #pkg-go{background:#075985!important;border-color:#38bdf8!important;color:#fff!important}
+#pkg-inline{background:#082f49;border:1px solid #0369a1;border-radius:12px;padding:10px;margin:4px 2px 8px}
+#pkg-inline.hidden{display:none}
+#pkg-status{font-size:12.5px;color:#bae6fd;margin:2px 0 6px;line-height:1.6}
+#pkg-progress{font-size:13px;color:#e0f2fe;margin:4px 0;line-height:1.6}
+#basemap-menu #pkg-inline button{width:auto;min-height:40px;background:#1e293b;color:#e2e8f0;border:1px solid #475569;border-radius:9px;padding:7px 10px;font-weight:700;justify-content:center}
+#basemap-menu #pkg-inline button:disabled{opacity:.45}
 </style>
 <script>
 (function(){
@@ -7261,10 +7250,13 @@ async function readBytes(offset,length){
 /* ---------- 面板 UI ---------- */
 function pkgUi(keepStatus){
  const st=$('pkg-status'),go=$('pkg-go'),del=$('pkg-del'),use=$('pkg-use');
+ const stateEl=$('pkg-state'),manage=$('pkg-manage');
+ if(stateEl)stateEl.textContent=isComplete()?'（已下載）':(downloading?'（下載中…）':(meta&&meta.downloaded>0?'（未完成，可續傳）':'（未下載，點此下載）'));
+ if(manage)manage.style.display=isComplete()?'flex':'none';
  if(!st)return;
  if(keepStatus){go.disabled=downloading;$('pkg-cancel').style.display=downloading?'':'none';
   if(!downloading)go.textContent=isComplete()?'↻ 更新整包':(meta&&meta.downloaded>0?'⬇ 繼續下載整包':'⬇ 下載全台整包（約315MB）');return}
- if(isComplete()){st.innerHTML=`✅ 已下載全台整包（${mb(meta.total)}，${meta.date||''}）<br><small style="color:#94a3b8">底圖選單選「魯地圖離線整包」即可離線使用，換山不用再下載</small>`;
+ if(isComplete()){st.innerHTML=`✅ 已下載全台整包（${mb(meta.total)}，${meta.date||''}）<br><small style="color:#94a3b8">點「魯地圖離線整包」即可離線使用，換山不用再下載</small>`;
   go.textContent='↻ 更新整包';del.style.display='';use.style.display=''}
  else if(meta&&meta.downloaded>0){st.innerHTML=`⏸ 已下載 ${mb(meta.downloaded)}／約 ${mb(meta.total||330767315)}，可續傳`;
   go.textContent='⬇ 繼續下載整包';del.style.display='';use.style.display='none'}
@@ -7374,7 +7366,7 @@ async function downloadPackage(){
   meta.complete=true;meta.date=new Date().toLocaleString('zh-TW',{hour12:false});saveMeta();
   setProgress(meta.total,meta.total,t0,baseOffset);
   setStatus('✅ 整包下載完成');
-  if(typeof showToast==='function')showToast('✅ 全台魯地圖整包下載完成，底圖選「魯地圖離線整包」',5000);
+  if(typeof showToast==='function')showToast('✅ 全台魯地圖整包下載完成，點「魯地圖離線整包」使用',5000);
  }catch(e){
   await closeWriter();
   if(e&&(e.message==='cancelled'||e.name==='AbortError'))
@@ -7445,7 +7437,7 @@ function syncGl(){if(!glMap||!active||syncQueued)return;syncQueued=true;
   glMap.jumpTo({center:[c.lng,c.lat],zoom:Math.max(0,map.getZoom()-1),bearing:0})})}
 async function activate(){
  if(!isComplete()){
-   document.getElementById('offline-rudy-btn').click();
+   openInline();
    if(typeof showToast==='function')showToast('📥 先下載全台魯地圖整包（約315MB），下載完再選此底圖',5000);
    return}
  try{await ensureGl()}catch(e){
@@ -7461,15 +7453,32 @@ function deactivate(){if(!active)return;active=false;
  if(d)d.style.display='none';if(c)c.style.display='none'}
 map.on('move zoom moveend zoomend resize',syncGl);
 window.addEventListener('resize',()=>{if(glMap&&active){glMap.resize();syncGl()}});
+function openInline(){
+ const bm=$('basemap-menu');if(bm)bm.classList.remove('hidden');
+ const bb=$('basemap-btn');if(bb)bb.setAttribute('aria-expanded','true');
+ ['layers-panel','tracks-panel'].forEach(id=>{const el=$(id);if(el)el.classList.add('hidden')});
+ ['layers-btn','tracks-btn'].forEach(id=>{const el=$(id);if(el)el.setAttribute('aria-expanded','false')});
+ const inline=$('pkg-inline');if(inline){inline.classList.remove('hidden');
+  setTimeout(()=>inline.scrollIntoView({block:'nearest'}),50)}
+ pkgUi()}
 /* 面板按鈕：直接綁定（不用 document 委派，避免被其他面板 outside-click 處理吞掉） */
 $('pkg-go').onclick=()=>{setStatus('👆 已收到點擊，準備下載…');downloadPackage()};
 $('pkg-cancel').onclick=()=>{cancelFlag=true;setStatus('⏸ 取消中…');if(abortCtl)abortCtl.abort()};
 $('pkg-del').onclick=()=>deletePackage();
-$('pkg-use').onclick=()=>{document.getElementById('offline-close').click();activate()};
-const obs=new MutationObserver(()=>pkgUi());
-const panel=$('offline-panel');if(panel)obs.observe(panel,{attributes:true,attributeFilter:['class']});
+$('pkg-use').onclick=()=>{const bm=$('basemap-menu');if(bm)bm.classList.add('hidden');const bb=$('basemap-btn');if(bb)bb.setAttribute('aria-expanded','false');activate()};
+const manageBtn=$('pkg-manage');
+if(manageBtn)manageBtn.onclick=e=>{e.stopPropagation();
+ const inline=$('pkg-inline');if(inline)inline.classList.toggle('hidden');pkgUi()};
+const itemBtn=$('rudy-offline-item');
+if(itemBtn){let pressTimer=null;
+ itemBtn.addEventListener('pointerdown',()=>{pressTimer=setTimeout(()=>{if(isComplete()){openInline();
+   const suppress=e=>{e.stopImmediatePropagation();e.preventDefault();itemBtn.removeEventListener('click',suppress,true)};
+   itemBtn.addEventListener('click',suppress,true);
+   setTimeout(()=>itemBtn.removeEventListener('click',suppress,true),800)}},600)});
+ ['pointerup','pointerleave','pointercancel'].forEach(ev=>itemBtn.addEventListener(ev,()=>clearTimeout(pressTimer)));
+ itemBtn.addEventListener('contextmenu',e=>{if(isComplete()){e.preventDefault();openInline()}})}
 pkgUi();
-window.__rudyOffline={activate,deactivate,isComplete,downloadPackage,refreshUi:pkgUi,
+window.__rudyOffline={activate,deactivate,isComplete,downloadPackage,refreshUi:pkgUi,openInline,
   _test:{readBytes,styleObject}};
 })();
 </script>
