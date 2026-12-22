@@ -11,7 +11,7 @@
   <link rel="manifest" href="manifest.webmanifest" />
   <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png" />
   <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png" />
-  <title>GPS 圖台（手機版 v58）— 街圖・定位・里程・軌跡</title>
+  <title>GPS 圖台（手機版 v59）— 街圖・定位・里程・軌跡</title>
 
   <link rel="preconnect" href="https://unpkg.com" crossorigin />
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
@@ -642,9 +642,9 @@
       <div class="min-w-0">
         <div class="flex items-center gap-2">
           <span class="text-lg">📍</span>
-          <h1 class="truncate text-sm font-bold tracking-tight text-white">GPS 圖台（手機版 v58）</h1>
+          <h1 class="truncate text-sm font-bold tracking-tight text-white">GPS 圖台（手機版 v59）</h1>
         </div>
-        <div class="mt-0.5 text-[11px] text-slate-400">街圖・定位・里程・軌跡（手機版 v58）</div>
+        <div class="mt-0.5 text-[11px] text-slate-400">街圖・定位・里程・軌跡（手機版 v59）</div>
       </div>
       <button id="sidebar-close-mobile" class="rounded-lg p-2 text-slate-400 hover:bg-slate-800 hover:text-white lg:hidden" title="收合選單">✕</button>
     </div>
@@ -7134,6 +7134,18 @@ function drawProfile(){
  ctx.beginPath();samples.forEach((s,i)=>i?ctx.lineTo(X(s.d),Y(s.e)):ctx.moveTo(X(s.d),Y(s.e)));
  ctx.lineTo(X(dmax),H-35);ctx.lineTo(X(0),H-35);ctx.closePath();
  ctx.fillStyle='rgba(74,222,128,.14)';ctx.fill();
+ // v59 規劃剖面格線：每 100m 淺色垂直虛線（長路線自動放大間隔避免太密），公里標籤置中對齊格線
+ const gridStep=[100,200,500,1000,2000,5000,10000].find(st=>st/dmax*(W-60)>=16)||10000;
+ ctx.save();ctx.strokeStyle='rgba(148,163,184,.22)';ctx.lineWidth=1;ctx.setLineDash([5,5]);
+ for(let dd=gridStep;dd<dmax;dd+=gridStep){const x=X(dd);
+  ctx.beginPath();ctx.moveTo(x,10);ctx.lineTo(x,H-35);ctx.stroke()}
+ ctx.restore();
+ const labelStep=[500,1000,2000,5000,10000].find(st=>st/dmax*(W-60)>=90)||10000;
+ ctx.fillStyle='#94a3b8';ctx.font='22px sans-serif';ctx.textAlign='center';
+ for(let dd=labelStep;dd<dmax;dd+=labelStep){const x=X(dd);
+  if(x>W-110)continue; // 避開右下總里程標籤
+  ctx.fillText((dd/1000).toFixed(labelStep<1000?1:0)+'k',x,H-8)}
+ ctx.textAlign='left';
  ctx.lineWidth=4;ctx.lineCap='round';
  for(let i=1;i<samples.length;i++){const a=samples[i-1],b=samples[i];
   const g=b.d>a.d?(b.e-a.e)/(b.d-a.d)*100:0;
@@ -7212,17 +7224,23 @@ function drawNavProfile(curD,curE){
  ctx.fillStyle='rgba(74,222,128,.13)';ctx.beginPath();
  curve.forEach((q,i)=>i?ctx.lineTo(X(q.d),Y(q.e)):ctx.moveTo(X(q.d),Y(q.e)));
  ctx.lineTo(X(w1),H-38);ctx.lineTo(X(w0),H-38);ctx.closePath();ctx.fill();
+ // v59 導航剖面格線：每 100m 淺色垂直虛線，方便對應剖面位置（標籤置中對齊格線，見下方刻度）
+ ctx.save();ctx.strokeStyle='rgba(148,163,184,.28)';ctx.lineWidth=1.5;ctx.setLineDash([6,6]);
+ for(let dd=w0;dd<=w1+1;dd+=100){const x=X(Math.min(dd,w1));
+  ctx.beginPath();ctx.moveTo(x,12);ctx.lineTo(x,H-38);ctx.stroke()}
+ ctx.restore();
  ctx.lineWidth=5;ctx.lineCap='round';ctx.lineJoin='round';
  for(let i=1;i<curve.length;i++){const a=curve[i-1],b=curve[i];
   const g=b.d>a.d?(b.e-a.e)/(b.d-a.d)*100:0;
   ctx.beginPath();ctx.moveTo(X(a.d),Y(a.e));ctx.lineTo(X(b.d),Y(b.e));
   ctx.strokeStyle=gradeColor(g);ctx.stroke()}
- // 本段每 100m 刻度，標里程（km）
- ctx.strokeStyle='#334155';ctx.fillStyle='#94a3b8';ctx.font='24px sans-serif';ctx.lineWidth=1;
+ // 本段每 100m 刻度，標里程（km），標籤置中對齊上方虛線格線
+ ctx.strokeStyle='#334155';ctx.fillStyle='#94a3b8';ctx.font='24px sans-serif';ctx.lineWidth=1;ctx.textAlign='center';
  for(let dd=w0;dd<=w1+1;dd+=100){const x=X(Math.min(dd,w1));
   ctx.beginPath();ctx.moveTo(x,H-38);ctx.lineTo(x,H-29);ctx.stroke();
   const t=(Math.min(dd,w1)/1000).toFixed(1)+'k';
-  ctx.fillText(t,Math.max(2,Math.min(W-60,x-22)),H-7)}
+  ctx.fillText(t,x,H-7)}
+ ctx.textAlign='left';
  ctx.fillText(Math.round(emax)+'m',2,Y(emax)+7);
  ctx.fillText(Math.round(emin)+'m',2,Y(emin)+7);
  const e=(curE!=null&&isFinite(curE))?curE:navProfileAt(sm,d);
