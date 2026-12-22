@@ -11,7 +11,7 @@
   <link rel="manifest" href="manifest.webmanifest" />
   <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png" />
   <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png" />
-  <title>GPS 圖台（手機版 v67）— 街圖・定位・里程・軌跡</title>
+  <title>GPS 圖台（手機版 v68）— 街圖・定位・里程・軌跡</title>
 
   <link rel="preconnect" href="https://unpkg.com" crossorigin />
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
@@ -644,9 +644,9 @@
       <div class="min-w-0">
         <div class="flex items-center gap-2">
           <span class="text-lg">📍</span>
-          <h1 class="truncate text-sm font-bold tracking-tight text-white">GPS 圖台（手機版 v66）</h1>
+          <h1 class="truncate text-sm font-bold tracking-tight text-white">GPS 圖台（手機版 v68）</h1>
         </div>
-        <div class="mt-0.5 text-[11px] text-slate-400">街圖・定位・里程・軌跡（手機版 v66）</div>
+        <div class="mt-0.5 text-[11px] text-slate-400">街圖・定位・里程・軌跡（手機版 v68）</div>
       </div>
       <button id="sidebar-close-mobile" class="rounded-lg p-2 text-slate-400 hover:bg-slate-800 hover:text-white lg:hidden" title="收合選單">✕</button>
     </div>
@@ -6721,6 +6721,8 @@ body.nav-rotating{background:#e8e4d8}
 .hike-pos-arrow{width:34px;height:34px;border-radius:50%;background:#2563eb;border:3px solid #fff;box-shadow:0 2px 10px rgba(0,0,0,.65);color:#fff;font-size:19px;line-height:30px;text-align:center}
 #hike-nav-hud button{background:#7f1d1d;color:#fff;border:1px solid #f87171;border-radius:9px;padding:5px 8px;font-size:13px;white-space:nowrap;font-weight:800;cursor:pointer;flex:none}
 #hike-nav-expand{background:#1e293b!important;border-color:#475569!important}
+#hike-nav-profile-toggle{background:#14532d!important;border-color:#4ade80!important;color:#bbf7d0!important}
+#hike-nav-profile-toggle.off{background:#1e293b!important;border-color:#475569!important;color:#94a3b8!important}
 #hike-nav-hud label{font-size:13px;font-weight:700;color:#cbd5e1}
 /* v62 導航黑屏：30 秒沒碰螢幕全黑只留大箭頭（OLED 省電），點一下回地圖；WakeLock/語音照常 */
 #hike-nav-black{position:fixed;inset:0;z-index:2000;background:#000;display:none;flex-direction:column;align-items:center;justify-content:center;gap:14px;color:#3f6212;text-align:center;padding:24px;box-sizing:border-box;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
@@ -6765,6 +6767,7 @@ body.nav-rotating{background:#e8e4d8}
   </div>
   <div style="display:flex;flex-direction:column;gap:6px">
    <button id="hike-nav-expand" type="button">詳情▾</button>
+   <button id="hike-nav-profile-toggle" type="button" aria-pressed="true" title="顯示／隱藏剖面圖">📈 剖面✓</button>
    <button id="hike-nav-stop" type="button">⏹ 停止</button>
   </div>
  </div>
@@ -7393,6 +7396,20 @@ function stopNav(showPanel=true){
 document.getElementById('hike-nav-stop').onclick=()=>stopNav(true);
 document.getElementById('hike-nav-expand').onclick=e=>{const ex=navHud.classList.toggle('expanded');e.target.textContent=ex?'收起▴':'詳情▾';
  requestAnimationFrame(()=>applyNavProfilePos())}; // v67 展開/收起後剖面重新夾限，不壓 HUD
+// v68 剖面獨立開關按鈕（HUD 上）：顯示/隱藏剖面面板，狀態記住
+const navProfileToggle=document.getElementById('hike-nav-profile-toggle');
+let navProfileShow=true;try{navProfileShow=localStorage.getItem('gps-hike-nav-profile-show')!=='0'}catch(e){}
+function applyNavProfileShow(){
+ navBottom.classList.toggle('hidden',!nav.on||!navProfileShow);
+ if(navProfileToggle){navProfileToggle.textContent=navProfileShow?'📈 剖面✓':'📈 剖面';
+  navProfileToggle.classList.toggle('off',!navProfileShow);
+  navProfileToggle.setAttribute('aria-pressed',navProfileShow?'true':'false')}
+ if(nav.on&&navProfileShow){applyNavProfilePos();
+  if(samples.length>=2)drawNavProfile(nav.lastNavD||0,nav.lastNavE)}}
+if(navProfileToggle)navProfileToggle.onclick=()=>{navProfileShow=!navProfileShow;
+ try{localStorage.setItem('gps-hike-nav-profile-show',navProfileShow?'1':'0')}catch(e){}
+ applyNavProfileShow()};
+applyNavProfileShow();
 // v60 剖面面板上下拖曳：位置存 localStorage，下次導航沿用；雙擊把手回復預設（貼齊底部三鈕上方）
 const NAV_PROFILE_POS_KEY='gps-hike-nav-profile-bottom';
 function navProfileClampBottom(bottom,minB,maxB){return Math.max(minB,Math.min(Math.max(minB,maxB),bottom))}
@@ -7547,7 +7564,7 @@ navBtn.onclick=()=>{
  startNavCompass();nav.targetBearing=null;nav.arrowDeg=null;nav.arrivedFlag=false;nav.compassHeading=NaN;
  nav.on=true;window.__hikeNavActive=true;document.body.classList.add('hike-nav-on');try{map.closePopup()}catch(e){}nav.farFit=false;nav.profilePreview=null;nav.profileCurSeg=null;nav.arrived=false;nav.pace=0;nav.lastD=null;nav.startMs=Date.now();nav.offWarnMs=0;nav.lastKm=null;nav.voiceMs={};nav.wasOff=false;nav.turnWarned=false;speak('開始登山導航','start',0);
  active=false;btn.classList.remove('active');panel.classList.add('hidden');
- navHud.classList.remove('hidden','off','far','expanded');navBottom.classList.remove('hidden');applyNavProfilePos();
+ navHud.classList.remove('hidden','off','far','expanded');applyNavProfileShow(); // v68 剖面依開關狀態顯示
  document.getElementById('hike-nav-expand').textContent='詳情▾';drawNavRoute();
  try{map.fitBounds(L.latLngBounds(samples.map(q=>q.p)).pad(0.12))}catch(e){}
  navMain.textContent='🧭 導航定位中…';navSub.textContent='等待 GPS…';navDetail.textContent='';if(navArrow){navArrow.textContent='⬆';navArrow.style.transform='';navArrow.classList.remove('off','far')}
