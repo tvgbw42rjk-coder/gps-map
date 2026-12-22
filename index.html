@@ -11,7 +11,7 @@
   <link rel="manifest" href="manifest.webmanifest" />
   <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png" />
   <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png" />
-  <title>GPS 圖台（手機版 v59）— 街圖・定位・里程・軌跡</title>
+  <title>GPS 圖台（手機版 v60）— 街圖・定位・里程・軌跡</title>
 
   <link rel="preconnect" href="https://unpkg.com" crossorigin />
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
@@ -642,9 +642,9 @@
       <div class="min-w-0">
         <div class="flex items-center gap-2">
           <span class="text-lg">📍</span>
-          <h1 class="truncate text-sm font-bold tracking-tight text-white">GPS 圖台（手機版 v59）</h1>
+          <h1 class="truncate text-sm font-bold tracking-tight text-white">GPS 圖台（手機版 v60）</h1>
         </div>
-        <div class="mt-0.5 text-[11px] text-slate-400">街圖・定位・里程・軌跡（手機版 v59）</div>
+        <div class="mt-0.5 text-[11px] text-slate-400">街圖・定位・里程・軌跡（手機版 v60）</div>
       </div>
       <button id="sidebar-close-mobile" class="rounded-lg p-2 text-slate-400 hover:bg-slate-800 hover:text-white lg:hidden" title="收合選單">✕</button>
     </div>
@@ -6722,16 +6722,22 @@
 #hike-results small{color:#94a3b8;font-weight:400}
 #hike-nav{background:#14532d!important;border-color:#4ade80!important;color:#fff!important}
 /* v55 導航 HUD 瘦身：上條資訊＋下條剖面，地圖佔大部分；詳情點開才展開 */
-#hike-nav-hud{position:absolute;left:8px;right:8px;top:calc(70px + env(safe-area-inset-top,0px));z-index:947;background:rgba(2,6,23,.92);border:2px solid #22c55e;border-radius:14px;color:#f8fafc;padding:7px 10px;box-shadow:0 10px 30px rgba(0,0,0,.5)}
+/* v60 導航介面不擋右側按鈕：上條 HUD 右側留 70px 給羅盤/量測/照片/座標/登山直排 */
+#hike-nav-hud{position:absolute;left:8px;right:calc(70px + env(safe-area-inset-right,0px));top:calc(70px + env(safe-area-inset-top,0px));z-index:947;background:rgba(2,6,23,.92);border:2px solid #22c55e;border-radius:14px;color:#f8fafc;padding:7px 10px;box-shadow:0 10px 30px rgba(0,0,0,.5)}
 #hike-nav-hud.hidden,#hike-nav-bottom.hidden{display:none}
 #hike-nav-hud.off{border-color:#ef4444}
 #hike-nav-hud.far{border-color:#38bdf8}
-#hike-nav-main{font-size:21px;font-weight:900;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#hike-nav-sub{font-size:13.5px;font-weight:700;line-height:1.45;color:#e2e8f0}
+#hike-nav-main{font-size:18px;font-weight:900;line-height:1.25;overflow-wrap:anywhere}
+#hike-nav-sub{font-size:12.5px;font-weight:700;line-height:1.45;color:#e2e8f0}
 #hike-nav-more{display:none;max-height:40vh;overflow:auto;border-top:1px solid #334155;margin-top:6px;padding-top:6px}
 #hike-nav-hud.expanded #hike-nav-more{display:block}
 #hike-nav-detail{font-size:13.5px;line-height:1.6;color:#cbd5e1}
-#hike-nav-bottom{position:absolute;left:8px;right:8px;bottom:calc(76px + env(safe-area-inset-bottom,0px));z-index:947;background:rgba(2,6,23,.92);border:1px solid #334155;border-radius:14px;color:#f8fafc;padding:5px 8px 4px;box-shadow:0 10px 30px rgba(0,0,0,.5);max-height:24dvh;box-sizing:border-box}
+/* v60 剖面面板預設再往下貼齊底部三鈕上方，右側留 72px 給縮放鈕；可上下拖曳（位置記住） */
+#hike-nav-bottom{position:absolute;left:8px;right:calc(72px + env(safe-area-inset-right,0px));bottom:calc(66px + env(safe-area-inset-bottom,0px));z-index:947;background:rgba(2,6,23,.92);border:1px solid #334155;border-radius:14px;color:#f8fafc;padding:5px 8px 4px;box-shadow:0 10px 30px rgba(0,0,0,.5);max-height:24dvh;box-sizing:border-box}
+#hike-nav-drag{height:20px;margin:-2px 0 2px;display:flex;align-items:center;justify-content:center;gap:7px;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;color:#94a3b8}
+#hike-nav-drag:active{cursor:grabbing;color:#e2e8f0}
+#hike-nav-drag span{width:46px;height:5px;border-radius:999px;background:#475569;flex:none}
+#hike-nav-drag em{font-size:10.5px;font-style:normal;font-weight:700;letter-spacing:.06em}
 #hike-nav-seg-row{display:flex;align-items:center;gap:6px;margin-bottom:4px}
 #hike-nav-seg-row button{background:#1e293b;color:#e2e8f0;border:1px solid #475569;border-radius:8px;padding:4px 9px;font-size:12.5px;font-weight:800;cursor:pointer;flex:none;min-height:30px}
 #hike-nav-seg-row button:disabled{opacity:.35;cursor:default}
@@ -6739,16 +6745,16 @@
 #hike-nav-seg-label{flex:1;min-width:0;text-align:center;font-size:12.5px;font-weight:800;color:#e2e8f0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #hike-nav-seg-label.preview{color:#fbbf24}
 body.hike-nav-on #geo-status-chip{display:none!important}
-#hike-nav-arrow{flex:none;width:58px;height:58px;border-radius:50%;background:#14532d;border:3px solid #4ade80;color:#fff;font-size:36px;font-weight:900;line-height:52px;text-align:center;transition:transform .25s ease;box-shadow:0 4px 14px rgba(0,0,0,.5)}
+#hike-nav-arrow{flex:none;width:46px;height:46px;border-radius:50%;background:#14532d;border:3px solid #4ade80;color:#fff;font-size:29px;font-weight:900;line-height:40px;text-align:center;transition:transform .25s ease;box-shadow:0 4px 14px rgba(0,0,0,.5)}
 #hike-nav-arrow.off{background:#7f1d1d;border-color:#f87171}
 #hike-nav-arrow.far{background:#075985;border-color:#38bdf8}
 #hike-nav-profile{width:100%;height:120px;height:clamp(84px,15dvh,150px);display:block;background:#020617;border-radius:8px}
-#hike-nav-profile-labels{display:flex;justify-content:space-between;gap:8px;font-size:12px;font-weight:800;color:#e2e8f0;margin-top:2px;white-space:nowrap}
+#hike-nav-profile-labels{display:flex;justify-content:space-between;gap:6px;font-size:11.5px;font-weight:800;color:#e2e8f0;margin-top:2px;white-space:nowrap}
 #map{transition:transform .15s linear;transform-origin:50% 50%}
 body.nav-rotating{background:#e8e4d8}
 .hike-route-arrow{color:#fff;font-size:15px;font-weight:900;text-shadow:0 0 3px #14532d,0 0 5px #14532d;text-align:center;line-height:18px}
 .hike-pos-arrow{width:34px;height:34px;border-radius:50%;background:#2563eb;border:3px solid #fff;box-shadow:0 2px 10px rgba(0,0,0,.65);color:#fff;font-size:19px;line-height:30px;text-align:center}
-#hike-nav-hud button{background:#7f1d1d;color:#fff;border:1px solid #f87171;border-radius:9px;padding:6px 10px;font-weight:800;cursor:pointer;flex:none}
+#hike-nav-hud button{background:#7f1d1d;color:#fff;border:1px solid #f87171;border-radius:9px;padding:5px 8px;font-size:13px;white-space:nowrap;font-weight:800;cursor:pointer;flex:none}
 #hike-nav-expand{background:#1e293b!important;border-color:#475569!important}
 #hike-nav-hud label{font-size:13px;font-weight:700;color:#cbd5e1}
 @media(min-width:1024px){#hike-btn{top:150px}#hike-panel{left:auto;width:560px;bottom:16px}}
@@ -6798,6 +6804,7 @@ body.nav-rotating{background:#e8e4d8}
  </div>
 </div>
 <div id="hike-nav-bottom" class="hidden">
+ <div id="hike-nav-drag" title="上下拖曳移動剖面位置（雙擊回復預設位置）"><span></span><em>拖曳移動剖面</em></div>
  <div id="hike-nav-seg-row">
   <button id="hike-nav-seg-prev" type="button" title="預覽上一段剖面">◀ 上一段</button>
   <span id="hike-nav-seg-label">本段 —</span>
@@ -7331,6 +7338,50 @@ function stopNav(showPanel=true){
  if(showPanel){active=true;btn.classList.add('active');panel.classList.remove('hidden');refresh()}}
 document.getElementById('hike-nav-stop').onclick=()=>stopNav(true);
 document.getElementById('hike-nav-expand').onclick=e=>{const ex=navHud.classList.toggle('expanded');e.target.textContent=ex?'收起▴':'詳情▾'};
+// v60 剖面面板上下拖曳：位置存 localStorage，下次導航沿用；雙擊把手回復預設（貼齊底部三鈕上方）
+const NAV_PROFILE_POS_KEY='gps-hike-nav-profile-bottom';
+function navProfileClampBottom(bottom,minB,maxB){return Math.max(minB,Math.min(Math.max(minB,maxB),bottom))}
+function navProfileBounds(){
+ const bar=document.getElementById('mobile-action-bar');
+ const minB=(bar?bar.offsetHeight:62)+4;
+ const maxB=window.innerHeight-(navBottom.offsetHeight||200)-176; // 上方留給頂列＋HUD，不蓋住
+ return{minB,maxB};
+}
+function applyNavProfilePos(){
+ let saved=null;try{saved=parseFloat(localStorage.getItem(NAV_PROFILE_POS_KEY))}catch(e){}
+ if(!Number.isFinite(saved)){navBottom.style.bottom='';return}
+ const b=navProfileBounds();
+ navBottom.style.bottom=navProfileClampBottom(saved,b.minB,b.maxB)+'px';
+}
+(function(){
+ const handle=document.getElementById('hike-nav-drag');if(!handle)return;
+ let drag=null;
+ handle.addEventListener('pointerdown',e=>{
+  const rect=navBottom.getBoundingClientRect();
+  drag={id:e.pointerId,startY:e.clientY,startBottom:window.innerHeight-rect.bottom};
+  try{handle.setPointerCapture(e.pointerId)}catch(err){}
+  e.preventDefault();
+ });
+ handle.addEventListener('pointermove',e=>{
+  if(!drag||e.pointerId!==drag.id)return;
+  const b=navProfileBounds();
+  navBottom.style.bottom=navProfileClampBottom(drag.startBottom+(drag.startY-e.clientY),b.minB,b.maxB)+'px';
+  e.preventDefault();
+ });
+ const endDrag=e=>{
+  if(!drag||e.pointerId!==drag.id)return;drag=null;
+  const rect=navBottom.getBoundingClientRect();
+  try{localStorage.setItem(NAV_PROFILE_POS_KEY,String(Math.round(window.innerHeight-rect.bottom)))}catch(err){}
+ };
+ handle.addEventListener('pointerup',endDrag);
+ handle.addEventListener('pointercancel',endDrag);
+ handle.addEventListener('dblclick',()=>{
+  try{localStorage.removeItem(NAV_PROFILE_POS_KEY)}catch(err){}
+  navBottom.style.bottom='';
+ });
+ window.addEventListener('resize',()=>{if(nav.on)applyNavProfilePos()});
+ applyNavProfilePos();
+})();
 function navUpdate(pos){
  const sm=samples,total=sm[sm.length-1].d,snap=navSnap(sm,pos);
  if(!snap)return;
@@ -7427,7 +7478,7 @@ navBtn.onclick=()=>{
  if(!navigator.geolocation){msg.textContent='⚠️ 此裝置不支援 GPS 定位';return}
  nav.on=true;window.__hikeNavActive=true;document.body.classList.add('hike-nav-on');try{map.closePopup()}catch(e){}nav.farFit=false;nav.profilePreview=null;nav.profileCurSeg=null;nav.arrived=false;nav.pace=0;nav.lastD=null;nav.startMs=Date.now();nav.offWarnMs=0;nav.lastKm=null;nav.voiceMs={};nav.wasOff=false;nav.turnWarned=false;speak('開始登山導航','start',0);
  active=false;btn.classList.remove('active');panel.classList.add('hidden');
- navHud.classList.remove('hidden','off','far','expanded');navBottom.classList.remove('hidden');
+ navHud.classList.remove('hidden','off','far','expanded');navBottom.classList.remove('hidden');applyNavProfilePos();
  document.getElementById('hike-nav-expand').textContent='詳情▾';drawNavRoute();
  try{map.fitBounds(L.latLngBounds(samples.map(q=>q.p)).pad(0.12))}catch(e){}
  navMain.textContent='🧭 導航定位中…';navSub.textContent='等待 GPS…';navDetail.textContent='';if(navArrow){navArrow.textContent='⬆';navArrow.style.transform='';navArrow.classList.remove('off','far')}
@@ -7437,7 +7488,7 @@ navBtn.onclick=()=>{
   e=>{navSub.textContent='⚠️ GPS 定位失敗，請允許位置權限並到戶外空曠處'},
   {enableHighAccuracy:true,maximumAge:2000,timeout:20000});
 };
-window.__hikeNavTest={navProfileWindow,navProfileSegStart,navSnap,navProfileAt,navAhead,navBearingBetween,navAngleDiff,navPointAt,navTurnLabel,navNextTurn,navDirection,navEtaMin,gradeColor,steepestSegment,sunsetTime};
+window.__hikeNavTest={navProfileClampBottom,navProfileWindow,navProfileSegStart,navSnap,navProfileAt,navAhead,navBearingBetween,navAngleDiff,navPointAt,navTurnLabel,navNextTurn,navDirection,navEtaMin,gradeColor,steepestSegment,sunsetTime};
 // restore last computed route for offline navigation
 try{const saved=JSON.parse(localStorage.getItem(NAV_KEY)||'null');
  if(saved&&Array.isArray(saved.samples)&&saved.samples.length>=2){
