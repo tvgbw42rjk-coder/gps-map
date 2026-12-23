@@ -11,7 +11,7 @@
   <link rel="manifest" href="manifest.webmanifest" />
   <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png" />
   <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png" />
-  <title>GPS 圖台（手機版 v71）— 街圖・定位・里程・軌跡</title>
+  <title>GPS 圖台（手機版 v72）— 街圖・定位・里程・軌跡</title>
 
   <link rel="preconnect" href="https://unpkg.com" crossorigin />
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
@@ -644,9 +644,9 @@
       <div class="min-w-0">
         <div class="flex items-center gap-2">
           <span class="text-lg">📍</span>
-          <h1 class="truncate text-sm font-bold tracking-tight text-white">GPS 圖台（手機版 v71）</h1>
+          <h1 class="truncate text-sm font-bold tracking-tight text-white">GPS 圖台（手機版 v72）</h1>
         </div>
-        <div class="mt-0.5 text-[11px] text-slate-400">街圖・定位・里程・軌跡（手機版 v71）</div>
+        <div class="mt-0.5 text-[11px] text-slate-400">街圖・定位・里程・軌跡（手機版 v72）</div>
       </div>
       <button id="sidebar-close-mobile" class="rounded-lg p-2 text-slate-400 hover:bg-slate-800 hover:text-white lg:hidden" title="收合選單">✕</button>
     </div>
@@ -8121,28 +8121,10 @@ body.nav-rotating .hike-wp{rotate:var(--nav-bearing-deg,0deg)}
 </style>
 <script>
 /* v69 導航中面板互斥補強＋旋轉反縮放變數同步
-   - 導航中按登山/量測/照片/座標/里程入口：擋下並提示（先停止導航），HUD 不被面板蓋
-   - 任何路徑讓登山面板/工具卡/軌跡剖面在導航中出現：一律收起（保證一次一個）
+   - v72 起導航中可開面板覆蓋 HUD（原擋下邏輯已移除）
    - nav-bearing 事件同步 CSS 變數，標記反縮放/反旋轉 */
 (function(){
- var blocked={'hike-btn':1,'tool-measure-btn':1,'tool-photo-btn':1,'tool-coord-btn':1,'mileage-toggle-btn':1};
- document.addEventListener('click',function(e){
-  if(!document.body.classList.contains('hike-nav-on'))return;
-  if(!e.target||!e.target.closest)return;
-  for(var id in blocked){if(e.target.closest('#'+id)){
-   e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();
-   if(window.showToast)window.showToast('🧭 導航中，先按「停止」再開此面板',3500);
-   return}}
- },true);
- function guard(id){
-  var el=document.getElementById(id);if(!el)return;
-  new MutationObserver(function(){
-   if(document.body.classList.contains('hike-nav-on')&&!el.classList.contains('hidden')){
-    el.classList.add('hidden');
-    if(id==='hike-panel'){var b=document.getElementById('hike-btn');if(b)b.classList.remove('active')}
-   }}).observe(el,{attributes:true,attributeFilter:['class']});
- }
- ['hike-panel','measure-sheet','photo-sheet','coord-sheet','track-profile-panel'].forEach(guard);
+ /* v72：導航中允許開登山/量測/照片/座標面板（覆蓋 HUD，關閉回導航），不再擋下 */
  // 詳情展開時剖面暫隱，避免 HUD 變高壓住剖面（收起自動恢復，剖面開關狀態不變）
  var hud=document.getElementById('hike-nav-hud'),prof=document.getElementById('hike-nav-bottom');
  if(hud&&prof)new MutationObserver(function(){
@@ -8154,7 +8136,7 @@ body.nav-rotating .hike-wp{rotate:var(--nav-bearing-deg,0deg)}
   document.body.style.setProperty('--nav-bearing-deg',br+'deg');
  }
  window.addEventListener('nav-bearing',syncVars);syncVars();
- window.__v69NavGuard={blocked:Object.keys(blocked)};
+ window.__v69NavGuard={blocked:[]};
 })();
 </script>
 
@@ -8251,6 +8233,56 @@ body.nav-rotating .hike-wp{rotate:var(--nav-bearing-deg,0deg)}
  new MutationObserver(sync).observe(sb,{attributes:true,attributeFilter:['class']});
  window.addEventListener('resize',sync);sync();
  window.__v71SidebarSync=sync;
+})();
+</script>
+<!-- v72 修正（Max 截圖：導航詳情文字浮在地圖上無底色、停止鈕看不到、登山鈕導航中被擋） -->
+<style>
+/* 1) 導航 HUD 永遠實心不透明、固定定位、最高可見層級（低於密碼門/黑屏/toast）；
+      展開詳情時底色覆蓋整個 HUD，文字/勾選框在深底上可讀 */
+#hike-nav-hud{position:fixed!important;left:calc(8px + env(safe-area-inset-left,0px))!important;
+ right:calc(70px + env(safe-area-inset-right,0px))!important;
+ top:calc(60px + env(safe-area-inset-top,0px))!important;z-index:1080!important;
+ background:#020617!important;background-color:#020617!important;opacity:1!important;
+ color:#f8fafc!important;border:2px solid #22c55e!important;border-radius:14px!important;
+ box-shadow:0 10px 30px rgba(0,0,0,.6)!important;visibility:visible}
+#hike-nav-hud.hidden{display:none!important}
+#hike-nav-hud.off{border-color:#ef4444!important}
+#hike-nav-hud.far{border-color:#38bdf8!important}
+#hike-nav-hud #hike-nav-main,#hike-nav-hud #hike-nav-sub{color:#f8fafc!important;opacity:1!important}
+#hike-nav-more{background:#020617!important;background-color:#020617!important;opacity:1!important;
+ color:#e2e8f0!important;max-height:min(42dvh,calc(100dvh - 260px))!important;
+ overflow-y:auto!important;overflow-x:hidden!important;-webkit-overflow-scrolling:touch}
+#hike-nav-detail{color:#e2e8f0!important;opacity:1!important}
+#hike-nav-hud label{color:#f1f5f9!important;opacity:1!important;background:#1e293b;
+ border:1px solid #475569;border-radius:9px;padding:4px 8px}
+#hike-nav-hud input[type=checkbox]{width:20px;height:20px;accent-color:#22c55e;flex:none}
+/* 2) 停止鈕永遠在 HUD 標題列可見：紅底白字、>=44px、不被詳情展開擠出 */
+#hike-nav-stop{background:#b91c1c!important;color:#fff!important;border:2px solid #fca5a5!important;
+ min-height:44px!important;min-width:68px!important;font-size:14px!important;font-weight:900!important;
+ visibility:visible!important;opacity:1!important;flex:none!important;position:relative;z-index:2}
+#hike-nav-expand,#hike-nav-profile-toggle{min-height:44px!important;visibility:visible!important;opacity:1!important}
+/* 3) 導航中開面板：面板覆蓋 HUD（z 高於 HUD），關閉即回導航畫面；導航本身不中斷 */
+#hike-panel{z-index:1095!important;background:#0f172a!important;opacity:1!important}
+.tool-sheet{z-index:1095!important;background:#0f172a!important;opacity:1!important}
+#hike-nav-bottom{position:fixed!important;z-index:1079!important;
+ background:#020617!important;background-color:#020617!important;opacity:1!important;color:#f8fafc!important}
+#hike-nav-bottom.hidden{display:none!important}
+@media(orientation:landscape) and (max-height:520px){
+ #hike-nav-hud{right:auto!important;width:min(430px,calc(38vw - 8px))!important}
+ #hike-nav-bottom{right:auto!important;width:min(430px,calc(38vw - 8px))!important}
+}
+</style>
+<script>
+/* v72：停止鈕移到 HUD 標題列最右（與箭頭/主資訊同一列），展開詳情也永遠看得到、按得到。
+   原本停止鈕在右側直排第三顆，HUD 展開/捲動時容易被擠出畫面。 */
+(function(){
+ var hud=document.getElementById('hike-nav-hud');
+ var stop=document.getElementById('hike-nav-stop');
+ if(!hud||!stop)return;
+ var head=hud.firstElementChild;
+ if(head&&stop.parentElement!==head)head.appendChild(stop);
+ stop.style.display='';
+ window.__v72NavHud={stopInHead:stop.parentElement===head};
 })();
 </script>
 </body>
