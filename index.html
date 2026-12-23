@@ -11,7 +11,7 @@
   <link rel="manifest" href="manifest.webmanifest" />
   <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png" />
   <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png" />
-  <title>GPS 圖台（手機版 v78）— 街圖・定位・里程・軌跡</title>
+  <title>GPS 圖台（手機版 v79）— 街圖・定位・里程・軌跡</title>
 
   <link rel="preconnect" href="https://unpkg.com" crossorigin />
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
@@ -644,9 +644,9 @@
       <div class="min-w-0">
         <div class="flex items-center gap-2">
           <span class="text-lg">📍</span>
-          <h1 class="truncate text-sm font-bold tracking-tight text-white">GPS 圖台（手機版 v78）</h1>
+          <h1 class="truncate text-sm font-bold tracking-tight text-white">GPS 圖台（手機版 v79）</h1>
         </div>
-        <div class="mt-0.5 text-[11px] text-slate-400">街圖・定位・里程・軌跡（手機版 v78）</div>
+        <div class="mt-0.5 text-[11px] text-slate-400">街圖・定位・里程・軌跡（手機版 v79）</div>
       </div>
       <button id="sidebar-close-mobile" class="rounded-lg p-2 text-slate-400 hover:bg-slate-800 hover:text-white lg:hidden" title="收合選單">✕</button>
     </div>
@@ -4760,7 +4760,7 @@
     ].map(d => ({ ...d, embedded: true, visible: false, showLabels: false, iconStyle: 'dot',
       geojson: null, leafletLayer: null, loaded: false, loading: false }));
 
-    // ===== v39/v40：全站密碼門＋常用圖層加密（AES-GCM + PBKDF2-SHA256，密碼只存本機）=====
+    // ===== v39/v40/v79：全站密碼門＋常用圖層加密（AES-GCM + PBKDF2-SHA256 600k，密碼只存本機）=====
     const EMB_PW_KEY = 'gps-embedded-pw';
     function embB64ToBytes(b64){ const bin=atob(b64); const out=new Uint8Array(bin.length);
       for(let i=0;i<bin.length;i++) out[i]=bin.charCodeAt(i); return out; }
@@ -4769,7 +4769,7 @@
       if(!env || env.alg!=='AES-GCM' || !env.salt || !env.iv || !env.data) throw new Error('bad-envelope');
       const baseKey = await crypto.subtle.importKey('raw', new TextEncoder().encode(password), 'PBKDF2', false, ['deriveKey']);
       const key = await crypto.subtle.deriveKey(
-        { name:'PBKDF2', salt: embB64ToBytes(env.salt), iterations: env.iter||210000, hash:'SHA-256' },
+        { name:'PBKDF2', salt: embB64ToBytes(env.salt), iterations: env.iter||600000, hash:'SHA-256' },
         baseKey, { name:'AES-GCM', length:256 }, false, ['decrypt']);
       const plain = await crypto.subtle.decrypt({ name:'AES-GCM', iv: embB64ToBytes(env.iv) }, key, embB64ToBytes(env.data));
       return new TextDecoder().decode(plain);
@@ -4777,7 +4777,7 @@
     function embRememberedPassword(){ try{ return localStorage.getItem(EMB_PW_KEY)||''; }catch(e){ return ''; } }
     function embForgetPassword(){ try{ localStorage.removeItem(EMB_PW_KEY); }catch(e){} }
     // v40：全站密碼門 verifier（只存 PBKDF2 salt/hash，不含明文密碼；與常用圖層共用同一組密碼）
-    const GATE_VERIFIER = { salt:'4CfDS86X4eNLTn6SBHhW3Q==', hash:'+rxMmiQy2Nx0GL3v5kKU2MmLbVPh71aaZhOcm/3o3hA=', iter:210000 };
+    const GATE_VERIFIER = { salt:'zVU6tSDwWfK+xIFClyPgIQ==', hash:'TRRxu5LD14j26iE1t0bpVZqmsCvF0IcCLzl6PQ97Jdw=', iter:600000 };
     let gateUnlockResolve = null;
     const gateUnlockedPromise = new Promise(resolve => { gateUnlockResolve = resolve; });
     async function gateVerifyPassword(password){
