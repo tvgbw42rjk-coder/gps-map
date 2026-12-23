@@ -11,7 +11,7 @@
   <link rel="manifest" href="manifest.webmanifest" />
   <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png" />
   <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png" />
-  <title>GPS 圖台（手機版 v74）— 街圖・定位・里程・軌跡</title>
+  <title>GPS 圖台（手機版 v75）— 街圖・定位・里程・軌跡</title>
 
   <link rel="preconnect" href="https://unpkg.com" crossorigin />
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
@@ -644,9 +644,9 @@
       <div class="min-w-0">
         <div class="flex items-center gap-2">
           <span class="text-lg">📍</span>
-          <h1 class="truncate text-sm font-bold tracking-tight text-white">GPS 圖台（手機版 v74）</h1>
+          <h1 class="truncate text-sm font-bold tracking-tight text-white">GPS 圖台（手機版 v75）</h1>
         </div>
-        <div class="mt-0.5 text-[11px] text-slate-400">街圖・定位・里程・軌跡（手機版 v74）</div>
+        <div class="mt-0.5 text-[11px] text-slate-400">街圖・定位・里程・軌跡（手機版 v75）</div>
       </div>
       <button id="sidebar-close-mobile" class="rounded-lg p-2 text-slate-400 hover:bg-slate-800 hover:text-white lg:hidden" title="收合選單">✕</button>
     </div>
@@ -4837,6 +4837,39 @@
       setTimeout(() => input.focus(), 50);
     }
     initPasswordGate();
+
+    // v75 深連結：?lat=&lng=&label=（桌機 QR／按鈕連動）— 解鎖後自動飛到該點並彈出分享
+    function parseDeepLinkParams(search){
+      try{
+        const q=new URLSearchParams(search||'');
+        if(!q.has('lat')||!q.has('lng')) return null;
+        const lat=Number(q.get('lat')), lng=Number(q.get('lng'));
+        if(!Number.isFinite(lat)||!Number.isFinite(lng)||Math.abs(lat)>90||Math.abs(lng)>180) return null;
+        const label=String(q.get('label')||'').trim().slice(0,200);
+        return {lat,lng,label};
+      }catch(e){ return null; }
+    }
+    let deepLinkMarker=null;
+    async function handleDeepLink(){
+      const d=parseDeepLinkParams(window.location.search);
+      if(!d) return false;
+      await gateUnlockedPromise; // 密碼門解鎖後才處理
+      const title=d.label||'查詢點';
+      const shareLine=title.startsWith('📍')?title:('📍 '+title);
+      if(deepLinkMarker){ try{map.removeLayer(deepLinkMarker);}catch(e){} }
+      deepLinkMarker=L.marker([d.lat,d.lng]).addTo(map);
+      deepLinkMarker.bindPopup(
+        `<div style="font-size:13px;min-width:220px">`
+        +`<div style="font-weight:800;color:#38bdf8;margin-bottom:4px">${escapeHtml(shareLine)}</div>`
+        +`<div style="color:#cbd5e1">座標：${d.lat.toFixed(6)}, ${d.lng.toFixed(6)}</div>`
+        +shareCopyBtnHtml([shareLine],d.lat,d.lng)
+        +`</div>`,{maxWidth:320});
+      map.flyTo([d.lat,d.lng],Math.max(map.getZoom(),17),{duration:0.8});
+      setTimeout(()=>{ try{deepLinkMarker.openPopup();}catch(e){} },900);
+      return true;
+    }
+    window.__deepLinkTest={parseDeepLinkParams,handleDeepLink};
+    handleDeepLink();
 
     let embPwPromptPromise = null;
     function embPromptPassword(errorMsg){
