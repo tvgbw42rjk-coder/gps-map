@@ -11,7 +11,7 @@
   <link rel="manifest" href="manifest.webmanifest" />
   <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png" />
   <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png" />
-  <title>GPS 圖台（手機版 v81）— 街圖・定位・里程・軌跡</title>
+  <title>GPS 圖台（手機版 v82）— 街圖・定位・里程・軌跡</title>
 
   <link rel="preconnect" href="https://unpkg.com" crossorigin />
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
@@ -646,9 +646,9 @@
       <div class="min-w-0">
         <div class="flex items-center gap-2">
           <span class="text-lg">📍</span>
-          <h1 class="truncate text-sm font-bold tracking-tight text-white">GPS 圖台（手機版 v81）</h1>
+          <h1 class="truncate text-sm font-bold tracking-tight text-white">GPS 圖台（手機版 v82）</h1>
         </div>
-        <div class="mt-0.5 text-[11px] text-slate-400">街圖・定位・里程・軌跡（手機版 v81）</div>
+        <div class="mt-0.5 text-[11px] text-slate-400">街圖・定位・里程・軌跡（手機版 v82）</div>
       </div>
       <button id="sidebar-close-mobile" class="rounded-lg p-2 text-slate-400 hover:bg-slate-800 hover:text-white lg:hidden" title="收合選單">✕</button>
     </div>
@@ -2400,6 +2400,8 @@
       centerlineProjectionRequest = { lat, lng, proj, owner };
       if (!centerlineDistanceLineEnabled) return null;
       const group = L.layerGroup();
+      for(const f of otherFeats.filter(f=>f.properties&&f.properties._overlay)){const ov=f.properties._overlay;const io=L.imageOverlay(ov.href,ov.bounds,{opacity:ov.opacity??1,interactive:true});io.bindPopup(()=>kmlFeaturePopupHtml(f));group.addLayer(io);} 
+      for(let i=otherFeats.length-1;i>=0;i--)if(otherFeats[i].properties&&otherFeats[i].properties._overlay)otherFeats.splice(i,1);
       L.polyline([[lat, lng], [proj.projLat, proj.projLng]], {
         color: '#f59e0b', weight: 3, opacity: 0.95, dashArray: '7 6', interactive: false
       }).addTo(group);
@@ -2526,113 +2528,78 @@
     // =========================================================================
     // 6. KML / KMZ 解析與工程圖層繪製
     // =========================================================================
-    function parseKmlXmlToGeoJson(xmlText) {
-      const parser = new DOMParser();
-      const doc = parser.parseFromString(xmlText, 'text/xml');
-      const features = [];
-      const placemarks = doc.getElementsByTagName('Placemark');
 
-      const parseCoords = (str) => {
-        // 部分匯出工具會在逗號後加空格（"121.5, 24.2"），先正規化再切分，否則座標會被整筆丟棄
-        return String(str || '').trim().replace(/,\s+/g, ',').split(/\s+/).map(tok => {
-          const p = tok.split(',').map(Number);
-          return (p.length >= 2 && !isNaN(p[0]) && !isNaN(p[1])) ? [p[0], p[1]] : null;
-        }).filter(Boolean);
-      };
-
-      const extractGeom = (node) => {
-        // Google Earth 軌跡 gx:Track（gx:coord 為「經度 緯度 高度」），轉成 LineString 顯示
-        const trks = node.getElementsByTagNameNS ? node.getElementsByTagNameNS('*', 'Track') : [];
-        if (trks.length) {
-          const lines = [];
-          for (let t = 0; t < trks.length; t++) { // gx:MultiTrack 多段全取，不只第一段
-            const coordEls = trks[t].getElementsByTagNameNS('*', 'coord');
-            const c = [];
-            for (let i = 0; i < coordEls.length; i++) {
-              const p = coordEls[i].textContent.trim().split(/\s+/).map(Number);
-              if (p.length >= 2 && Number.isFinite(p[0]) && Number.isFinite(p[1])) c.push([p[0], p[1]]);
-            }
-            if (c.length >= 2) lines.push(c);
-          }
-          if (lines.length === 1) return { type: 'LineString', coordinates: lines[0] };
-          if (lines.length > 1) return { type: 'MultiLineString', coordinates: lines };
-        }
-        const pt = node.getElementsByTagName('Point')[0];
-        if (pt) {
-          const c = parseCoords(pt.getElementsByTagName('coordinates')[0]?.textContent);
-          if (c.length) return { type: 'Point', coordinates: c[0] };
-        }
-        const ls = node.getElementsByTagName('LineString')[0];
-        if (ls) {
-          const c = parseCoords(ls.getElementsByTagName('coordinates')[0]?.textContent);
-          if (c.length >= 2) return { type: 'LineString', coordinates: c };
-        }
-        const pg = node.getElementsByTagName('Polygon')[0];
-        if (pg) {
-          const c = parseCoords(pg.getElementsByTagName('coordinates')[0]?.textContent);
-          if (c.length >= 3) return { type: 'Polygon', coordinates: [c] };
-        }
-        return null;
-      };
-
-      for (let i = 0; i < placemarks.length; i++) {
-        const pm = placemarks[i];
-        const props = {};
-        const nameEl = pm.getElementsByTagName('name')[0];
-        if (nameEl) props.name = nameEl.textContent.trim();
-        const descEl = pm.getElementsByTagName('description')[0];
-        if (descEl) props.description = descEl.textContent.trim();
-        // v14：保留 Folder 路徑供圖層展開清單分組（舊存檔無此欄，展開時依類型分組）
-        const folderParts = [];
-        for (let anc = pm.parentNode; anc; anc = anc.parentNode) {
-          if (anc.tagName === 'Folder') {
-            for (const ch of anc.childNodes) {
-              if (ch.tagName === 'name' && ch.textContent.trim()) { folderParts.unshift(ch.textContent.trim()); break; }
-            }
-          }
-        }
-        if (folderParts.length) props.folder = folderParts.join(' / ');
-
-        const simpleData = pm.getElementsByTagName('SimpleData');
-        for (let j = 0; j < simpleData.length; j++) {
-          const k = simpleData[j].getAttribute('name');
-          if (k) props[k] = simpleData[j].textContent.trim();
-        }
-        const dataNodes = pm.getElementsByTagName('Data');
-        for (let j = 0; j < dataNodes.length; j++) {
-          const k = dataNodes[j].getAttribute('name');
-          const v = dataNodes[j].getElementsByTagName('value')[0]?.textContent?.trim();
-          if (k && v !== undefined) props[k] = v;
-        }
-
-        const mg = pm.getElementsByTagName('MultiGeometry')[0];
-        if (mg) {
-          const geoms = [];
-          const mgTracks = mg.getElementsByTagNameNS ? mg.getElementsByTagNameNS('*', 'Track') : [];
-          for (let t = 0; t < mgTracks.length; t++) {
-            const coordEls = mgTracks[t].getElementsByTagNameNS('*', 'coord');
-            const c = [];
-            for (let i = 0; i < coordEls.length; i++) {
-              const pp = coordEls[i].textContent.trim().split(/\s+/).map(Number);
-              if (pp.length >= 2 && Number.isFinite(pp[0]) && Number.isFinite(pp[1])) c.push([pp[0], pp[1]]);
-            }
-            if (c.length >= 2) geoms.push({ type: 'LineString', coordinates: c });
-          }
-          for (const tag of ['Point', 'LineString', 'Polygon']) {
-            const list = mg.getElementsByTagName(tag);
-            for (let k = 0; k < list.length; k++) {
-              const g = extractGeom(list[k].parentNode === mg ? { getElementsByTagName: (t) => t === tag ? [list[k]] : [] } : list[k]);
-              if (g) geoms.push(g);
-            }
-          }
-          if (geoms.length === 1) features.push({ type: 'Feature', properties: props, geometry: geoms[0] });
-          else if (geoms.length > 1) features.push({ type: 'Feature', properties: props, geometry: { type: 'GeometryCollection', geometries: geoms } });
-        } else {
-          const geom = extractGeom(pm);
-          if (geom) features.push({ type: 'Feature', properties: props, geometry: geom });
-        }
-      }
-      return { type: 'FeatureCollection', features };
+    // ===== KMZ/KML Google Earth parity: styles/icons/balloon/folders/visibility/overlays/tours =====
+    function kmlColorCss(v){const s=String(v||'').trim();if(!/^[0-9a-fA-F]{8}$/.test(s))return null;const a=parseInt(s.slice(0,2),16)/255,b=s.slice(2,4),g=s.slice(4,6),r=s.slice(6,8);return{css:`rgba(${parseInt(r,16)},${parseInt(g,16)},${parseInt(b,16)},${a.toFixed(3)})`,opacity:a};}
+    function kmlChild(node,tag){for(const ch of node.children||[])if((ch.localName||ch.tagName)===tag)return ch;return null;}
+    function kmlChildText(node,tag){const el=node&&kmlChild(node,tag);return el?el.textContent.trim():'';}
+    function kmlResolveHref(href,assets){let h=String(href||'').trim();if(!h)return'';if(/^(https?:|data:|blob:)/i.test(h))return h;try{h=decodeURIComponent(h);}catch{}const norm=h.replace(/\\/g,'/').replace(/^\.\//,'');if(assets){if(assets[norm])return assets[norm];const base=norm.split('/').pop();for(const k of Object.keys(assets))if(k.split('/').pop()===base)return assets[k];}return h;}
+    function kmlParseStyleEl(st,assets){const o={};if(!st)return o;
+      const icon=kmlChild(st,'IconStyle');if(icon){const c=kmlColorCss(kmlChildText(icon,'color'));if(c)o.iconColor=c.css;const sc=parseFloat(kmlChildText(icon,'scale'));if(Number.isFinite(sc))o.iconScale=sc;const href=kmlChildText(kmlChild(icon,'Icon'),'href');if(href)o.iconHref=kmlResolveHref(href,assets);const hd=parseFloat(kmlChildText(icon,'heading'));if(Number.isFinite(hd))o.iconHeading=hd;}
+      const lab=kmlChild(st,'LabelStyle');if(lab){const c=kmlColorCss(kmlChildText(lab,'color'));if(c)o.labelColor=c.css;const sc=parseFloat(kmlChildText(lab,'scale'));if(Number.isFinite(sc))o.labelScale=sc;}
+      const line=kmlChild(st,'LineStyle');if(line){const c=kmlColorCss(kmlChildText(line,'color'));if(c){o.lineColor=c.css;o.lineOpacity=c.opacity;}const w=parseFloat(kmlChildText(line,'width'));if(Number.isFinite(w))o.lineWidth=w;}
+      const poly=kmlChild(st,'PolyStyle');if(poly){const c=kmlColorCss(kmlChildText(poly,'color'));if(c){o.polyColor=c.css;o.polyOpacity=c.opacity;}o.fill=kmlChildText(poly,'fill')!=='0';o.outline=kmlChildText(poly,'outline')!=='0';}
+      const bal=kmlChild(st,'BalloonStyle');if(bal){const t=kmlChildText(bal,'text');if(t)o.balloonText=t;const bg=kmlColorCss(kmlChildText(bal,'bgColor'));if(bg)o.balloonBg=bg.css;const tc=kmlColorCss(kmlChildText(bal,'textColor'));if(tc)o.balloonColor=tc.css;}
+      return o;}
+    function kmlSanitizeDescHtml(html,feat){const raw=String(html||'');if(!/<[a-z][\s\S]*>/i.test(raw))return escapeHtml(raw).replace(/\n/g,'<br>');
+      const doc=new DOMParser().parseFromString(raw,'text/html');const allow=new Set(['P','BR','B','I','U','S','STRONG','EM','A','IMG','TABLE','THEAD','TBODY','TR','TD','TH','UL','OL','LI','DIV','SPAN','FONT','H1','H2','H3','H4','H5','H6','HR','BLOCKQUOTE','CENTER','SUB','SUP']);
+      const walk=(node)=>{for(const el of [...node.querySelectorAll('*')]){if(!allow.has(el.tagName)){el.replaceWith(...el.childNodes);continue;}
+        for(const at of [...el.attributes]){const n=at.name.toLowerCase();
+          if(n.startsWith('on')||n==='style'&&/expression|javascript:/i.test(at.value)){el.removeAttribute(at.name);continue;}
+          if(el.tagName==='A'&&n==='href'){if(/^\s*(javascript|data:text\/html)/i.test(at.value))el.removeAttribute('href');else{el.setAttribute('target','_blank');el.setAttribute('rel','noopener');}continue;}
+          if(el.tagName==='IMG'&&n==='src'){const assets=(feat&&feat.properties&&feat.properties._assets)||null;el.setAttribute('src',kmlResolveHref(at.value,assets));continue;}
+          if(!['href','src','alt','title','width','height','align','color','size','face','colspan','rowspan','border','style'].includes(n))el.removeAttribute(at.name);}
+        if(el.tagName==='IMG'){el.setAttribute('style','max-width:100%;height:auto;border-radius:6px;display:block;margin:4px 0');el.setAttribute('loading','lazy');}}};
+      walk(doc.body);return doc.body.innerHTML;}
+    function kmlFeatureVisible(f){const p=(f&&f.properties)||{};return p._userHidden!==true&&p._folderHidden!==true&&(!p._kml||p._kml.visible!==false);}
+    function rebuildKmlItemLayer(kml){if(!kml||!kml.geojson)return;const was=kml.visible!==false;if(kml.leafletLayer)removeKmlLeafletLayer(kml.leafletLayer);kml.leafletLayer=buildKmlLeafletLayer(kml.geojson,kml.color,kml.showLabels!==false,kml.iconStyle||'slim-pin');if(was)kml.leafletLayer.addTo(map);if(!kml.embedded&&!kml.builtin&&typeof syncKmlOnlyToIndexedDb==='function')syncKmlOnlyToIndexedDb();}
+    function kmlPlayTour(kml,tour){const stops=(tour&&tour.stops)||[];if(!stops.length)return;let i=0;const step=()=>{if(i>=stops.length){showToast('🏁 飛越播放結束');return;}const s=stops[i++];const z=s.range?Math.max(10,Math.min(19,Math.round(19-Math.log2(Math.max(50,s.range)/250)))):16;map.flyTo([s.lat,s.lng],z,{duration:Math.max(.6,Math.min(4,s.dur||1.6))});setTimeout(step,Math.max(900,(s.dur||1.6)*1000+500));};showToast(`▶ 飛越：${tour.name||''}（${stops.length} 站）`);step();}
+    function parseKmlXmlToGeoJson(xmlText,assets){
+      const doc=new DOMParser().parseFromString(xmlText,'text/xml');const features=[];
+      const styles={},styleMaps={};
+      for(const st of doc.getElementsByTagName('Style')){const id=st.getAttribute('id');if(id)styles[id]=kmlParseStyleEl(st,assets);}
+      for(const sm of doc.getElementsByTagName('StyleMap')){const id=sm.getAttribute('id');if(!id)continue;for(const pair of sm.getElementsByTagName('Pair')){if(kmlChildText(pair,'key')==='normal'){const u=kmlChildText(pair,'styleUrl').replace(/^#/,'');const inline=kmlChild(pair,'Style');styleMaps[id]=inline?kmlParseStyleEl(inline,assets):(styles[u]||{});}}}
+      const parseCoords=(str)=>String(str||'').trim().replace(/,\s+/g,',').split(/\s+/).map(tok=>{const p=tok.split(',').map(Number);return(p.length>=2&&Number.isFinite(p[0])&&Number.isFinite(p[1]))?[p[0],p[1]]:null;}).filter(Boolean);
+      const geomFrom=(node)=>{
+        const trks=node.getElementsByTagNameNS?node.getElementsByTagNameNS('*','Track'):[];
+        if(trks.length){const lines=[];for(let t=0;t<trks.length;t++){const els=trks[t].getElementsByTagNameNS('*','coord'),c=[];for(let i=0;i<els.length;i++){const p=els[i].textContent.trim().split(/\s+/).map(Number);if(p.length>=2&&Number.isFinite(p[0])&&Number.isFinite(p[1]))c.push([p[0],p[1]]);}if(c.length>=2)lines.push(c);}if(lines.length===1)return{type:'LineString',coordinates:lines[0]};if(lines.length>1)return{type:'MultiLineString',coordinates:lines};}
+        const one=(tag,min)=>{const el=node.getElementsByTagName(tag)[0];if(!el)return null;const c=parseCoords(el.getElementsByTagName('coordinates')[0]?.textContent);return c.length>=min?c:null;};
+        const pt=one('Point',1);if(pt)return{type:'Point',coordinates:pt[0]};
+        const ls=one('LineString',2);if(ls)return{type:'LineString',coordinates:ls};
+        const pgEl=node.getElementsByTagName('Polygon')[0];
+        if(pgEl){const rings=[];for(const ring of pgEl.getElementsByTagName('LinearRing')){const c=parseCoords(ring.getElementsByTagName('coordinates')[0]?.textContent);if(c.length>=3)rings.push(c);}if(rings.length)return{type:'Polygon',coordinates:rings};}
+        return null;};
+      const lookAtOf=(node)=>{const la=kmlChild(node,'LookAt')||kmlChild(node,'Camera');if(!la)return null;const lat=parseFloat(kmlChildText(la,'latitude')),lng=parseFloat(kmlChildText(la,'longitude'));if(!Number.isFinite(lat)||!Number.isFinite(lng))return null;return{lat,lng,range:parseFloat(kmlChildText(la,'range'))||null,heading:parseFloat(kmlChildText(la,'heading'))||0,tilt:parseFloat(kmlChildText(la,'tilt'))||0};};
+      const folderInfo=(node)=>{const parts=[];let vis=true,la=null;for(let a=node.parentNode;a;a=a.parentNode){if(a.tagName==='Folder'||a.tagName==='Document'){const own=kmlChildText(a,'name');if(own&&a.tagName==='Folder')parts.unshift(own);if(kmlChildText(a,'visibility')==='0')vis=false;if(!la)la=lookAtOf(a);}}return{parts,vis,la};};
+      const baseProps=(node)=>{const p={};const nm=kmlChildText(node,'name');if(nm)p.name=nm;const de=kmlChild(node,'description');if(de)p.description=de.textContent.trim();const sn=kmlChildText(node,'Snippet');if(sn)p._snippet=sn;
+        for(const sd of node.getElementsByTagName('SimpleData')){const k=sd.getAttribute('name');if(k)p[k]=sd.textContent.trim();}
+        for(const dn of node.getElementsByTagName('Data')){const k=dn.getAttribute('name'),v=kmlChildText(dn,'value');if(k)p[k]=v;}
+        const fi=folderInfo(node);if(fi.parts.length){p._folder=fi.parts.join(' / ');p.folder=p._folder;}
+        let style={};const su=kmlChildText(node,'styleUrl');if(su.startsWith('#'))style={...(styleMaps[su.slice(1)]||styles[su.slice(1)]||{})};
+        const inline=kmlChild(node,'Style');if(inline)style={...style,...kmlParseStyleEl(inline,assets)};
+        const vis=kmlChildText(node,'visibility')!=='0'&&fi.vis;
+        p._kml={style,visible:vis,lookAt:lookAtOf(node)||fi.la};
+        if(assets)p._assets=assets;
+        return p;};
+      for(const pm of doc.getElementsByTagName('Placemark')){const props=baseProps(pm);const mg=pm.getElementsByTagName('MultiGeometry')[0];
+        if(mg){const geoms=[];for(const tag of['Point','LineString','Polygon']){for(const el of mg.getElementsByTagName(tag)){const g=geomFrom({getElementsByTagName:(t)=>t===tag?[el]:[],getElementsByTagNameNS:()=>[]});if(g)geoms.push(g);}}
+          const trk=geomFrom(mg);if(trk&&(trk.type==='LineString'||trk.type==='MultiLineString')&&!geoms.some(g=>g.type.includes('Line')))geoms.push(trk);
+          if(geoms.length===1)features.push({type:'Feature',properties:props,geometry:geoms[0]});
+          else if(geoms.length>1)features.push({type:'Feature',properties:props,geometry:{type:'GeometryCollection',geometries:geoms}});}
+        else{const g=geomFrom(pm);if(g)features.push({type:'Feature',properties:props,geometry:g});}}
+      for(const ov of doc.getElementsByTagName('GroundOverlay')){const props=baseProps(ov);const href=kmlResolveHref(kmlChildText(kmlChild(ov,'Icon'),'href'),assets);const box=kmlChild(ov,'LatLonBox');if(!href||!box)continue;
+        const n=parseFloat(kmlChildText(box,'north')),s=parseFloat(kmlChildText(box,'south')),e=parseFloat(kmlChildText(box,'east')),w=parseFloat(kmlChildText(box,'west'));if(![n,s,e,w].every(Number.isFinite))continue;
+        const c=kmlColorCss(kmlChildText(ov,'color'));props._overlay={href,bounds:[[s,w],[n,e]],opacity:c?c.opacity:1,rotation:parseFloat(kmlChildText(box,'rotation'))||0};
+        features.push({type:'Feature',properties:props,geometry:{type:'Polygon',coordinates:[[[w,s],[e,s],[e,n],[w,n],[w,s]]]}});}
+      for(const ov of doc.getElementsByTagName('PhotoOverlay')){const props=baseProps(ov);const pt=ov.getElementsByTagName('Point')[0];const c=pt?parseCoords(pt.getElementsByTagName('coordinates')[0]?.textContent):[];if(!c.length)continue;
+        const href=kmlResolveHref(kmlChildText(kmlChild(ov,'Icon'),'href'),assets);if(href&&!props.description)props.description=`<img src="${href}">`;
+        if(href)props._kml.style={...props._kml.style,iconHref:href};
+        features.push({type:'Feature',properties:props,geometry:{type:'Point',coordinates:c[0]}});}
+      const tours=[];
+      for(const tour of doc.getElementsByTagNameNS('*','Tour')){const stops=[];for(const fly of tour.getElementsByTagNameNS('*','FlyTo')){const la=lookAtOf(fly);if(la)stops.push({...la,dur:parseFloat(kmlChildText(fly,'duration'))||null});}if(stops.length)tours.push({name:kmlChildText(tour,'name')||'飛越',stops});}
+      const networkLinks=[];
+      for(const nl of doc.getElementsByTagName('NetworkLink')){const href=kmlChildText(kmlChild(nl,'Link'),'href')||kmlChildText(kmlChild(nl,'Url'),'href');if(href)networkLinks.push({name:kmlChildText(nl,'name')||href,href});}
+      return{type:'FeatureCollection',features,_tours:tours,_networkLinks:networkLinks};
     }
 
     function createKmlPointIcon(rawColor, style) {
@@ -2662,12 +2629,18 @@
     // 點位總數 <= 900 的小圖層維持舊版全量建立，行為不變。
     const KML_POINT_DOM_LIMIT = 900;
     let kmlCanvasRenderer = null;
+
     function kmlFeaturePopupHtml(feat) {
-      const props = feat.properties || {};
-      const name = props.name || props.Name || 'KML 圖徵';
-      const desc = props.description || '';
-      const shareLines = [`📍 ${name}`, ...(desc ? [String(desc).slice(0, 300)] : [])];
-      return `<div style="font-size:12px;min-width:180px;"><div style="font-weight:700;color:#38bdf8;margin-bottom:4px;">${escapeHtml(name)}</div>${desc ? `<div style="color:#cbd5e1;max-height:160px;overflow:auto;line-height:1.55;">${escapeHtml(desc).replace(/\n/g, '<br>')}</div>` : ''}${shareCopyBtnForFeatureHtml(feat, shareLines)}${cadLinkBtnForFeatureHtml(feat)}</div>`;
+      const props = feat.properties || {}; const name = props.name || props.Name || 'KML 圖徵'; const desc = props.description || '';
+      const st=(props._kml&&props._kml.style)||{}; let body='';
+      if(st.balloonText){body=st.balloonText.replace(/\$\[name\]/g,escapeHtml(name)).replace(/\$\[description\]/g,kmlSanitizeDescHtml(desc,feat)).replace(/\$\[snippet\]/g,escapeHtml(props._snippet||'')).replace(/\$\[([^\]]+)\]/g,(m,k)=>escapeHtml(String(props[k]??'')));body=kmlSanitizeDescHtml(body,feat);}
+      else if(desc)body=kmlSanitizeDescHtml(desc,feat); else if(props._snippet)body=escapeHtml(props._snippet);
+      const extra=Object.entries(props).filter(([k,v])=>!k.startsWith('_')&&!['name','Name','description','folder'].includes(k)&&typeof v!=='object');
+      const extraHtml=extra.length?`<table style="border-collapse:collapse;margin-top:6px;width:100%">${extra.map(([k,v])=>`<tr><td style="border:1px solid #334155;padding:2px 5px;color:#94a3b8">${escapeHtml(k)}</td><td style="border:1px solid #334155;padding:2px 5px">${escapeHtml(String(v))}</td></tr>`).join('')}</table>`:'';
+      const plain=String(desc).replace(/<[^>]+>/g,' ').replace(/\s+/g,' ').trim();
+      const shareLines=[`📍 ${name}`,...(plain?[plain.slice(0,300)]:[])];
+      const bg=st.balloonBg?`background:${st.balloonBg};`:'',fg=st.balloonColor?`color:${st.balloonColor};`:'color:#cbd5e1;';
+      return `<div style="font-size:12px;min-width:200px;max-width:320px;${bg}"><div style="font-weight:700;color:#38bdf8;margin-bottom:4px;">${escapeHtml(name)}</div>${(props._folder||props.folder)?`<div style="color:#64748b;font-size:10.5px;margin-bottom:4px">📁 ${escapeHtml(props._folder||props.folder)}</div>`:''}${body?`<div style="${fg}max-height:320px;overflow:auto;line-height:1.55;">${body}</div>`:''}${extraHtml}${shareCopyBtnForFeatureHtml(feat,shareLines)}${cadLinkBtnForFeatureHtml(feat)}</div>`;
     }
     function buildKmlLeafletLayer(geojson, rawColor = '#ef4444', showLabels = true, iconStyle = 'slim-pin') {
       const color = sanitizeColor(rawColor);
@@ -2684,6 +2657,7 @@
         } else { for (const sub of c) eatCoord(sub); }
       };
       for (const feat of features) {
+        if (!kmlFeatureVisible(feat)) continue;
         const geom = feat && feat.geometry;
         if (geom) eatCoord(geom.coordinates);
         if (geom && geom.type === 'Point' && Array.isArray(geom.coordinates) &&
@@ -2730,7 +2704,7 @@
         if (useCanvas && !kmlCanvasRenderer) kmlCanvasRenderer = L.canvas({ padding: 0.1 });
         const makeOtherLayer = (feats) => L.geoJSON({ type: 'FeatureCollection', features: feats }, {
           ...(useCanvas ? { renderer: kmlCanvasRenderer } : {}),
-          style: () => ({ color, weight: 1.75, opacity: 0.92, fillColor: color, fillOpacity: 0.18 }),
+          style: (feat) => { const st=(feat.properties&&feat.properties._kml&&feat.properties._kml.style)||{}; const isPoly=/Polygon/.test(feat.geometry&&feat.geometry.type||''); return { color: st.lineColor||color, weight: st.lineWidth!=null?Math.max(.5,st.lineWidth):1.75, opacity: st.lineOpacity!=null?st.lineOpacity:0.92, fillColor: st.polyColor||st.lineColor||color, fillOpacity: isPoly?(st.fill===false?0:(st.polyOpacity!=null?st.polyOpacity:0.18)):0.18, fill: st.fill!==false, stroke: st.outline!==false }; },
           onEachFeature: (feat, layer) => layer.bindPopup(() => kmlFeaturePopupHtml(feat)) // v33 lazy：點開才建 popup HTML
         });
         if (otherFeats.length <= 3000) {
@@ -2804,11 +2778,11 @@
 
       const makeDomMarker = (feat) => {
         const c = feat.geometry.coordinates;
-        const m = L.marker([c[1], c[0]], { icon });
+        const _st=(feat.properties&&feat.properties._kml&&feat.properties._kml.style)||{}; const _icon=_st.iconHref?L.icon({iconUrl:_st.iconHref,iconSize:[Math.min(72,32*(_st.iconScale||1)),Math.min(72,32*(_st.iconScale||1))],iconAnchor:[Math.min(72,32*(_st.iconScale||1))/2,Math.min(72,32*(_st.iconScale||1))/2],popupAnchor:[0,-16]}):(_st.iconColor?createKmlPointIcon(_st.iconColor,iconStyle):icon); const m = L.marker([c[1], c[0]], { icon:_icon });
         const name = feat.properties?.name || feat.properties?.Name || '';
         const labelText = feat.properties?.label || name; // v29：百公尺標籤只顯示里程，不帶國1/國4
         if (showLabels && labelText) {
-          m.bindTooltip(escapeHtml(labelText), { permanent: true, direction: 'right', offset: [6, -6], className: 'kml-label-tooltip' });
+          if(!_st.labelScale||_st.labelScale>0)m.bindTooltip(`<span style="${_st.labelColor?`color:${_st.labelColor};`:''}font-size:${Math.round(11*Math.min(2,_st.labelScale||1))}px">${escapeHtml(labelText)}</span>`, { permanent: true, direction: 'right', offset: [6, -6], className: 'kml-label-tooltip' });
         }
         m.bindPopup(() => kmlFeaturePopupHtml(feat)); // v33 lazy popup
         return m;
@@ -2983,18 +2957,19 @@
             if (r) { addedCount++; if (r.bounds) lastBounds = r.bounds; }
             continue;
           }
-          let kmlText = '';
+          let kmlText = ''; let kmzAssets=null;
           if (/\.kmz$/i.test(file.name)) {
             const zip = await JSZip.loadAsync(file);
             const kmlEntries = Object.values(zip.files).filter(f => !f.dir && /\.kml$/i.test(f.name));
-            // KMZ 慣例主檔為 doc.kml，優先取它，避免抓到附屬 KML
             const kmlEntry = kmlEntries.find(f => /(^|\/)doc\.kml$/i.test(f.name)) || kmlEntries[0];
             if (!kmlEntry) { showToast(`${file.name} 內找不到 KML 檔`); continue; }
             kmlText = await kmlEntry.async('text');
-          } else {
-            kmlText = await file.text();
-          }
-          const geojson = parseKmlXmlToGeoJson(kmlText);
+            kmzAssets={};
+            for(const e of Object.values(zip.files)){if(e.dir||!/\.(png|jpe?g|gif|webp|bmp|svg)$/i.test(e.name))continue;try{const blob=await e.async('blob');kmzAssets[e.name]=await new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(r.result);r.onerror=rej;r.readAsDataURL(blob);});}catch{}}
+            if(!Object.keys(kmzAssets).length)kmzAssets=null;
+          } else { kmlText = await file.text(); }
+          const geojson = parseKmlXmlToGeoJson(kmlText,kmzAssets);
+          for(const nl of (geojson._networkLinks||[])){try{const resp=await fetch(nl.href);if(resp.ok){const sub=parseKmlXmlToGeoJson(await resp.text(),kmzAssets);geojson.features.push(...sub.features);geojson._tours.push(...(sub._tours||[]));}}catch{showToast(`NetworkLink 載入失敗：${nl.name}`);}}
           if (!geojson.features.length) { showToast(`${file.name} 無有效圖徵`); continue; }
 
           const color = palette[kmlLayers.length % palette.length];
@@ -4658,7 +4633,7 @@
       const isPoint = feat.geometry && (feat.geometry.type === 'Point' || feat.geometry.type === 'MultiPoint');
       const center = [(bounds[0][0] + bounds[1][0]) / 2, (bounds[0][1] + bounds[1][1]) / 2];
       if (isPoint || (bounds[0][0] === bounds[1][0] && bounds[0][1] === bounds[1][1])) {
-        map.flyTo(center, Math.max(map.getZoom(), 16), { duration: 0.6 });
+        const _la=feat.properties&&feat.properties._kml&&feat.properties._kml.lookAt; map.flyTo(_la?[_la.lat,_la.lng]:center,_la&&_la.range?Math.max(10,Math.min(19,Math.round(19-Math.log2(Math.max(50,_la.range)/250)))):Math.max(map.getZoom(),16),{duration:0.8});
       } else {
         map.flyToBounds(L.latLngBounds(bounds).pad(0.15), { duration: 0.6, maxZoom: 18 });
       }
@@ -4703,13 +4678,15 @@
             lastGroup = group;
             const gh = document.createElement('div');
             gh.className = 'bg-slate-800/70 px-2 py-1 text-[10px] font-semibold text-slate-300';
-            gh.textContent = it.folder ? `📁 ${it.folder}` : `${it.typeLabel}類`;
+            if(it.folder){const fcb=document.createElement('input');fcb.type='checkbox';fcb.checked=items.some(x=>x.folder===it.folder&&x.feat.properties._folderHidden!==true);fcb.title='資料夾顯示/隱藏';fcb.onchange=()=>{for(const x of items)if(x.folder===it.folder)x.feat.properties._folderHidden=!fcb.checked;rebuildKmlItemLayer(kml._focusLayer||kml);renderItems();};gh.appendChild(fcb);const fs=document.createElement('span');fs.textContent=` 📁 ${it.folder}`;gh.appendChild(fs);}else gh.textContent=`${it.typeLabel}類`;
             list.appendChild(gh);
           }
           const row = document.createElement('button');
           row.className = 'flex w-full items-center gap-1.5 px-2 py-1.5 text-left text-[11px] text-slate-200 hover:bg-slate-800';
           row.innerHTML = `<span class="shrink-0 rounded bg-slate-800 px-1 py-0.5 text-[9.5px] text-sky-300">${it.typeLabel}</span><span class="truncate">${escapeHtml(it.name)}</span>`;
           row.title = it.name;
+          const eye=document.createElement('input');eye.type='checkbox';eye.checked=kmlFeatureVisible(it.feat);eye.style.display=kml.id==='builtin-mileage'?'none':'';eye.title='顯示/隱藏';eye.onclick=(ev)=>ev.stopPropagation();eye.onchange=()=>{it.feat.properties._userHidden=!eye.checked;if(eye.checked&&it.feat.properties._kml)it.feat.properties._kml.visible=true;rebuildKmlItemLayer(kml._focusLayer||kml);};row.prepend(eye);
+          const _ic=it.feat.properties&&it.feat.properties._kml&&it.feat.properties._kml.style&&it.feat.properties._kml.style.iconHref;if(_ic){const im=document.createElement('img');im.src=_ic;im.style.cssText='width:18px;height:18px;object-fit:contain;flex:0 0 auto';row.insertBefore(im,row.children[1]);}
           row.onclick = () => focusKmlFeature(kml._focusLayer || kml, it.feat);
           list.appendChild(row);
         }
@@ -4722,6 +4699,7 @@
       };
       searchInput.oninput = () => { kmlExpandSearch.set(kml.id, searchInput.value); renderItems(); };
       renderItems();
+      for(const tour of ((kml.geojson&&kml.geojson._tours)||[])){const tb=document.createElement('button');tb.className='w-full rounded bg-amber-700/80 px-2 py-1.5 text-[11px] text-white';tb.textContent=`▶ 飛越播放：${tour.name}（${tour.stops.length} 站）`;tb.onclick=()=>kmlPlayTour(kml,tour);panel.appendChild(tb);}
       return panel;
     }
     function renderBuiltinExpand() {

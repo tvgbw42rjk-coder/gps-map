@@ -1,5 +1,5 @@
-// GPS 圖台手機版 v81 service worker：app shell 快取；魯地圖離線圖磚專用快取 cache-first
-const CACHE = 'gps-map-v81';
+// GPS 圖台手機版 v82 service worker：app shell 快取；魯地圖離線圖磚專用快取 cache-first
+const CACHE = 'gps-map-v82';
 const RUDY_CACHE = 'rudy-offline-v1';
 const SHELL = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png', './go.html'];
 
@@ -21,6 +21,7 @@ self.addEventListener('fetch', (event) => {
   const req = event.request;
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
+
   // 魯地圖圖磚：已下載離線的優先用快取，沒有才走網路（不自動快取瀏覽圖磚，避免爆量）
   if (url.hostname === 'tiles.rudymap.tw') {
     event.respondWith(
@@ -30,6 +31,7 @@ self.addEventListener('fetch', (event) => {
     );
     return;
   }
+
   // MapLibre/PMTiles 渲染函式庫：cache-first，首次連網載入後離線可用（魯地圖整包渲染用）
   if (url.hostname === 'unpkg.com' && /maplibre-gl|pmtiles/.test(url.pathname)) {
     event.respondWith(caches.open(CACHE).then(async (cache) => {
@@ -41,8 +43,10 @@ self.addEventListener('fetch', (event) => {
     }));
     return;
   }
+
   // 其他外部圖磚與 API：一律走網路
   if (url.origin !== self.location.origin) return;
+
   event.respondWith(
     caches.match(req, { ignoreSearch: true }).then((cached) => {
       const network = fetch(req).then((res) => {
