@@ -11,7 +11,7 @@
   <link rel="manifest" href="manifest.webmanifest" />
   <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png" />
   <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png" />
-  <title>GPS 圖台（手機版 v79）— 街圖・定位・里程・軌跡</title>
+  <title>GPS 圖台（手機版 v80）— 街圖・定位・里程・軌跡</title>
 
   <link rel="preconnect" href="https://unpkg.com" crossorigin />
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
@@ -340,7 +340,7 @@
       background:rgba(15,23,42,.92); color:#e2e8f0; font-size:15px; font-weight:700; box-shadow:0 4px 14px rgba(0,0,0,.45);
       touch-action:manipulation; white-space:nowrap; display:flex; align-items:center; gap:3px; position:relative; }
     #layers-btn .cnt, #tracks-btn .cnt { font-size:10px; background:#0284c7; color:#fff; border-radius:9999px; padding:1px 5px; }
-    #layers-panel, #tracks-panel { position:absolute; right:0; top:52px; width:304px; max-width:calc(100vw - 16px); padding:6px;
+    #layers-panel, #tracks-panel { position:absolute; right:0; top:52px; width:340px; max-width:calc(100vw - 16px); padding:6px;
       max-height:calc(100dvh - 132px); overflow-y:auto; overscroll-behavior:contain; -webkit-overflow-scrolling:touch;
       border-radius:14px; border:1px solid rgba(100,116,139,.9); background:rgba(15,23,42,.97);
       box-shadow:0 12px 32px rgba(0,0,0,.55); }
@@ -351,13 +351,15 @@
       padding:6px 8px; border:none; border-radius:9px; background:rgba(30,41,59,.85); color:#7dd3fc;
       font-size:12px; font-weight:800; letter-spacing:.05em; text-align:left; touch-action:manipulation; }
     #layers-panel .lp-row, #tracks-panel .lp-row { border:1px solid rgba(51,65,85,.9); background:rgba(15,23,42,.8); border-radius:10px; padding:7px 8px; margin:5px 0; }
-    #layers-panel .lp-row-main, #tracks-panel .lp-row-main { display:flex; align-items:center; gap:6px; }
-    #layers-panel .lp-name, #tracks-panel .lp-name { flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:12.5px; font-weight:600; color:#f1f5f9; }
-    #layers-panel .lp-count, #tracks-panel .lp-count { font-size:10px; color:#94a3b8; white-space:nowrap; }
-    #layers-panel .lp-mini, #tracks-panel .lp-mini { min-width:34px; min-height:34px; padding:2px 6px; border-radius:8px; border:none;
+    #layers-panel .lp-row-main, #tracks-panel .lp-row-main { display:flex; align-items:flex-start; gap:6px; }
+    #layers-panel .lp-name-wrap, #tracks-panel .lp-name-wrap { flex:1 1 auto; min-width:0; display:flex; flex-direction:column; gap:1px; padding-top:2px; }
+    #layers-panel .lp-name, #tracks-panel .lp-name { min-width:0; overflow:visible; text-overflow:clip; white-space:normal; overflow-wrap:anywhere; word-break:break-word; line-height:1.35; font-size:12.5px; font-weight:600; color:#f1f5f9; }
+    #layers-panel .lp-count, #tracks-panel .lp-count { font-size:10px; line-height:1.3; color:#94a3b8; white-space:nowrap; }
+    #layers-panel .lp-mini, #tracks-panel .lp-mini { flex:0 0 auto; min-width:34px; min-height:34px; padding:2px 6px; border-radius:8px; border:none;
       background:rgba(30,41,59,.95); color:#cbd5e1; font-size:11px; touch-action:manipulation; }
     #layers-panel .lp-mini:disabled, #tracks-panel .lp-mini:disabled { opacity:.3; }
-    #layers-panel input[type=checkbox], #tracks-panel input[type=checkbox] { width:20px; height:20px; flex:0 0 auto; }
+    #layers-panel input[type=checkbox], #tracks-panel input[type=checkbox] { width:20px; height:20px; flex:0 0 auto; margin-top:5px; }
+    #layers-panel .lp-dot, #tracks-panel .lp-dot { flex:0 0 auto; margin-top:9px; }
     #tracks-panel .tp-actions { display:flex; flex-wrap:wrap; gap:4px; margin-top:6px; }
     #tracks-panel .tp-act { min-height:34px; padding:2px 8px; border-radius:8px; border:none; background:rgba(30,41,59,.95); color:#e2e8f0; font-size:11px; font-weight:600; touch-action:manipulation; }
     #tracks-panel .tp-info { font-size:10.5px; color:#fdba74; margin-top:4px; line-height:1.4; }
@@ -644,9 +646,9 @@
       <div class="min-w-0">
         <div class="flex items-center gap-2">
           <span class="text-lg">📍</span>
-          <h1 class="truncate text-sm font-bold tracking-tight text-white">GPS 圖台（手機版 v79）</h1>
+          <h1 class="truncate text-sm font-bold tracking-tight text-white">GPS 圖台（手機版 v80）</h1>
         </div>
-        <div class="mt-0.5 text-[11px] text-slate-400">街圖・定位・里程・軌跡（手機版 v79）</div>
+        <div class="mt-0.5 text-[11px] text-slate-400">街圖・定位・里程・軌跡（手機版 v80）</div>
       </div>
       <button id="sidebar-close-mobile" class="rounded-lg p-2 text-slate-400 hover:bg-slate-800 hover:text-white lg:hidden" title="收合選單">✕</button>
     </div>
@@ -5017,9 +5019,9 @@
         card.className = 'rounded-lg border border-slate-700 bg-slate-900/80 p-2 space-y-1.5';
         card.innerHTML = `
           <div class="flex items-center justify-between gap-1.5">
-            <label class="flex items-center gap-1.5 min-w-0 cursor-pointer flex-1">
+            <label class="flex items-start gap-1.5 min-w-0 cursor-pointer flex-1">
               <input type="checkbox" class="kml-vis accent-rose-500" ${kml.visible ? 'checked' : ''} />
-              <span class="truncate text-[11.5px] font-semibold text-slate-100" title="${escapeHtml(kml.name)}">${escapeHtml(kml.name)}</span>
+              <span class="min-w-0 break-words text-[11.5px] font-semibold leading-snug text-slate-100" style="overflow-wrap:anywhere" title="${escapeHtml(kml.name)}">${escapeHtml(kml.name)}</span>
             </label>
             <div class="flex items-center gap-1 shrink-0">
               <button class="kml-expand rounded bg-slate-800 px-1.5 py-0.5 text-[10px] text-emerald-300 hover:bg-slate-700" title="展開內容清單">▸ 內容</button>
@@ -5238,9 +5240,8 @@
       const main = document.createElement('div'); main.className = 'lp-row-main';
       main.innerHTML = `
         <input type="checkbox" class="lp-vis" ${opts.visible?'checked':''} ${opts.disabled?'disabled':''} aria-label="開關 ${escapeHtml(opts.name)}" />
-        <span class="inline-block h-2.5 w-2.5 shrink-0 rounded-full" style="background:${opts.color||'#94a3b8'}"></span>
-        <span class="lp-name" title="${escapeHtml(opts.name)}">${escapeHtml(opts.name)}</span>
-        <span class="lp-count">${escapeHtml(opts.countText||'')}</span>
+        <span class="lp-dot inline-block h-2.5 w-2.5 shrink-0 rounded-full" style="background:${opts.color||'#94a3b8'}"></span>
+        <span class="lp-name-wrap"><span class="lp-name" title="${escapeHtml(opts.name)}">${escapeHtml(opts.name)}</span><span class="lp-count">${escapeHtml(opts.countText||'')}</span></span>
         <button type="button" class="lp-mini lp-up" title="上移" ${opts.canUp?'':'disabled'}>▲</button>
         <button type="button" class="lp-mini lp-down" title="下移" ${opts.canDown?'':'disabled'}>▼</button>
         <button type="button" class="lp-mini lp-expand" title="展開內容">${opts.expanded?'▾':'▸'}</button>`;
