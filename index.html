@@ -11,7 +11,7 @@
   <link rel="manifest" href="manifest.webmanifest" />
   <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png" />
   <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png" />
-  <title>GPS 圖台（手機版 v72）— 街圖・定位・里程・軌跡</title>
+  <title>GPS 圖台（手機版 v73）— 街圖・定位・里程・軌跡</title>
 
   <link rel="preconnect" href="https://unpkg.com" crossorigin />
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
@@ -644,9 +644,9 @@
       <div class="min-w-0">
         <div class="flex items-center gap-2">
           <span class="text-lg">📍</span>
-          <h1 class="truncate text-sm font-bold tracking-tight text-white">GPS 圖台（手機版 v72）</h1>
+          <h1 class="truncate text-sm font-bold tracking-tight text-white">GPS 圖台（手機版 v73）</h1>
         </div>
-        <div class="mt-0.5 text-[11px] text-slate-400">街圖・定位・里程・軌跡（手機版 v72）</div>
+        <div class="mt-0.5 text-[11px] text-slate-400">街圖・定位・里程・軌跡（手機版 v73）</div>
       </div>
       <button id="sidebar-close-mobile" class="rounded-lg p-2 text-slate-400 hover:bg-slate-800 hover:text-white lg:hidden" title="收合選單">✕</button>
     </div>
@@ -7602,7 +7602,7 @@ gpxBtn.onclick=()=>{
 <!-- v53 全台魯地圖整包離線（下載整合在底圖選單離線整包項目內，無獨立面板）（PMTiles 向量圖磚，可選下載；不用原生 confirm，iOS PWA 會靜默失效） -->
 <style>
 #rudy-gl{position:absolute;left:0;top:0;right:0;bottom:0;width:100%;height:100%;inset:0;z-index:0;display:none;background:#f7f6f1;overflow:hidden}
-#rudy-gl .maplibregl-canvas{position:absolute;left:0;top:0;width:100%!important;height:100%!important;display:block}
+#rudy-gl .maplibregl-canvas{position:absolute;left:0;top:0;display:block}
 #rudy-gl .maplibregl-map{width:100%;height:100%}
 #rudy-gl-credit{position:absolute;right:6px;bottom:calc(64px + env(safe-area-inset-bottom,0px));z-index:5;display:none;font-size:10px;color:#334155;background:rgba(255,255,255,.75);padding:1px 6px;border-radius:6px}
 body.rudy-offline-on #map{z-index:1}
@@ -7882,11 +7882,13 @@ function syncGl(){if(!glMap||!active||syncQueued)return;syncQueued=true;
  requestAnimationFrame(()=>{syncQueued=false;if(!glMap||!active)return;
   // v67：容器尺寸變了（旋轉/網址列收合/面板）先 resize，canvas 必須與 Leaflet 地圖同尺寸同位置
   const div=$('rudy-gl'),cv=glMap.getCanvas&&glMap.getCanvas();
-  if(div&&cv&&(Math.abs(cv.clientWidth-div.clientWidth)>1||Math.abs(cv.clientHeight-div.clientHeight)>1)){
+  const dpr=window.devicePixelRatio||1;
+  if(div&&cv&&(Math.abs(cv.width-div.clientWidth*dpr)>2||Math.abs(cv.height-div.clientHeight*dpr)>2||
+   Math.abs(cv.clientWidth-div.clientWidth)>1||Math.abs(cv.clientHeight-div.clientHeight)>1)){
    try{glMap.resize()}catch(e){}}
   const c=map.getCenter();
   const sc=window.__navScale||1; // Leaflet 容器 rotate+scale 放大，GL 補同等 zoom 才對齊疊圖
-  glMap.jumpTo({center:[c.lng,c.lat],zoom:Math.max(0,map.getZoom()-1+Math.log2(sc)),bearing:window.__navBearing||0})})}
+  glMap.jumpTo({center:[c.lng,c.lat],zoom:Math.max(0,map.getZoom()-1+Math.log2(sc)),bearing:window.__navBearing||0,padding:{top:0,bottom:0,left:0,right:0}})})}
 async function activate(){
  if(!isComplete()){
    openInline();
@@ -7898,7 +7900,7 @@ async function activate(){
  currentBaseKey='rudy-offline';active=true;
  document.body.classList.add('rudy-offline-on');
  $('rudy-gl').style.display='block';$('rudy-gl-credit').style.display='block';
- resizeGl();requestAnimationFrame(resizeGl);setTimeout(resizeGl,300);
+ resizeGl();requestAnimationFrame(resizeGl);setTimeout(resizeGl,300);setTimeout(resizeGl,1000);
  syncBasemapUi('rudy-offline');saveSettings()}
 function deactivate(){if(!active)return;active=false;
  document.body.classList.remove('rudy-offline-on');
@@ -8283,6 +8285,44 @@ body.nav-rotating .hike-wp{rotate:var(--nav-bearing-deg,0deg)}
  if(head&&stop.parentElement!==head)head.appendChild(stop);
  stop.style.display='';
  window.__v72NavHud={stopInHead:stop.parentElement===head};
+})();
+</script>
+
+<!-- v73 修正（Max 截圖：側欄標題被頂列蓋住、魯地圖離線上方空白帶） -->
+<style>
+/* 1) 側欄開啟時頂列/右上列整組 display:none。
+      v71 用 visibility:hidden，但 v70 把按鈕設 visibility:visible!important，
+      子元素可覆寫父層 visibility，按鈕照樣浮在抽屜標題上；display:none 無法被子元素覆寫。 */
+@media(max-width:1023px){
+ body.sidebar-open #map-top-bar,body.sidebar-open #basemap-menu-wrap{
+  display:none!important;visibility:hidden!important;pointer-events:none!important}
+}
+/* 側欄標題列避開安全區、✕ >=44px 可按 */
+#sidebar-header{padding-top:calc(12px + env(safe-area-inset-top,0px))!important;flex:none}
+#sidebar-close-mobile{min-width:44px!important;min-height:44px!important;flex:none}
+/* 2) 離線 GL 容器與地圖同尺寸同位置：inset 0 全幅、無 transform/邊距偏移 */
+#rudy-gl{position:absolute!important;inset:0!important;left:0!important;top:0!important;
+ right:0!important;bottom:0!important;width:100%!important;height:100%!important;
+ margin:0!important;padding:0!important;transform:none!important;overflow:hidden!important}
+#rudy-gl .maplibregl-map{position:absolute!important;inset:0!important;width:100%!important;height:100%!important}
+#rudy-gl .maplibregl-canvas{position:absolute!important;left:0!important;top:0!important;
+ margin:0!important;transform:none!important}
+#rudy-gl .maplibregl-canvas-container{position:absolute!important;inset:0!important}
+</style>
+<script>
+/* v73：側欄開關同步 body.sidebar-open（與 v71 同邏輯，獨立再綁一次確保狀態正確，
+   並在開啟當下同步，避免 MutationObserver 延遲一幀頂列閃現蓋標題）。 */
+(function(){
+ var sb=document.getElementById('sidebar');if(!sb)return;
+ function sync(){
+  var open=window.innerWidth<1024&&!sb.classList.contains('-translate-x-full');
+  document.body.classList.toggle('sidebar-open',open);
+ }
+ new MutationObserver(sync).observe(sb,{attributes:true,attributeFilter:['class']});
+ window.addEventListener('resize',sync);
+ window.addEventListener('orientationchange',function(){setTimeout(sync,300)});
+ sync();
+ window.__v73SidebarSync=sync;
 })();
 </script>
 </body>
