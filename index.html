@@ -11,7 +11,7 @@
   <link rel="manifest" href="manifest.webmanifest" />
   <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png" />
   <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png" />
-  <title>GPS 圖台（手機版 v80）— 街圖・定位・里程・軌跡</title>
+  <title>GPS 圖台（手機版 v81）— 街圖・定位・里程・軌跡</title>
 
   <link rel="preconnect" href="https://unpkg.com" crossorigin />
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
@@ -646,9 +646,9 @@
       <div class="min-w-0">
         <div class="flex items-center gap-2">
           <span class="text-lg">📍</span>
-          <h1 class="truncate text-sm font-bold tracking-tight text-white">GPS 圖台（手機版 v80）</h1>
+          <h1 class="truncate text-sm font-bold tracking-tight text-white">GPS 圖台（手機版 v81）</h1>
         </div>
-        <div class="mt-0.5 text-[11px] text-slate-400">街圖・定位・里程・軌跡（手機版 v80）</div>
+        <div class="mt-0.5 text-[11px] text-slate-400">街圖・定位・里程・軌跡（手機版 v81）</div>
       </div>
       <button id="sidebar-close-mobile" class="rounded-lg p-2 text-slate-400 hover:bg-slate-800 hover:text-white lg:hidden" title="收合選單">✕</button>
     </div>
@@ -1046,10 +1046,10 @@
     // 別人貼上點開即可看位置、按導航直接規劃路線。
     function googleMapsPointUrl(lat, lng) {
       // v34：短網址、無 & 參數，LINE 較易自動辨識為連結
-      return `https://tvgbw42rjk-coder.github.io/gps-map/go.html?lat=${lat.toFixed(6)}&lng=${lng.toFixed(6)}&mode=point`;
+      return `https://tvgbw42rjk-coder.github.io/gps-map/go.html?lat=${lat.toFixed(6)}&lng=${lng.toFixed(6)}&mode=point&openExternalBrowser=1`;
     }
     function googleMapsNavUrl(lat, lng) {
-      return `https://tvgbw42rjk-coder.github.io/gps-map/go.html?lat=${lat.toFixed(6)}&lng=${lng.toFixed(6)}&mode=nav`;
+      return `https://tvgbw42rjk-coder.github.io/gps-map/go.html?lat=${lat.toFixed(6)}&lng=${lng.toFixed(6)}&mode=nav&openExternalBrowser=1`;
     }
     function buildShareCopyText(lines, lat, lng) {
       const desc = (Array.isArray(lines) ? lines : [lines])
@@ -6660,8 +6660,8 @@
       if (coordPinCircle) { map.removeLayer(coordPinCircle); coordPinCircle = null; }
       coordPinCircle = L.circle([lat, lng], { radius: 30, color: '#f59e0b', weight: 2, fillColor: '#f59e0b', fillOpacity: 0.18 }).addTo(map);
       coordPinMarker = L.marker([lat, lng]).addTo(map);
-      const gPoint = `https://tvgbw42rjk-coder.github.io/gps-map/go.html?lat=${lat.toFixed(6)}&lng=${lng.toFixed(6)}&mode=point`;
-      const gNav = `https://tvgbw42rjk-coder.github.io/gps-map/go.html?lat=${lat.toFixed(6)}&lng=${lng.toFixed(6)}&mode=nav`;
+      const gPoint = `https://tvgbw42rjk-coder.github.io/gps-map/go.html?lat=${lat.toFixed(6)}&lng=${lng.toFixed(6)}&mode=point&openExternalBrowser=1`;
+      const gNav = `https://tvgbw42rjk-coder.github.io/gps-map/go.html?lat=${lat.toFixed(6)}&lng=${lng.toFixed(6)}&mode=nav&openExternalBrowser=1`;
       const extra = (typeof shareCopyBtnHtml === 'function')
         ? shareCopyBtnHtml(['📍 貼上座標定位'], lat, lng) + (typeof cadLinkBtnHtml === 'function' ? cadLinkBtnHtml(lat, lng) : '')
         : `<button type="button" class="popup-btn coord-nlsc-btn" style="background:#14532d;color:#bbf7d0;width:100%;margin-top:6px">🏷️ 測繪雲查地號</button>`;
