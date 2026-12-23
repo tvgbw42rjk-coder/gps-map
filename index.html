@@ -11,7 +11,7 @@
   <link rel="manifest" href="manifest.webmanifest" />
   <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png" />
   <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png" />
-  <title>GPS 圖台（手機版 v77）— 街圖・定位・里程・軌跡</title>
+  <title>GPS 圖台（手機版 v78）— 街圖・定位・里程・軌跡</title>
 
   <link rel="preconnect" href="https://unpkg.com" crossorigin />
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
@@ -644,9 +644,9 @@
       <div class="min-w-0">
         <div class="flex items-center gap-2">
           <span class="text-lg">📍</span>
-          <h1 class="truncate text-sm font-bold tracking-tight text-white">GPS 圖台（手機版 v77）</h1>
+          <h1 class="truncate text-sm font-bold tracking-tight text-white">GPS 圖台（手機版 v78）</h1>
         </div>
-        <div class="mt-0.5 text-[11px] text-slate-400">街圖・定位・里程・軌跡（手機版 v77）</div>
+        <div class="mt-0.5 text-[11px] text-slate-400">街圖・定位・里程・軌跡（手機版 v78）</div>
       </div>
       <button id="sidebar-close-mobile" class="rounded-lg p-2 text-slate-400 hover:bg-slate-800 hover:text-white lg:hidden" title="收合選單">✕</button>
     </div>
@@ -801,7 +801,8 @@
       <button type="button" id="basemap-btn" aria-haspopup="menu" aria-expanded="false" title="選擇底圖／歷年套疊">🗺️ <span id="basemap-btn-label">街圖</span><span class="caret">▾</span></button>
       <div id="basemap-menu" class="hidden" role="menu" aria-label="底圖與歷年套疊選擇">
         <div class="menu-section-title">底圖</div>
-        <button type="button" role="menuitemradio" aria-checked="true" data-base="nlsc-emap" class="active"><span>🗺️ 街圖（EMAP）</span><span class="check">✓</span></button>
+        <button type="button" role="menuitemradio" aria-checked="true" data-base="nlsc-emap" class="active"><span>🗺️ 街圖（EMAP，等高線+門牌）</span><span class="check">✓</span></button>
+        <button type="button" role="menuitemradio" aria-checked="false" data-base="nlsc-emap6"><span>🏠 門牌版（+門牌，無等高線）</span><span class="check">✓</span></button>
         <button type="button" role="menuitemradio" aria-checked="false" data-base="google-sat"><span>🛰️ Google衛星</span><span class="check">✓</span></button>
         <button type="button" role="menuitemradio" aria-checked="false" data-base="google-hybrid"><span>🛰️ Google混合</span><span class="check">✓</span></button>
         <button type="button" role="menuitemradio" aria-checked="false" data-base="nlsc-photo"><span>🛰️ 測繪雲衛星（正射）</span><span class="check">✓</span></button>
@@ -1252,6 +1253,10 @@
       'nlsc-emap': () => L.tileLayer('https://wmts.nlsc.gov.tw/wmts/EMAP/default/GoogleMapsCompatible/{z}/{y}/{x}', {
         ...TILE_PERF_BASE, maxNativeZoom: 19, maxZoom: 21, attribution: '© 內政部國土測繪中心'
       }),
+      // v78：國土測繪雲「臺灣通用電子地圖（+門牌，不含等高線）」＝ EMAP6（實測后里 Z17/Z18 圖磚 200 且與 EMAP 不同）
+      'nlsc-emap6': () => L.tileLayer('https://wmts.nlsc.gov.tw/wmts/EMAP6/default/GoogleMapsCompatible/{z}/{y}/{x}', {
+        ...TILE_PERF_BASE, maxNativeZoom: 19, maxZoom: 21, attribution: '© 內政部國土測繪中心'
+      }),
       // v21：測繪雲衛星（正射）加回選單——國土測繪中心 PHOTO2 正射航照 WMTS（實測苗栗 Z16–19 皆 200 JPEG）；
       // 公有土地地籍圖與正射底圖對齊，Google衛星有攝影角度/未完全正射，查地籍建議用此底圖
       'nlsc-photo': () => L.tileLayer('https://wmts.nlsc.gov.tw/wmts/PHOTO2/default/GoogleMapsCompatible/{z}/{y}/{x}', {
@@ -1274,7 +1279,7 @@
     };
 
     let currentBaseKey = 'nlsc-emap'; // 手機預設街圖（NLSC EMAP）；v5 底圖選擇整合至右上角單一按鈕＋下拉選單
-    const BASEMAP_SHORT_LABELS = { 'nlsc-emap': '街圖', 'google-sat': 'Google衛星', 'google-hybrid': 'Google混合', 'nlsc-photo': '測繪雲衛星', 'esri-street': 'Esri街圖', 'rudy': '魯地圖', 'rudy-offline': '魯地圖離線', 'esri-sat': 'Esri衛星' };
+    const BASEMAP_SHORT_LABELS = { 'nlsc-emap': '街圖', 'nlsc-emap6': '門牌版', 'google-sat': 'Google衛星', 'google-hybrid': 'Google混合', 'nlsc-photo': '測繪雲衛星', 'esri-street': 'Esri街圖', 'rudy': '魯地圖', 'rudy-offline': '魯地圖離線', 'esri-sat': 'Esri衛星' };
     function updateBasemapBtnLabel() {
       const label = document.getElementById('basemap-btn-label');
       if (!label) return;
@@ -1293,7 +1298,7 @@
     }
     let currentBaseLayer = null;
     let baseAutoFallbackCount = 0;
-    const BASE_FALLBACK = { 'nlsc-emap': 'esri-street', 'esri-street': 'google-sat', 'google-sat': 'esri-sat', 'google-hybrid': 'esri-sat', 'nlsc-photo': 'esri-sat', 'esri-sat': 'nlsc-emap', 'rudy': 'nlsc-emap', 'rudy-offline': 'rudy' }; // Google/測繪雲衛星圖磚失敗自動備援 Esri World Imagery
+    const BASE_FALLBACK = { 'nlsc-emap6': 'nlsc-emap', 'nlsc-emap': 'esri-street', 'esri-street': 'google-sat', 'google-sat': 'esri-sat', 'google-hybrid': 'esri-sat', 'nlsc-photo': 'esri-sat', 'esri-sat': 'nlsc-emap', 'rudy': 'nlsc-emap', 'rudy-offline': 'rudy' }; // Google/測繪雲衛星圖磚失敗自動備援 Esri World Imagery
     function createBaseLayer(key) {
       const layer = baseMapDefs[key]();
       let ok = 0, err = 0, done = false;
@@ -8539,6 +8544,161 @@ body.nav-rotating .hike-wp{rotate:var(--nav-bearing-deg,0deg)}
   onDecoded(v);
  });
  window.__qrScanTest={parseQrText:parseQrText,openScanner:openScanner,closeScanner:closeScanner};
+})();
+</script>
+
+<!-- v78 門牌版底圖（EMAP6，見底圖選單）＋定位查詢（Max：手機版也要國土雲門牌底圖＋Google門牌搜尋） -->
+<style>
+#tool-locate-btn{position:absolute;right:calc(8px + env(safe-area-inset-right,0px));top:calc(430px + env(safe-area-inset-top,0px));z-index:880;
+ width:54px;min-width:54px;height:52px;min-height:52px;padding:4px 2px 3px;border-radius:14px;border:1px solid rgba(100,116,139,.9);
+ background:#0f172a;color:#e2e8f0;box-shadow:0 4px 14px rgba(0,0,0,.45);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;
+ font-size:19px;line-height:1.1;touch-action:manipulation;cursor:pointer}
+#tool-locate-btn .tl{font-size:10px;font-weight:700}
+#tool-locate-btn.active{background:#0369a1;border-color:#38bdf8;color:#fff}
+/* 矮螢幕（<=720px 高，含橫向）：右欄七鈕壓縮間距，定位鈕不壓右下縮放鈕（667px 高時縮放鈕頂緣約441px，定位鈕底434px） */
+@media(max-height:720px){
+ #tool-measure-btn{top:calc(112px + env(safe-area-inset-top,0px))}
+ #tool-photo-btn{top:calc(166px + env(safe-area-inset-top,0px))}
+ #tool-coord-btn{top:calc(220px + env(safe-area-inset-top,0px))}
+ #hike-btn{top:calc(274px + env(safe-area-inset-top,0px))}
+ #tool-qr-btn{top:calc(328px + env(safe-area-inset-top,0px))}
+ #tool-locate-btn{top:calc(382px + env(safe-area-inset-top,0px))}
+}
+/* 橫向矮螢幕：右欄七鈕縮為44px高，全部進畫面（定位鈕底374px，390px高可用） */
+@media(orientation:landscape) and (max-height:520px){
+ #compass-btn{top:calc(52px + env(safe-area-inset-top,0px));height:44px;min-height:44px}
+ #tool-measure-btn,#tool-photo-btn,#tool-coord-btn,#hike-btn,#tool-qr-btn,#tool-locate-btn{height:44px;min-height:44px;font-size:16px}
+ #tool-measure-btn{top:calc(100px + env(safe-area-inset-top,0px))}
+ #tool-photo-btn{top:calc(146px + env(safe-area-inset-top,0px))}
+ #tool-coord-btn{top:calc(192px + env(safe-area-inset-top,0px))}
+ #hike-btn{top:calc(238px + env(safe-area-inset-top,0px))}
+ #tool-qr-btn{top:calc(284px + env(safe-area-inset-top,0px))}
+ #tool-locate-btn{top:calc(330px + env(safe-area-inset-top,0px))}
+}
+#locate-sheet{z-index:946}
+#locate-input{width:100%;box-sizing:border-box;height:46px;margin-top:7px;border-radius:10px;border:1px solid #475569;
+ background:#020617;color:#f8fafc;padding:0 12px;font-size:16px;outline:none}
+#locate-google{width:100%;min-height:48px;margin-top:8px;border:0;border-radius:10px;background:#16a34a;color:#fff;
+ font-size:15px;font-weight:800;cursor:pointer;touch-action:manipulation}
+#locate-results{display:flex;flex-direction:column;gap:5px;margin-top:8px;max-height:34dvh;overflow-y:auto;overscroll-behavior:contain}
+#locate-results button{text-align:left;min-height:44px;border-radius:10px;border:1px solid #475569;background:#1e293b;
+ color:#e2e8f0;padding:7px 10px;font-size:13px;font-weight:600;line-height:1.45;cursor:pointer;touch-action:manipulation}
+#locate-results small{color:#94a3b8;font-weight:400}
+#locate-msg{margin-top:6px}
+</style>
+<button id="tool-locate-btn" type="button" title="門牌／行政區／道路／地標定位查詢">📍<span class="tl">定位</span></button>
+<div id="locate-sheet" class="tool-sheet hidden" role="dialog" aria-label="定位查詢">
+ <div class="ts-head"><span class="ts-title">📍 定位查詢</span><span class="ts-sub">門牌／行政區／道路／地標</span></div>
+ <input id="locate-input" type="text" autocomplete="off" placeholder="輸入門牌、行政區、道路或地標" />
+ <div class="ts-actions">
+  <button type="button" id="locate-go" class="primary">🔎 檢索定位</button>
+  <button type="button" id="locate-close">關閉</button>
+ </div>
+ <button type="button" id="locate-google">🗺️ 用 Google 地圖搜尋（門牌較準）</button>
+ <div class="ts-sub" style="margin-top:6px">Google 找到後長按地圖複製座標，回圖台用右側「🔍 座標」貼上定位；精確門牌號公開檢索可能只到路／巷附近，也可切底圖「🏠 門牌版」看門牌。</div>
+ <div id="locate-msg" class="ts-sub"></div>
+ <div id="locate-results"></div>
+</div>
+<script>
+/* v78 定位查詢：OSM Nominatim 為主、Photon 為備（同桌機 v75）；Google 搜尋連結門牌較準 */
+(function(){
+ function $(id){return document.getElementById(id)}
+ var btn=$('tool-locate-btn'),sheet=$('locate-sheet'),input=$('locate-input'),
+     results=$('locate-results'),msg=$('locate-msg');
+ if(!btn||!sheet||!input)return;
+ var marker=null,busy=false;
+ function normalizeQuery(q){return String(q||'').trim().replace(/台/g,'臺')}
+ function googleSearchUrl(q){return 'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(String(q||'').trim())}
+ function zoomFor(type,cls){
+  if(type==='administrative'||cls==='boundary')return 12;
+  if(cls==='highway'||type==='road'||type==='residential'||type==='tertiary'||type==='secondary'||type==='primary')return 16;
+  if(type==='house'||cls==='building'||type==='address')return 18;
+  return 17;
+ }
+ function parseNominatim(arr){
+  return (Array.isArray(arr)?arr:[]).map(function(r){
+   return {name:r.name||String(r.display_name||'').split(',')[0],display:r.display_name||r.name||'',
+    lat:parseFloat(r.lat),lng:parseFloat(r.lon),type:r.type||'',cls:r.category||r.class||''};
+  }).filter(function(r){return isFinite(r.lat)&&isFinite(r.lng)&&Math.abs(r.lat)<=90&&Math.abs(r.lng)<=180});
+ }
+ function parsePhoton(json){
+  var feats=(json&&json.features)||[];
+  return feats.map(function(f){
+   var p=f.properties||{},c=(f.geometry&&f.geometry.coordinates)||[];
+   var parts=[p.name,p.street,p.district,p.city,p.county,p.state].filter(Boolean);
+   return {name:p.name||p.street||parts[0]||'查詢點',display:parts.join('，'),
+    lat:parseFloat(c[1]),lng:parseFloat(c[0]),type:p.type||'',cls:p.osm_key||''};
+  }).filter(function(r){return isFinite(r.lat)&&isFinite(r.lng)&&r.lat>21&&r.lat<26.5&&r.lng>118&&r.lng<123});
+ }
+ function setMsg(t){msg.textContent=t||''}
+ function closeSheet(){sheet.classList.add('hidden');btn.classList.remove('active')}
+ function openSheet(){
+  if(window.__uiClosePanels)window.__uiClosePanels(null);
+  sheet.classList.remove('hidden');btn.classList.add('active');
+  setTimeout(function(){input.focus()},60);
+ }
+ function showResult(r){
+  closeSheet();
+  if(marker){try{map.removeLayer(marker)}catch(e){}}
+  marker=L.marker([r.lat,r.lng]).addTo(map);
+  var lines=['📍 '+(r.name||'查詢點')];
+  if(r.display&&r.display!==r.name)lines.push(r.display);
+  var share=(typeof shareCopyBtnHtml==='function')?shareCopyBtnHtml(lines,r.lat,r.lng):'';
+  marker.bindPopup('<div style="font-size:13px;min-width:220px;line-height:1.6">'
+   +lines.map(function(x,i){return '<div style="'+(i===0?'font-weight:800;color:#38bdf8':'color:#e2e8f0')+'">'+escapeHtml(x)+'</div>'}).join('')
+   +'<div style="color:#cbd5e1">座標：'+r.lat.toFixed(6)+', '+r.lng.toFixed(6)+'</div>'+share+'</div>',{maxWidth:330});
+  map.flyTo([r.lat,r.lng],zoomFor(r.type,r.cls),{duration:0.8});
+  setTimeout(function(){if(marker)marker.openPopup()},850);
+  if(typeof showToast==='function')showToast('🎯 已定位 '+(r.name||''));
+ }
+ function render(list){
+  results.innerHTML='';
+  list.slice(0,6).forEach(function(r){
+   var b=document.createElement('button');b.type='button';
+   b.innerHTML=escapeHtml(r.name||'查詢點')+(r.display&&r.display!==r.name?'<br><small>'+escapeHtml(r.display)+'</small>':'');
+   b.addEventListener('click',function(){showResult(r)});
+   results.appendChild(b);
+  });
+ }
+ async function search(){
+  var q=normalizeQuery(input.value);
+  if(!q){setMsg('請先輸入門牌、行政區、道路或地標。');input.focus();return}
+  if(busy)return;busy=true;setMsg('檢索中…');results.innerHTML='';
+  var list=[];
+  try{
+   var u='https://nominatim.openstreetmap.org/search?format=jsonv2&limit=6&countrycodes=tw&accept-language=zh-TW&q='+encodeURIComponent(q);
+   var res=await fetch(u);if(res.ok)list=parseNominatim(await res.json());
+  }catch(e){}
+  if(!list.length){
+   try{
+    var u2='https://photon.komoot.io/api/?limit=6&bbox=119.3,21.8,122.1,25.4&q='+encodeURIComponent(q);
+    var res2=await fetch(u2);if(res2.ok)list=parsePhoton(await res2.json());
+   }catch(e){}
+  }
+  busy=false;
+  if(!list.length){setMsg('查不到「'+q+'」。精確門牌請用上方 Google 地圖搜尋，再複製座標回「🔍 座標」貼上。');return}
+  setMsg('點選結果定位：');render(list);
+ }
+ btn.addEventListener('click',function(e){e.stopPropagation();
+  if(sheet.classList.contains('hidden'))openSheet();else closeSheet()});
+ $('locate-close').addEventListener('click',closeSheet);
+ $('locate-go').addEventListener('click',search);
+ input.addEventListener('keydown',function(e){if(e.key==='Enter')search()});
+ $('locate-google').addEventListener('click',function(){
+  var q=input.value.trim();
+  if(!q){setMsg('請先輸入門牌或地點，再用 Google 地圖搜尋。');input.focus();return}
+  window.open(googleSearchUrl(q),'_blank','noopener');
+  setMsg('已開 Google 地圖搜尋；找到後長按地圖複製座標，回圖台用「🔍 座標」貼上定位。');
+ });
+ /* 面板互斥：點其他入口按鈕或 Esc 時關閉定位面板 */
+ document.addEventListener('click',function(e){
+  if(sheet.classList.contains('hidden')||!e.target||!e.target.closest)return;
+  if(e.target.closest('#tool-locate-btn,#locate-sheet'))return;
+  if(e.target.closest('#basemap-btn,#layers-btn,#tracks-btn,#mileage-toggle-btn,#sidebar-toggle-btn,#tool-measure-btn,#tool-photo-btn,#tool-coord-btn,#hike-btn,#tool-qr-btn'))closeSheet();
+ },true);
+ document.addEventListener('keydown',function(e){if(e.key==='Escape')closeSheet()});
+ window.__locateTest={normalizeQuery:normalizeQuery,googleSearchUrl:googleSearchUrl,zoomFor:zoomFor,
+  parseNominatim:parseNominatim,parsePhoton:parsePhoton,openSheet:openSheet,closeSheet:closeSheet};
 })();
 </script>
 </body>
