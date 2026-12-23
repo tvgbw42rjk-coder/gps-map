@@ -22,6 +22,7 @@
   <div class="coord" id="coord"></div>
   <p id="msg">正在開啟 Google 地圖 App…<br>若沒有自動開啟，請點下方按鈕。</p>
   <a class="btn app" id="appBtn" href="#">開啟 Google 地圖 App</a>
+  <a class="btn web" id="chromeBtn" href="#" style="display:none">用 Chrome 開啟</a>
   <a class="btn web" id="webBtn" href="#">開啟網頁版</a>
 </div>
 <script>
@@ -33,6 +34,7 @@
   if (!isFinite(lat) || !isFinite(lng) || Math.abs(lat) > 90 || Math.abs(lng) > 180) {
     msg.textContent = '⚠️ 連結缺少正確座標，無法開啟地圖。';
     document.getElementById('appBtn').style.display = 'none';
+    document.getElementById('chromeBtn').style.display = 'none';
     document.getElementById('webBtn').style.display = 'none';
     return;
   }
@@ -71,6 +73,27 @@
   }
   document.getElementById('appBtn').href = appUrl;
   document.getElementById('webBtn').href = webUrl;
+  // LINE Android in-app browser: auto-redirecting to an intent crashes /
+  // lands on the Maps Go upgrade page, and openExternalBrowser is ignored.
+  // Show big manual buttons instead; a user tap can fire the intent.
+  var isLine = /Line\//i.test(ua);
+  if (isLine && isAndroid) {
+    msg.innerHTML = 'LINE 內無法自動開啟，請點下方按鈕。';
+    var appBtn = document.getElementById('appBtn');
+    appBtn.textContent = '開啟 Google 地圖';
+    // Re-open this go.html page in Chrome (which then auto-opens Maps);
+    // if Chrome is unavailable, fall back to geo: (default maps app).
+    var selfPath = location.host + location.pathname
+      + '?lat=' + lat.toFixed(6) + '&lng=' + lng.toFixed(6) + '&mode=' + mode;
+    var chromeBtn = document.getElementById('chromeBtn');
+    chromeBtn.href = 'intent://' + selfPath
+      + '#Intent;scheme=https;action=android.intent.action.VIEW'
+      + ';category=android.intent.category.BROWSABLE'
+      + ';package=com.android.chrome'
+      + ';S.browser_fallback_url=' + encodeURIComponent(geoUrl) + ';end';
+    chromeBtn.style.display = 'block';
+    return;
+  }
   if (!isIOS && !isAndroid) { location.replace(webUrl); return; }
   var timer = setTimeout(function () {
     if (!document.hidden) location.href = fallbackUrl;
