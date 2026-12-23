@@ -46,17 +46,26 @@
   var isIOS = /iPhone|iPad|iPod/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
   var isAndroid = /Android/i.test(ua);
   var appUrl;
+  // Android fallback: geo: URI opens the device's default maps app
+  // (incl. Google Maps Go) at the point, instead of the Google Maps
+  // web page that shows the "upgrade to Google Maps" screen on
+  // devices without the full Google Maps app installed.
+  var geoUrl = 'geo:' + dest + '?q=' + dest;
+  var fallbackUrl = webUrl;
   if (isIOS) {
     appUrl = mode === 'nav'
       ? 'comgooglemaps://?saddr=&daddr=' + dest + '&directionsmode=driving'
       : 'comgooglemaps://?q=' + dest;
   } else if (isAndroid) {
+    fallbackUrl = geoUrl;
     var intentPath = mode === 'nav'
       ? 'maps.google.com/maps?saddr=&daddr=' + dest
       : 'maps.google.com/maps?q=' + dest;
     appUrl = 'intent://' + intentPath
-      + '#Intent;scheme=https;package=com.google.android.apps.maps'
-      + ';S.browser_fallback_url=' + encodeURIComponent(webUrl) + ';end';
+      + '#Intent;scheme=https;action=android.intent.action.VIEW'
+      + ';category=android.intent.category.BROWSABLE'
+      + ';package=com.google.android.apps.maps'
+      + ';S.browser_fallback_url=' + encodeURIComponent(geoUrl) + ';end';
   } else {
     appUrl = webUrl;
   }
@@ -64,7 +73,7 @@
   document.getElementById('webBtn').href = webUrl;
   if (!isIOS && !isAndroid) { location.replace(webUrl); return; }
   var timer = setTimeout(function () {
-    if (!document.hidden) location.href = webUrl;
+    if (!document.hidden) location.href = fallbackUrl;
   }, 2500);
   var cancel = function () { clearTimeout(timer); };
   document.addEventListener('visibilitychange', function () { if (document.hidden) cancel(); });
