@@ -11,7 +11,7 @@
   <link rel="manifest" href="manifest.webmanifest" />
   <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png" />
   <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png" />
-  <title>GPS 圖台（手機版 v84）— 街圖・定位・里程・軌跡</title>
+  <title>GPS 圖台（手機版 v85）— 街圖・定位・里程・軌跡</title>
 
   <link rel="preconnect" href="https://unpkg.com" crossorigin />
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
@@ -646,9 +646,9 @@
       <div class="min-w-0">
         <div class="flex items-center gap-2">
           <span class="text-lg">📍</span>
-          <h1 class="truncate text-sm font-bold tracking-tight text-white">GPS 圖台（手機版 v84）</h1>
+          <h1 class="truncate text-sm font-bold tracking-tight text-white">GPS 圖台（手機版 v85）</h1>
         </div>
-        <div class="mt-0.5 text-[11px] text-slate-400">街圖・定位・里程・軌跡（手機版 v84）</div>
+        <div class="mt-0.5 text-[11px] text-slate-400">街圖・定位・里程・軌跡（手機版 v85）</div>
       </div>
       <button id="sidebar-close-mobile" class="rounded-lg p-2 text-slate-400 hover:bg-slate-800 hover:text-white lg:hidden" title="收合選單">✕</button>
     </div>
@@ -7388,6 +7388,7 @@ function applyBearing(deg){
  window.__navBearing=deg;window.__navScale=sc; // v67：GL zoom 需補 log2(scale) 才與放大後的 Leaflet 疊圖同尺度
  window.dispatchEvent(new Event('nav-bearing'));
 }
+window.__applyMapBearing=applyBearing; // v85 手指旋轉共用同一套 bearing（離線 GL 經 nav-bearing 同步）
 function setMapInteraction(rotating){
  try{
   if(rotating){map.dragging.disable();if(map.touchZoom)map.touchZoom.disable();
@@ -7409,15 +7410,17 @@ function bearingTick(){
 }
 function startBearing(){
  stopBearing(true);
- if(!navRotate.checked)return;
+ if(!navRotate.checked){window.__navCompassRotating=false;return}
+ window.__navCompassRotating=true; // v85 導航羅盤旋轉優先，手指旋轉暫停
  setMapInteraction(true);
  try{if(typeof geoCompassStart==='function')geoCompassStart({fromGesture:true})}catch(e){}
  nav.bearingTimer=setInterval(bearingTick,120);bearingTick();
 }
 function stopBearing(keepInteraction){
  if(nav.bearingTimer){clearInterval(nav.bearingTimer);nav.bearingTimer=null}
- nav.bearing=null;applyBearing(null);
- if(!keepInteraction)setMapInteraction(false);
+ nav.bearing=null;applyBearing(null);window.__navCompassRotating=false;
+ if(!keepInteraction){setMapInteraction(false);
+  window.dispatchEvent(new Event('nav-bearing-stopped'))} // v85 還原手指旋轉角度
 }
 navRotate.onchange=()=>{try{localStorage.setItem('gps-hike-rotate',navRotate.checked?'1':'0')}catch(e){}
  if(nav.on){if(navRotate.checked)startBearing();else stopBearing()}};
@@ -8795,5 +8798,218 @@ body.nav-rotating .hike-wp{rotate:var(--nav-bearing-deg,0deg)}
  #tool-mileage-label-btn{top:calc(342px + env(safe-area-inset-top,0px))}
 }
 </style>
+
+<!-- v85 右欄第九鈕：手指旋轉底圖開關（雙指轉動，關閉回正北） -->
+<style>
+#tool-rotate-btn{position:absolute;right:calc(8px + env(safe-area-inset-right,0px));top:calc(550px + env(safe-area-inset-top,0px));z-index:880;
+ width:54px;min-width:54px;height:52px;min-height:52px;padding:4px 2px 3px;border-radius:14px;border:1px solid rgba(100,116,139,.9);
+ background:#0f172a;color:#e2e8f0;box-shadow:0 4px 14px rgba(0,0,0,.45);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;
+ font-size:19px;line-height:1.1;touch-action:manipulation;cursor:pointer}
+#tool-rotate-btn .tl{font-size:10px;font-weight:700;white-space:nowrap}
+#tool-rotate-btn.active{background:#0369a1;border-color:#38bdf8;color:#fff;box-shadow:0 0 0 2px rgba(56,189,248,.45),0 4px 14px rgba(0,0,0,.45)}
+body.manual-rotating #map{transition:none} /* 手指轉動中不延遲跟隨 */
+/* 手指旋轉（非導航）：popup/tooltip 反旋轉保持正向可讀（導航 nav-rotating 仍隱藏） */
+body.manual-bearing .leaflet-popup{rotate:var(--nav-bearing-deg,0deg);scale:var(--nav-inv-scale,1);transform-origin:50% 100%}
+body.manual-bearing .leaflet-tooltip{rotate:var(--nav-bearing-deg,0deg);scale:var(--nav-inv-scale,1)}
+body.manual-bearing .leaflet-marker-icon>div{scale:var(--nav-inv-scale,1)}
+body.manual-bearing .hike-wp{rotate:var(--nav-bearing-deg,0deg)}
+body.manual-bearing .leaflet-control-scale{display:none!important}
+@media(max-width:1023px){
+ /* 直向一般高度：九鈕，羅盤50＋工具44/間距3，旋轉鈕底480px，避開右下縮放鈕 */
+ #compass-btn{top:calc(54px + env(safe-area-inset-top,0px));height:50px;min-height:50px}
+ #compass-btn svg{width:30px;height:30px}
+ #tool-measure-btn,#tool-photo-btn,#tool-coord-btn,#hike-btn,#tool-qr-btn,#tool-locate-btn,#tool-mileage-label-btn,#tool-rotate-btn{height:44px;min-height:44px}
+ #tool-measure-btn{top:calc(107px + env(safe-area-inset-top,0px))}
+ #tool-photo-btn{top:calc(154px + env(safe-area-inset-top,0px))}
+ #tool-coord-btn{top:calc(201px + env(safe-area-inset-top,0px))}
+ #hike-btn{top:calc(248px + env(safe-area-inset-top,0px))}
+ #tool-qr-btn{top:calc(295px + env(safe-area-inset-top,0px))}
+ #tool-locate-btn{top:calc(342px + env(safe-area-inset-top,0px))}
+ #tool-mileage-label-btn{top:calc(389px + env(safe-area-inset-top,0px))}
+ #tool-rotate-btn{top:calc(436px + env(safe-area-inset-top,0px))}
+}
+@media(max-height:720px){
+ /* 矮直向（如667px高）：工具40/間距3，旋轉鈕底444px；縮放鈕改左下不與右欄重疊 */
+ #compass-btn{top:calc(52px + env(safe-area-inset-top,0px));height:48px;min-height:48px}
+ #compass-btn svg{width:28px;height:28px}
+ #tool-measure-btn,#tool-photo-btn,#tool-coord-btn,#hike-btn,#tool-qr-btn,#tool-locate-btn,#tool-mileage-label-btn,#tool-rotate-btn{height:40px;min-height:40px;font-size:16px}
+ #tool-measure-btn{top:calc(103px + env(safe-area-inset-top,0px))}
+ #tool-photo-btn{top:calc(146px + env(safe-area-inset-top,0px))}
+ #tool-coord-btn{top:calc(189px + env(safe-area-inset-top,0px))}
+ #hike-btn{top:calc(232px + env(safe-area-inset-top,0px))}
+ #tool-qr-btn{top:calc(275px + env(safe-area-inset-top,0px))}
+ #tool-locate-btn{top:calc(318px + env(safe-area-inset-top,0px))}
+ #tool-mileage-label-btn{top:calc(361px + env(safe-area-inset-top,0px))}
+ #tool-rotate-btn{top:calc(404px + env(safe-area-inset-top,0px))}
+ #zoom-btns{right:auto;left:calc(8px + env(safe-area-inset-left,0px))}
+}
+@media(max-height:620px){
+ /* 更矮直向：工具36/間距2，旋轉鈕底396px */
+ #compass-btn{top:calc(48px + env(safe-area-inset-top,0px));height:44px;min-height:44px}
+ #compass-btn svg{width:24px;height:24px}
+ #tool-measure-btn,#tool-photo-btn,#tool-coord-btn,#hike-btn,#tool-qr-btn,#tool-locate-btn,#tool-mileage-label-btn,#tool-rotate-btn{height:36px;min-height:36px;font-size:15px}
+ #tool-measure-btn .tl,#tool-photo-btn .tl,#tool-coord-btn .tl,#hike-btn span,#tool-qr-btn .tl,#tool-locate-btn .tl,#tool-mileage-label-btn .tl,#tool-rotate-btn .tl{font-size:9px}
+ #tool-measure-btn{top:calc(94px + env(safe-area-inset-top,0px))}
+ #tool-photo-btn{top:calc(132px + env(safe-area-inset-top,0px))}
+ #tool-coord-btn{top:calc(170px + env(safe-area-inset-top,0px))}
+ #hike-btn{top:calc(208px + env(safe-area-inset-top,0px))}
+ #tool-qr-btn{top:calc(246px + env(safe-area-inset-top,0px))}
+ #tool-locate-btn{top:calc(284px + env(safe-area-inset-top,0px))}
+ #tool-mileage-label-btn{top:calc(322px + env(safe-area-inset-top,0px))}
+ #tool-rotate-btn{top:calc(360px + env(safe-area-inset-top,0px))}
+}
+@media(orientation:landscape) and (max-height:520px){
+ /* 橫向矮螢幕（如390px高）：九鈕單欄塞不下且會壓底部列，改雙欄：
+    右欄羅盤/量測/照片/座標/登山/掃QR，左欄定位/里程標籤/旋轉，底308px避開底部列 */
+ #compass-btn{top:calc(48px + env(safe-area-inset-top,0px));right:calc(8px + env(safe-area-inset-right,0px));height:40px;min-height:40px}
+ #compass-btn svg{width:22px;height:22px}
+ #tool-measure-btn,#tool-photo-btn,#tool-coord-btn,#hike-btn,#tool-qr-btn,#tool-locate-btn,#tool-mileage-label-btn,#tool-rotate-btn{height:40px;min-height:40px;font-size:15px}
+ #tool-measure-btn,#tool-photo-btn,#tool-coord-btn,#hike-btn,#tool-qr-btn{right:calc(8px + env(safe-area-inset-right,0px))}
+ #tool-measure-btn{top:calc(92px + env(safe-area-inset-top,0px))}
+ #tool-photo-btn{top:calc(136px + env(safe-area-inset-top,0px))}
+ #tool-coord-btn{top:calc(180px + env(safe-area-inset-top,0px))}
+ #hike-btn{top:calc(224px + env(safe-area-inset-top,0px))}
+ #tool-qr-btn{top:calc(268px + env(safe-area-inset-top,0px))}
+ #tool-locate-btn,#tool-mileage-label-btn,#tool-rotate-btn{right:calc(68px + env(safe-area-inset-right,0px))}
+ #tool-locate-btn{top:calc(180px + env(safe-area-inset-top,0px))}
+ #tool-mileage-label-btn{top:calc(224px + env(safe-area-inset-top,0px))}
+ #tool-rotate-btn{top:calc(268px + env(safe-area-inset-top,0px))}
+ #geo-black-btn{right:calc(132px + env(safe-area-inset-right,0px))}
+}
+</style>
+<button id="tool-rotate-btn" type="button" aria-pressed="false" title="手指旋轉底圖：開啟後雙指轉動，關閉回正北朝上">🧭<span class="tl">旋轉</span></button>
+<script>
+/* v85 手指旋轉底圖：雙指轉動改 bearing（共用登山導航 applyBearing，離線 GL 同步）；
+   關閉鎖正北朝上。導航羅盤旋轉（地圖隨羅盤轉動）優先：導航中手指旋轉暫停，
+   導航停止後還原手動角度。旋轉後 Leaflet 原生拖曳/點選座標會錯位，改自訂補償：
+   單指平移、點選座標都做反旋轉換算；捏合縮放以中心為準。 */
+(function(){
+ var btn=document.getElementById('tool-rotate-btn');
+ var KEY_E='gps-map-rotate-enabled',KEY_B='gps-map-rotate-bearing';
+ var enabled=false,bearing=0;
+ function norm(d){return ((d%360)+360)%360}
+ function angleDiff(a,b){return ((a-b+540)%360)-180}
+ /* 螢幕座標 atan2(y下) 順時針為正：手指順時針轉，底圖順時針轉，
+    applyBearing 以 rotate(-bearing) 呈現，故 bearing 遞減 */
+ function pointerAngle(p,q){return Math.atan2(q.y-p.y,q.x-p.x)*180/Math.PI}
+ function gestureBearing(startBearing,startAngle,curAngle){return norm(startBearing-angleDiff(curAngle,startAngle))}
+ function snapCardinal(d){var c=[0,90,180,270];for(var i=0;i<c.length;i++){if(Math.abs(angleDiff(d,c[i]))<=3)return c[i]}return d}
+ /* 視覺位移 -> 地圖容器位移：容器 rotate(-bearing) scale(s)，反運算 R(+bearing)/s */
+ function panDelta(dx,dy,brg,scale){var r=brg*Math.PI/180,c=Math.cos(r),sn=Math.sin(r),s=scale||1;
+  return {x:(dx*c-dy*sn)/s,y:(dx*sn+dy*c)/s}}
+ try{enabled=localStorage.getItem(KEY_E)==='1';bearing=norm(parseFloat(localStorage.getItem(KEY_B))||0)}catch(e){}
+ if(!enabled)bearing=0;
+ function navRotating(){return !!window.__navCompassRotating}
+ function persist(){try{localStorage.setItem(KEY_E,enabled?'1':'0');localStorage.setItem(KEY_B,String(Math.round(bearing*10)/10))}catch(e){}}
+ function syncBtn(){if(!btn)return;btn.classList.toggle('active',enabled);
+  btn.setAttribute('aria-pressed',enabled?'true':'false');
+  btn.title=enabled?('手指旋轉已開啟（目前 '+Math.round(bearing)+'°，雙指轉動；點一下關閉回正北）')
+                   :'手指旋轉底圖：開啟後雙指轉動，關閉回正北朝上'}
+ function syncInteraction(){
+  if(navRotating())return; // 導航羅盤旋轉期間由導航控制互動開關
+  try{
+   if(enabled&&bearing){map.dragging.disable();if(map.touchZoom)map.touchZoom.disable();
+    if(map.doubleClickZoom)map.doubleClickZoom.disable()}
+   else{map.dragging.enable();if(map.touchZoom)map.touchZoom.enable();
+    if(map.doubleClickZoom&&!window.__measureActive)map.doubleClickZoom.enable()}
+  }catch(e){}
+ }
+ function apply(){
+  syncBtn();
+  if(navRotating())return; // 導航羅盤優先，不覆寫其 bearing
+  if(window.__applyMapBearing)window.__applyMapBearing(enabled&&bearing?bearing:null);
+  if(enabled&&bearing){document.body.classList.remove('nav-rotating');
+   document.body.classList.add('manual-bearing')}
+  else document.body.classList.remove('manual-bearing');
+  syncInteraction();
+ }
+ if(btn)btn.addEventListener('click',function(){
+  enabled=!enabled;
+  if(!enabled)bearing=0; // 關閉鎖正北朝上
+  persist();apply();
+  if(typeof showToast==='function')showToast(enabled
+   ?(navRotating()?'🧭 旋轉已開啟；導航羅盤旋轉優先，停止導航後可雙指轉動':'🧭 旋轉已開啟：雙指轉動底圖')
+   :'🧭 旋轉已關閉：回到正北朝上');
+ });
+ window.addEventListener('nav-bearing-stopped',function(){apply()}); // 導航結束還原手動角度
+ /* ---- 手勢：document capture 先於 Leaflet 處理，雙指時停用原生 touchZoom 避免打架 ---- */
+ var pointers=new Map(),gesture=null,pan=null,suppressClickUntil=0,navToastAt=0;
+ function inMap(e){var el=map.getContainer();return e.target===el||el.contains(e.target)}
+ document.addEventListener('pointerdown',function(e){
+  if(!enabled||!inMap(e))return;
+  if(navRotating()){
+   if(Date.now()-navToastAt>4000){navToastAt=Date.now();
+    if(typeof showToast==='function')showToast('🧭 導航羅盤旋轉中，停止導航後可手指旋轉')}
+   return}
+  pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
+  if(pointers.size===2){
+   var pts=Array.from(pointers.values());
+   gesture={startAngle:pointerAngle(pts[0],pts[1]),startBearing:bearing,
+    lastDist:Math.hypot(pts[1].x-pts[0].x,pts[1].y-pts[0].y),zoomAccum:0};
+   pan=null;document.body.classList.add('manual-rotating');
+   try{map.dragging.disable();if(map.touchZoom)map.touchZoom.disable();
+    if(map.doubleClickZoom)map.doubleClickZoom.disable()}catch(err){}
+  }else if(pointers.size===1&&bearing){
+   pan={id:e.pointerId,lastX:e.clientX,lastY:e.clientY,startX:e.clientX,startY:e.clientY,moved:false};
+  }
+ },true);
+ document.addEventListener('pointermove',function(e){
+  if(!pointers.has(e.pointerId))return;
+  pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
+  if(gesture&&pointers.size>=2){
+   var pts=Array.from(pointers.values()).slice(0,2);
+   bearing=snapCardinal(gestureBearing(gesture.startBearing,gesture.startAngle,pointerAngle(pts[0],pts[1])));
+   var dist=Math.hypot(pts[1].x-pts[0].x,pts[1].y-pts[0].y);
+   if(gesture.lastDist>0&&dist>0){
+    gesture.zoomAccum+=Math.log2(dist/gesture.lastDist); // 捏合同步縮放（中心為準）
+    while(gesture.zoomAccum>=0.5){map.zoomIn(1);gesture.zoomAccum-=1}
+    while(gesture.zoomAccum<=-0.5){map.zoomOut(1);gesture.zoomAccum+=1}
+   }
+   gesture.lastDist=dist;
+   apply();
+  }else if(pan&&e.pointerId===pan.id&&bearing){
+   var dx=e.clientX-pan.lastX,dy=e.clientY-pan.lastY;
+   pan.lastX=e.clientX;pan.lastY=e.clientY;
+   if(!pan.moved&&Math.hypot(e.clientX-pan.startX,e.clientY-pan.startY)>4)pan.moved=true;
+   if(pan.moved){
+    var d=panDelta(dx,dy,bearing,window.__navScale||1);
+    map.panBy([-d.x,-d.y],{animate:false}); // 內容跟手指走，方向經反旋轉補償
+   }
+  }
+ },true);
+ function endPointer(e){
+  var wasGesture=!!gesture,wasPanMoved=!!(pan&&pan.moved&&e.pointerId===pan.id);
+  pointers.delete(e.pointerId);
+  if(gesture&&pointers.size<2){
+   gesture=null;document.body.classList.remove('manual-rotating');
+   persist();apply();suppressClickUntil=Date.now()+350;
+  }
+  if(pan&&e.pointerId===pan.id){pan=null;if(wasPanMoved)suppressClickUntil=Date.now()+350}
+  if(wasGesture&&pointers.size===1&&bearing){
+   var rest=Array.from(pointers.entries())[0];
+   pan={id:rest[0],lastX:rest[1].x,lastY:rest[1].y,startX:rest[1].x,startY:rest[1].y,moved:true};
+  }
+ }
+ document.addEventListener('pointerup',endPointer,true);
+ document.addEventListener('pointercancel',endPointer,true);
+ /* 旋轉後點選座標校正：攔截原生 click（座標錯位），以反旋轉換算重發 map click；
+    marker/popup/control 上的點擊不攔 */
+ document.addEventListener('click',function(e){
+  if(Date.now()<suppressClickUntil&&inMap(e)){e.preventDefault();e.stopPropagation();return}
+  if(!enabled||!bearing||navRotating()||!inMap(e))return;
+  if(e.target.closest&&e.target.closest('.leaflet-marker-icon,.leaflet-popup,.leaflet-control'))return;
+  var el=map.getContainer(),rect=el.getBoundingClientRect();
+  var off=panDelta(e.clientX-(rect.left+rect.width/2),e.clientY-(rect.top+rect.height/2),bearing,window.__navScale||1);
+  var cp=L.point(el.clientWidth/2+off.x,el.clientHeight/2+off.y);
+  e.preventDefault();e.stopPropagation();
+  map.fire('click',{latlng:map.containerPointToLatLng(cp),containerPoint:cp,
+   layerPoint:map.containerPointToLayerPoint(cp),originalEvent:e});
+ },true);
+ apply();
+ window.__mapRotateTest={norm:norm,angleDiff:angleDiff,pointerAngle:pointerAngle,
+  gestureBearing:gestureBearing,snapCardinal:snapCardinal,panDelta:panDelta,
+  getState:function(){return{enabled:enabled,bearing:bearing}}};
+})();
+</script>
 </body>
 </html>
