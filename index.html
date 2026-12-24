@@ -11,7 +11,7 @@
   <link rel="manifest" href="manifest.webmanifest" />
   <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png" />
   <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png" />
-  <title>GPS 圖台（手機版 v83）— 街圖・定位・里程・軌跡</title>
+  <title>GPS 圖台（手機版 v84）— 街圖・定位・里程・軌跡</title>
 
   <link rel="preconnect" href="https://unpkg.com" crossorigin />
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
@@ -646,9 +646,9 @@
       <div class="min-w-0">
         <div class="flex items-center gap-2">
           <span class="text-lg">📍</span>
-          <h1 class="truncate text-sm font-bold tracking-tight text-white">GPS 圖台（手機版 v83）</h1>
+          <h1 class="truncate text-sm font-bold tracking-tight text-white">GPS 圖台（手機版 v84）</h1>
         </div>
-        <div class="mt-0.5 text-[11px] text-slate-400">街圖・定位・里程・軌跡（手機版 v83）</div>
+        <div class="mt-0.5 text-[11px] text-slate-400">街圖・定位・里程・軌跡（手機版 v84）</div>
       </div>
       <button id="sidebar-close-mobile" class="rounded-lg p-2 text-slate-400 hover:bg-slate-800 hover:text-white lg:hidden" title="收合選單">✕</button>
     </div>
@@ -949,6 +949,8 @@
     
     <!-- v41 座標貼上定位 -->
     <button id="tool-coord-btn" type="button" title="貼上座標定位（Google 地圖／Earth 格式或 TWD97）">🔍<span class="tl">座標</span></button>
+    <!-- v84 里程標籤快速開關（右欄最下方，定位鈕之下由 CSS 定位） -->
+    <button id="tool-mileage-label-btn" type="button" aria-pressed="false" title="快速開關中心線里程標籤">🏷️<span class="tl">里程標籤</span></button>
     <div id="coord-sheet" class="tool-sheet hidden" role="dialog" aria-label="座標貼上定位">
       <div class="ts-head"><span class="ts-title">🔍 座標貼上定位</span><span class="ts-sub">Google／Earth／TWD97</span></div>
       <input id="coord-input" type="text" inputmode="text" autocomplete="off" placeholder="貼上座標，如 (23.6175, 120.8840)"
@@ -4579,6 +4581,13 @@
                                : 'bg-slate-800 text-slate-400');
     }
 
+    function syncMileageLabelBtn() {
+      const b = document.getElementById('tool-mileage-label-btn');
+      if (!b) return;
+      b.classList.toggle('active', !!builtinMileageLabels);
+      b.setAttribute('aria-pressed', builtinMileageLabels ? 'true' : 'false');
+      b.title = builtinMileageLabels ? '中心線里程標籤已開啟（點一下關閉）' : '快速開啟中心線里程標籤';
+    }
     /** 統一設定入口（使用者操作與 IndexedDB 還原共用）；顯示開關不影響里程索引 */
     function setBuiltinMileageState(enabled, labels) {
       ensureBuiltinMileageLayers();
@@ -4602,6 +4611,7 @@
         else removeKmlLeafletLayer(k.leafletLayer);
       }
       updateBuiltinMileageBadge();
+      syncMileageLabelBtn();
     }
 
 
@@ -5962,6 +5972,15 @@
       setBuiltinMileageState(builtinMileageEnabled, e.target.checked);
       saveSettings();
     });
+    document.getElementById('tool-mileage-label-btn').addEventListener('click', () => {
+      builtinMileageStateTouched = true;
+      const next = !builtinMileageLabels;
+      // 開標籤時一併開啟中心線圖層，避免標籤開了卻看不到；關閉只關標籤
+      setBuiltinMileageState(next ? true : builtinMileageEnabled, next);
+      saveSettings();
+      showToast(next ? '🏷️ 里程標籤已開啟' : '🏷️ 里程標籤已關閉');
+    });
+    syncMileageLabelBtn();
     document.getElementById('centerline-distance-line-toggle').addEventListener('change', (e) => {
       centerlineDistanceLineStateTouched = true;
       setCenterlineDistanceLineEnabled(e.target.checked);
@@ -8725,5 +8744,56 @@ body.nav-rotating .hike-wp{rotate:var(--nav-bearing-deg,0deg)}
   parseNominatim:parseNominatim,parsePhoton:parsePhoton,openSheet:openSheet,closeSheet:closeSheet};
 })();
 </script>
+<style>
+/* v84 右欄第八鈕：里程標籤快速開關。右欄改壓縮間距，八鈕＋右下縮放鈕不重疊 */
+#tool-mileage-label-btn{position:absolute;right:calc(8px + env(safe-area-inset-right,0px));top:calc(490px + env(safe-area-inset-top,0px));z-index:880;
+ width:54px;min-width:54px;height:52px;min-height:52px;padding:4px 2px 3px;border-radius:14px;border:1px solid rgba(100,116,139,.9);
+ background:#0f172a;color:#e2e8f0;box-shadow:0 4px 14px rgba(0,0,0,.45);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;
+ font-size:19px;line-height:1.1;touch-action:manipulation;cursor:pointer}
+#tool-mileage-label-btn .tl{font-size:10px;font-weight:700;white-space:nowrap}
+#tool-mileage-label-btn.active{background:#065f46;border-color:#34d399;color:#fff;box-shadow:0 0 0 2px rgba(52,211,153,.45),0 4px 14px rgba(0,0,0,.45)}
+@media(max-width:1023px){
+ /* 直向一般高度：八鈕 48px 高、間距6，里程標籤鈕底488px，避開右下縮放鈕 */
+ #compass-btn{top:calc(56px + env(safe-area-inset-top,0px));height:54px;min-height:54px}
+ #tool-measure-btn,#tool-photo-btn,#tool-coord-btn,#hike-btn,#tool-qr-btn,#tool-locate-btn,#tool-mileage-label-btn{height:48px;min-height:48px}
+ #tool-measure-btn{top:calc(116px + env(safe-area-inset-top,0px))}
+ #tool-photo-btn{top:calc(170px + env(safe-area-inset-top,0px))}
+ #tool-coord-btn{top:calc(224px + env(safe-area-inset-top,0px))}
+ #hike-btn{top:calc(278px + env(safe-area-inset-top,0px))}
+ #tool-qr-btn{top:calc(332px + env(safe-area-inset-top,0px))}
+ #tool-locate-btn{top:calc(386px + env(safe-area-inset-top,0px))}
+ #tool-mileage-label-btn{top:calc(440px + env(safe-area-inset-top,0px))}
+}
+@media(max-height:720px){
+ /* 矮直向（如667px高）：44px高、間距4，底436px，縮放鈕頂約441px */
+ #compass-btn{top:calc(52px + env(safe-area-inset-top,0px));height:48px;min-height:48px}
+ #compass-btn svg{width:28px;height:28px}
+ #tool-measure-btn,#tool-photo-btn,#tool-coord-btn,#hike-btn,#tool-qr-btn,#tool-locate-btn,#tool-mileage-label-btn{height:44px;min-height:44px;font-size:16px}
+ #tool-measure-btn{top:calc(104px + env(safe-area-inset-top,0px))}
+ #tool-photo-btn{top:calc(152px + env(safe-area-inset-top,0px))}
+ #tool-coord-btn{top:calc(200px + env(safe-area-inset-top,0px))}
+ #hike-btn{top:calc(248px + env(safe-area-inset-top,0px))}
+ #tool-qr-btn{top:calc(296px + env(safe-area-inset-top,0px))}
+ #tool-locate-btn{top:calc(344px + env(safe-area-inset-top,0px))}
+ #tool-mileage-label-btn{top:calc(392px + env(safe-area-inset-top,0px))}
+}
+@media(max-height:620px){
+ /* 更矮：縮放鈕改左下（同橫向），右欄八鈕不與其重疊 */
+ #zoom-btns{right:auto;left:calc(8px + env(safe-area-inset-left,0px))}
+}
+@media(orientation:landscape) and (max-height:520px){
+ /* 橫向矮螢幕（如390px高）：40px高、間距2，底382px全進畫面；縮放鈕本來就在左下 */
+ #compass-btn{top:calc(48px + env(safe-area-inset-top,0px));height:40px;min-height:40px}
+ #compass-btn svg{width:22px;height:22px}
+ #tool-measure-btn,#tool-photo-btn,#tool-coord-btn,#hike-btn,#tool-qr-btn,#tool-locate-btn,#tool-mileage-label-btn{height:40px;min-height:40px;font-size:15px}
+ #tool-measure-btn{top:calc(90px + env(safe-area-inset-top,0px))}
+ #tool-photo-btn{top:calc(132px + env(safe-area-inset-top,0px))}
+ #tool-coord-btn{top:calc(174px + env(safe-area-inset-top,0px))}
+ #hike-btn{top:calc(216px + env(safe-area-inset-top,0px))}
+ #tool-qr-btn{top:calc(258px + env(safe-area-inset-top,0px))}
+ #tool-locate-btn{top:calc(300px + env(safe-area-inset-top,0px))}
+ #tool-mileage-label-btn{top:calc(342px + env(safe-area-inset-top,0px))}
+}
+</style>
 </body>
 </html>
