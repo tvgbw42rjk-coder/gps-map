@@ -11,7 +11,7 @@
   <link rel="manifest" href="manifest.webmanifest" />
   <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png" />
   <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png" />
-  <title>GPS 圖台（手機版 v82）— 街圖・定位・里程・軌跡</title>
+  <title>GPS 圖台（手機版 v83）— 街圖・定位・里程・軌跡</title>
 
   <link rel="preconnect" href="https://unpkg.com" crossorigin />
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
@@ -646,9 +646,9 @@
       <div class="min-w-0">
         <div class="flex items-center gap-2">
           <span class="text-lg">📍</span>
-          <h1 class="truncate text-sm font-bold tracking-tight text-white">GPS 圖台（手機版 v82）</h1>
+          <h1 class="truncate text-sm font-bold tracking-tight text-white">GPS 圖台（手機版 v83）</h1>
         </div>
-        <div class="mt-0.5 text-[11px] text-slate-400">街圖・定位・里程・軌跡（手機版 v82）</div>
+        <div class="mt-0.5 text-[11px] text-slate-400">街圖・定位・里程・軌跡（手機版 v83）</div>
       </div>
       <button id="sidebar-close-mobile" class="rounded-lg p-2 text-slate-400 hover:bg-slate-800 hover:text-white lg:hidden" title="收合選單">✕</button>
     </div>
@@ -1062,11 +1062,46 @@
         '導航',
         googleMapsNavUrl(lat, lng)].join('\n');
     }
+    // v83：點位彈窗導航按鈕，直接開 Google 地圖 App 導航（不經 go.html/LINE 轉跳）
+    function gmapNavBtnHtml(lat, lng) {
+      if (!Number.isFinite(lat) || !Number.isFinite(lng)) return '';
+      return `<button type="button" class="popup-btn gmap-nav-btn" data-lat="${lat}" data-lng="${lng}" style="background:#0284c7;border-color:#38bdf8;color:#fff;width:100%;padding:10px 8px;font-size:13px">🧭 導航</button>`;
+    }
+    function openGoogleMapsNav(lat, lng) {
+      if (!Number.isFinite(lat) || !Number.isFinite(lng)) return;
+      const dest = `${lat.toFixed(6)},${lng.toFixed(6)}`;
+      const webUrl = `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(dest)}&travelmode=driving`;
+      if (isIosDevice()) {
+        // iOS：Google Maps App scheme 直接進導航；未裝 App 時逾時退回網頁版
+        const appUrl = `comgooglemaps://?daddr=${dest}&directionsmode=driving`;
+        let fellBack = false;
+        const fallback = () => {
+          if (fellBack || document.hidden) return;
+          fellBack = true;
+          openExternalUrl(webUrl);
+        };
+        const timer = setTimeout(fallback, 1400);
+        const cancel = () => { clearTimeout(timer); };
+        document.addEventListener('visibilitychange', () => { if (document.hidden) cancel(); }, { once: true });
+        window.addEventListener('pagehide', cancel, { once: true });
+        window.location.href = appUrl;
+        return;
+      }
+      if (/Android/i.test(navigator.userAgent)) {
+        // Android：intent 明確指定完整版 Google 地圖（非 Maps Go）；沒裝時 fallback 網頁版
+        const intentUrl = `intent://maps.google.com/maps?saddr=&daddr=${dest}#Intent;scheme=https;action=android.intent.action.VIEW;category=android.intent.category.BROWSABLE;package=com.google.android.apps.maps;S.browser_fallback_url=${encodeURIComponent(webUrl)};end`;
+        window.location.href = intentUrl;
+        return;
+      }
+      openExternalUrl(webUrl);
+    }
+    window.gmapNavBtnHtml = gmapNavBtnHtml;
+    window.openGoogleMapsNav = openGoogleMapsNav;
     function shareCopyBtnHtml(lines, lat, lng) {
       if (!Number.isFinite(lat) || !Number.isFinite(lng)) return '';
       const data = encodeURIComponent((Array.isArray(lines) ? lines : [lines]).join('\n'));
-      // v64：彈窗只留分享（全寬）；分享走 navigator.share（iOS/Android 分享表，可直選 LINE），不支援時退回複製
-      return `<button type="button" class="popup-btn share-native-btn" data-lat="${lat}" data-lng="${lng}" data-lines="${data}" style="background:#166534;color:#dcfce7;width:100%;margin-top:6px">📤 分享</button>`;
+      // v83：導航＋分享並排一列；分享走 navigator.share（iOS/Android 分享表，可直選 LINE），不支援時退回複製
+      return `<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:6px">${gmapNavBtnHtml(lat, lng)}<button type="button" class="popup-btn share-native-btn" data-lat="${lat}" data-lng="${lng}" data-lines="${data}" style="background:#166534;color:#dcfce7;width:100%;padding:10px 8px;font-size:13px">📤 分享</button></div>`;
     }
     async function shareNativeText(lines, lat, lng) {
       const text = buildShareCopyText(lines, lat, lng);
@@ -2494,8 +2529,9 @@
           內插座標：${res.lat.toFixed(6)}, ${res.lng.toFixed(6)}<br/>
         </div>
         <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px;">
-          <button type="button" class="popup-btn" id="ml-native-share" style="background:#166534;color:#dcfce7">📤 分享</button>
-          <button type="button" class="popup-btn popup-btn-amber" id="ml-open-sv">🚶 街景</button>
+          ${gmapNavBtnHtml(res.lat, res.lng)}
+          <button type="button" class="popup-btn" id="ml-native-share" style="background:#166534;color:#dcfce7;padding:10px 8px;font-size:13px">📤 分享</button>
+          <button type="button" class="popup-btn popup-btn-amber" id="ml-open-sv" style="grid-column:1/-1;padding:10px 8px;font-size:13px">🚶 街景</button>
         </div>
         ${cadLinkBtnHtml(res.lat, res.lng)}
       `;
@@ -6010,6 +6046,12 @@
     }
     // 捕獲階段：Leaflet popup 會 stopPropagation 冒泡點擊，委派須在捕獲時先接到
     document.addEventListener('click', (e) => {
+      const gb = e.target && e.target.closest ? e.target.closest('.gmap-nav-btn') : null;
+      if (gb) {
+        const glat = parseFloat(gb.dataset.lat), glng = parseFloat(gb.dataset.lng);
+        if (Number.isFinite(glat) && Number.isFinite(glng)) openGoogleMapsNav(glat, glng);
+        return;
+      }
       const nb = e.target && e.target.closest ? e.target.closest('.share-native-btn') : null;
       if (nb) {
         const nlat = parseFloat(nb.dataset.lat), nlng = parseFloat(nb.dataset.lng);
@@ -6030,7 +6072,7 @@
     map.on('popupopen', (e) => {
       const ll = e.popup && e.popup.getLatLng ? e.popup.getLatLng() : null;
       const el = e.popup && e.popup.getElement ? e.popup.getElement() : null;
-      if (ll && el) el.querySelectorAll('.cad-nlsc-btn, .share-native-btn').forEach((b) => {
+      if (ll && el) el.querySelectorAll('.cad-nlsc-btn, .share-native-btn, .gmap-nav-btn').forEach((b) => {
         b.dataset.lat = ll.lat; b.dataset.lng = ll.lng;
       });
     });
@@ -6053,9 +6095,10 @@
         </div>
         ${farNote}
         <div class="grid grid-cols-2 gap-1.5">
-          <button class="popup-btn ctx-share" style="background:#166534;color:#dcfce7;grid-column:1/-1">📤 分享</button>
-          <button class="popup-btn popup-btn-amber ctx-sv">🚶 街景</button>
-          <button class="popup-btn ctx-clear">✕ 清除標記</button>
+          ${gmapNavBtnHtml(lat, lng)}
+          <button class="popup-btn ctx-share" style="background:#166534;color:#dcfce7;padding:10px 8px;font-size:13px">📤 分享</button>
+          <button class="popup-btn popup-btn-amber ctx-sv" style="padding:10px 8px;font-size:13px">🚶 街景</button>
+          <button class="popup-btn ctx-clear" style="padding:10px 8px;font-size:13px">✕ 清除標記</button>
         </div>
         <button class="popup-btn cad-nlsc w-full" style="background:#14532d;color:#bbf7d0">🏷️ 測繪雲查地號</button>
       `;
@@ -6430,9 +6473,12 @@
           (p.time ? esc(fmtTime(p.time)) + '<br>' : '') +
           p.lat.toFixed(6) + ', ' + p.lng.toFixed(6) +
           '<br>' + (altDirText(p) ? '⛰️ ' + esc(altDirText(p)) : '高度/方向：無資料（照片可能被編輯或分享移除）') + '</div>' +
+          '<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:6px">' +
+          '<button type="button" class="popup-btn gmap-nav-btn" data-lat="' + p.lat + '" data-lng="' + p.lng +
+          '" style="background:#0284c7;border-color:#38bdf8;color:#fff;width:100%;padding:10px 8px;font-size:13px">🧭 導航</button>' +
           '<button type="button" class="popup-btn share-native-btn" data-lat="' + p.lat + '" data-lng="' + p.lng +
           '" data-lines="' + encodeURIComponent('📷 ' + p.name + (p.time ? '\n拍攝時間：' + fmtTime(p.time) : '') + (altDirText(p) ? '\n' + altDirText(p) : '')) +
-          '" style="background:#166534;color:#dcfce7;width:100%;margin-top:6px">📤 分享</button>' +
+          '" style="background:#166534;color:#dcfce7;width:100%;padding:10px 8px;font-size:13px">📤 分享</button></div>' +
           '<button type="button" class="popup-btn cad-nlsc-btn" data-lat="' + p.lat + '" data-lng="' + p.lng +
           '" style="background:#14532d;color:#bbf7d0;width:100%;margin-top:6px">🏷️ 測繪雲查地號</button></div>', { maxWidth: 260 })
         .addTo(photoLayer);
@@ -6648,8 +6694,7 @@
       box.innerHTML = `<div class="font-bold text-amber-300">📍 貼上座標定位（${escapeHtml(p.kind)}）</div>
         <div class="text-slate-300 leading-relaxed">WGS84：${lat.toFixed(7)}, ${lng.toFixed(7)}<br/>
         TWD97：X ${tw.x.toFixed(1)}　Y ${tw.y.toFixed(1)}<br/>
-        <a href="${gPoint}" target="_blank" rel="noopener" style="color:#7dd3fc">Google Maps 點位</a>　·　
-        <a href="${gNav}" target="_blank" rel="noopener" style="color:#7dd3fc">導航</a></div>${extra}
+        <a href="${gPoint}" target="_blank" rel="noopener" style="color:#7dd3fc">Google Maps 點位</a></div>${extra}
         <button type="button" class="popup-btn coord-clear-btn" style="width:100%;margin-top:6px">✕ 清除標記</button>`;
       L.DomEvent.disableClickPropagation(box);
       const nlscBtn = box.querySelector('.coord-nlsc-btn');
