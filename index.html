@@ -11,7 +11,7 @@
   <link rel="manifest" href="manifest.webmanifest" />
   <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png" />
   <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png" />
-  <title>GPS 圖台（手機版 v85）— 街圖・定位・里程・軌跡</title>
+  <title>GPS 圖台（手機版 v86）— 街圖・定位・里程・軌跡</title>
 
   <link rel="preconnect" href="https://unpkg.com" crossorigin />
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
@@ -358,6 +358,14 @@
     #layers-panel .lp-mini, #tracks-panel .lp-mini { flex:0 0 auto; min-width:34px; min-height:34px; padding:2px 6px; border-radius:8px; border:none;
       background:rgba(30,41,59,.95); color:#cbd5e1; font-size:11px; touch-action:manipulation; }
     #layers-panel .lp-mini:disabled, #tracks-panel .lp-mini:disabled { opacity:.3; }
+    /* v86：拖曳把手排序＋🏷️標籤開關（取代▲▼） */
+    #layers-panel .lp-drag, #tracks-panel .lp-drag { flex:0 0 auto; min-width:34px; min-height:44px; display:flex; align-items:center; justify-content:center;
+      border-radius:8px; background:rgba(30,41,59,.95); color:#94a3b8; font-size:16px; cursor:grab; touch-action:none; user-select:none; -webkit-user-select:none; -webkit-touch-callout:none; }
+    #layers-panel .lp-drag:active, #tracks-panel .lp-drag:active { cursor:grabbing; color:#e2e8f0; }
+    #layers-panel .lp-drag-off, #tracks-panel .lp-drag-off { opacity:.25; touch-action:auto; }
+    #layers-panel .lp-label-btn.on, #tracks-panel .lp-label-btn.on { background:rgba(22,101,52,.95); color:#bbf7d0; box-shadow:inset 0 0 0 1px rgba(74,222,128,.7); }
+    #layers-panel .lp-row.lp-dragging, #tracks-panel .lp-row.lp-dragging { opacity:.92; border-color:#38bdf8; box-shadow:0 10px 28px rgba(0,0,0,.6); position:relative; z-index:5; }
+    body.lp-drag-active { overscroll-behavior:none; }
     #layers-panel input[type=checkbox], #tracks-panel input[type=checkbox] { width:20px; height:20px; flex:0 0 auto; margin-top:5px; }
     #layers-panel .lp-dot, #tracks-panel .lp-dot { flex:0 0 auto; margin-top:9px; }
     #tracks-panel .tp-actions { display:flex; flex-wrap:wrap; gap:4px; margin-top:6px; }
@@ -646,9 +654,9 @@
       <div class="min-w-0">
         <div class="flex items-center gap-2">
           <span class="text-lg">📍</span>
-          <h1 class="truncate text-sm font-bold tracking-tight text-white">GPS 圖台（手機版 v85）</h1>
+          <h1 class="truncate text-sm font-bold tracking-tight text-white">GPS 圖台（手機版 v86）</h1>
         </div>
-        <div class="mt-0.5 text-[11px] text-slate-400">街圖・定位・里程・軌跡（手機版 v85）</div>
+        <div class="mt-0.5 text-[11px] text-slate-400">街圖・定位・里程・軌跡（手機版 v86）</div>
       </div>
       <button id="sidebar-close-mobile" class="rounded-lg p-2 text-slate-400 hover:bg-slate-800 hover:text-white lg:hidden" title="收合選單">✕</button>
     </div>
@@ -727,7 +735,7 @@
         <div class="rounded-lg border border-violet-700/50 bg-violet-950/30 px-2.5 py-2 space-y-1.5">
           <div class="flex items-center justify-between gap-1.5">
             <span class="text-[11.5px] font-semibold text-violet-200">📌 常用圖層</span>
-            <span class="text-[10px] text-slate-400">預設關閉・▲▼排序</span>
+            <span class="text-[10px] text-slate-400">預設關閉・☰拖曳排序・🏷️標籤</span>
           </div>
           <div class="text-[11px] leading-snug text-slate-300">圖層開關與排序在主頁右上角「🗂️ 圖層」彙整清單（常用／匯入／內建）。</div>
         </div>
@@ -4974,7 +4982,7 @@
         if (plainText === null) { showToast('🔒 已取消解鎖「' + layer.name + '」', 4000); return false; }
         layer.geojson = JSON.parse(plainText);
         await new Promise(r => setTimeout(r, 0));
-        layer.leafletLayer = buildKmlLeafletLayer(layer.geojson, layer.color, false, 'dot');
+        layer.leafletLayer = buildKmlLeafletLayer(layer.geojson, layer.color, layer.showLabels===true, 'dot');
         layer.loaded = true;
         return true;
       } catch (err) {
@@ -5019,6 +5027,24 @@
     }
     function getEmbeddedState() {
       const o = {}; for (const l of EMBEDDED_LAYERS) o[l.id] = !!l.visible; return o;
+    }
+    // v86：常用圖層各自🏷️標籤開關，存設定還原
+    let embeddedLabelsTouched = false;
+    function getEmbeddedLabels() { const o={}; for (const l of EMBEDDED_LAYERS) o[l.id]=l.showLabels===true; return o; }
+    function applyEmbeddedLabels(state) {
+      if (!state || embeddedLabelsTouched) return;
+      for (const layer of EMBEDDED_LAYERS) if (typeof state[layer.id]==='boolean') layer.showLabels = state[layer.id];
+      renderEmbeddedLayers();
+    }
+    function setEmbeddedLabels(layer, on) {
+      embeddedLabelsTouched = true; layer.showLabels = !!on;
+      if (layer.loaded && layer.geojson) rebuildKmlItemLayer(layer);
+      renderEmbeddedLayers(); if (typeof applyLayerZOrder==='function') applyLayerZOrder(); saveSettings();
+    }
+    function reorderEmbeddedLayers(ids) {
+      const rank=new Map(ids.map((id,i)=>[id,i])), orig=new Map(EMBEDDED_LAYERS.map((l,i)=>[l.id,i]));
+      EMBEDDED_LAYERS.sort((a,b)=>(rank.has(a.id)?rank.get(a.id):ids.length+orig.get(a.id))-(rank.has(b.id)?rank.get(b.id):ids.length+orig.get(b.id)));
+      embeddedOrderTouched=true; renderEmbeddedLayers(); if(typeof applyLayerZOrder==='function')applyLayerZOrder(); saveSettings();
     }
     function applyEmbeddedState(state) {
       if (!state || embeddedStateTouched) return;
@@ -5187,6 +5213,7 @@
       overlayOrderTouched = true;
       applyOverlayPaneOrder(); renderLayerPanel(); saveSettings();
     }
+    function reorderOverlayLayers(ids){ const v=ids.filter(id=>OVERLAY_DEFS.some(d=>d.id===id)); if(v.length!==OVERLAY_DEFS.length)return; overlayOrder=[...v]; overlayOrderTouched=true; applyOverlayPaneOrder(); renderLayerPanel(); saveSettings(); }
     function overlayActiveCount() { return OVERLAY_DEFS.filter(d=>d.visible()).length; }
     function layerActiveCount() {
       return EMBEDDED_LAYERS.filter(l=>l.visible).length
@@ -5235,6 +5262,8 @@
       renderKmlList(); renderLayerPanel(); applyLayerZOrder();
       syncKmlOnlyToIndexedDb(); saveSettings();
     }
+    function reorderImportedLayers(ids){ const m=new Map(kmlLayers.filter(k=>!k.builtin).map(k=>[k.id,k])); const ordered=ids.map(id=>m.get(id)).filter(Boolean); if(ordered.length!==m.size)return; let i=0; kmlLayers=kmlLayers.map(k=>k.builtin?k:ordered[i++]); importedOrderTouched=true; renderKmlList(); renderLayerPanel(); applyLayerZOrder(); syncKmlOnlyToIndexedDb(); saveSettings(); }
+    function reorderTrackLayers(ids){ const m=new Map(trackLayers().map(k=>[k.id,k])); const ordered=ids.map(id=>m.get(id)).filter(Boolean); if(ordered.length!==m.size)return; let i=0; kmlLayers=kmlLayers.map(k=>(!k.builtin&&k.trackInfo)?ordered[i++]:k); importedOrderTouched=true; renderKmlList(); renderLayerPanel(); renderTrackPanel(); applyLayerZOrder(); syncKmlOnlyToIndexedDb(); saveSettings(); }
     function getImportedOrder() { return kmlLayers.filter(k=>!k.builtin).map(k=>k.id); }
     function applyImportedOrder(order) {
       if (!Array.isArray(order) || importedOrderTouched) return;
@@ -5259,20 +5288,65 @@
       panel.appendChild(body);
       return body;
     }
+    // v86：列拖曳排序（☰把手，pointer/touch；同區內即時換位，放開才提交順序）＋🏷️標籤開關取代▲▼
+    function lpAttachDrag(row, handle, opts) {
+      if (!opts.onReorder || !opts.dragId) { handle.classList.add('lp-drag-off'); return; }
+      handle.addEventListener('pointerdown', (e)=>{
+        if (e.button!==undefined && e.button!==0) return;
+        e.preventDefault(); e.stopPropagation();
+        const panel=row.closest('#layers-panel,#tracks-panel');
+        const group=opts.dragGroup||'';
+        const siblings=()=>[...row.parentElement.querySelectorAll(':scope > .lp-row')].filter(r=>r.dataset.dragGroup===group);
+        const startIds=siblings().map(r=>r.dataset.dragId);
+        let moved=false;
+        row.classList.add('lp-dragging'); document.body.classList.add('lp-drag-active');
+        try{ handle.setPointerCapture(e.pointerId); }catch{}
+        const onMove=(ev)=>{
+          ev.preventDefault();
+          const y=ev.clientY;
+          // 面板邊緣自動捲動
+          if(panel){ const pr=panel.getBoundingClientRect(); if(y<pr.top+48) panel.scrollTop-=10; else if(y>pr.bottom-48) panel.scrollTop+=10; }
+          for(const sib of siblings()){
+            if(sib===row) continue;
+            const r=sib.getBoundingClientRect(), mid=r.top+r.height/2;
+            const before = !!(row.compareDocumentPosition(sib)&Node.DOCUMENT_POSITION_FOLLOWING);
+            if(before && y>mid){ sib.after(row); moved=true; break; }
+            if(!before && y<mid){ sib.before(row); moved=true; break; }
+          }
+        };
+        const onUp=(ev)=>{
+          handle.removeEventListener('pointermove',onMove);
+          handle.removeEventListener('pointerup',onUp);
+          handle.removeEventListener('pointercancel',onUp);
+          row.classList.remove('lp-dragging'); document.body.classList.remove('lp-drag-active');
+          const ids=siblings().map(r=>r.dataset.dragId);
+          if(moved && ids.join('|')!==startIds.join('|')) opts.onReorder(ids);
+          else if(moved) { /* 順序未變，重繪還原 */ if(opts.onDragCancel)opts.onDragCancel(); }
+        };
+        handle.addEventListener('pointermove',onMove);
+        handle.addEventListener('pointerup',onUp);
+        handle.addEventListener('pointercancel',onUp);
+      });
+      handle.addEventListener('click',(e)=>{e.preventDefault();e.stopPropagation();});
+      handle.addEventListener('contextmenu',(e)=>e.preventDefault());
+    }
     function lpRow(opts) {
       const row = document.createElement('div'); row.className = 'lp-row';
+      if(opts.dragId){ row.dataset.dragId=opts.dragId; row.dataset.dragGroup=opts.dragGroup||''; }
       const main = document.createElement('div'); main.className = 'lp-row-main';
+      const labelsOn = opts.labelsOn===true;
       main.innerHTML = `
+        <span class="lp-drag" role="button" aria-label="拖曳排序 ${escapeHtml(opts.name)}" title="按住拖曳排序">☰</span>
         <input type="checkbox" class="lp-vis" ${opts.visible?'checked':''} ${opts.disabled?'disabled':''} aria-label="開關 ${escapeHtml(opts.name)}" />
         <span class="lp-dot inline-block h-2.5 w-2.5 shrink-0 rounded-full" style="background:${opts.color||'#94a3b8'}"></span>
         <span class="lp-name-wrap"><span class="lp-name" title="${escapeHtml(opts.name)}">${escapeHtml(opts.name)}</span><span class="lp-count">${escapeHtml(opts.countText||'')}</span></span>
-        <button type="button" class="lp-mini lp-up" title="上移" ${opts.canUp?'':'disabled'}>▲</button>
-        <button type="button" class="lp-mini lp-down" title="下移" ${opts.canDown?'':'disabled'}>▼</button>
+        <button type="button" class="lp-mini lp-label-btn ${labelsOn?'on':''}" title="${opts.onLabels?'標籤顯示開關':'此圖層無標籤'}" aria-pressed="${labelsOn?'true':'false'}" aria-label="標籤 ${escapeHtml(opts.name)}" ${opts.onLabels?'':'disabled'}>🏷️</button>
         <button type="button" class="lp-mini lp-expand" title="展開內容">${opts.expanded?'▾':'▸'}</button>`;
       main.querySelector('.lp-vis').onchange = (e)=>opts.onToggle(e.target.checked);
-      main.querySelector('.lp-up').onclick = ()=>opts.onMove && opts.onMove(-1);
-      main.querySelector('.lp-down').onclick = ()=>opts.onMove && opts.onMove(1);
+      const lb=main.querySelector('.lp-label-btn');
+      lb.onclick = ()=>{ if(opts.onLabels) opts.onLabels(!labelsOn); };
       main.querySelector('.lp-expand').onclick = ()=>opts.onExpand && opts.onExpand();
+      lpAttachDrag(row, main.querySelector('.lp-drag'), opts);
       row.appendChild(main);
       if (opts.extraNode) row.appendChild(opts.extraNode);
       const wrap = document.createElement('div');
@@ -5299,10 +5373,10 @@
         embBody.appendChild(lpRow({
           name: layer.name, color: layer.color, visible: layer.visible, disabled: layer.loading,
           countText: layer.loading ? ('載入中' + (layer.loadPct ? ' ' + layer.loadPct + '%' : '…')) : layer.count.toLocaleString()+'筆',
-          canUp: idx>0, canDown: idx<EMBEDDED_LAYERS.length-1, expanded,
+          expanded, dragId: layer.id, dragGroup:'embedded', onReorder: reorderEmbeddedLayers, onDragCancel: renderLayerPanel,
+          labelsOn: layer.showLabels===true, onLabels:(on)=>setEmbeddedLabels(layer,on),
           expandNode: (expanded && layer.loaded) ? buildKmlExpandPanel(layer) : null,
           onToggle: async (on)=>{ await setEmbeddedLayerVisible(layer,on); applyLayerZOrder(); },
-          onMove: (dir)=>moveEmbeddedLayer(layer.id,dir),
           onExpand: async ()=>{
             if (kmlExpandedIds.has(layer.id)) { kmlExpandedIds.delete(layer.id); renderLayerPanel(); return; }
             const ok = await loadEmbeddedLayer(layer); if (!ok) return;
@@ -5320,7 +5394,8 @@
         impBody.appendChild(lpRow({
           name: kml.name, color: sanitizeColor(kml.color), visible: !!kml.visible,
           countText: n.toLocaleString()+'筆',
-          canUp: idx>0, canDown: idx<customs.length-1, expanded,
+          expanded, dragId: kml.id, dragGroup:'imported', onReorder: reorderImportedLayers, onDragCancel: renderLayerPanel,
+          labelsOn: kml.showLabels===true, onLabels:(on)=>{ kml.showLabels=on; rebuildKmlItemLayer(kml); renderKmlList(); renderLayerPanel(); applyLayerZOrder(); },
           expandNode: expanded ? buildKmlExpandPanel(kml) : null,
           onToggle: (on)=>{
             kml.visible = on;
@@ -5328,7 +5403,6 @@
             else removeKmlLeafletLayer(kml.leafletLayer);
             renderKmlList(); renderLayerPanel(); applyLayerZOrder(); syncKmlOnlyToIndexedDb();
           },
-          onMove: (dir)=>moveImportedLayer(kml.id,dir),
           onExpand: ()=>{
             if (kmlExpandedIds.has(kml.id)) kmlExpandedIds.delete(kml.id); else kmlExpandedIds.add(kml.id);
             renderLayerPanel();
@@ -5351,10 +5425,10 @@
         ovBody.appendChild(lpRow({
           name: d.name, color: d.color, visible: d.visible(),
           countText: d.visible() ? '開' : '關',
-          canUp: idx>0, canDown: idx<OVERLAY_DEFS.length-1, expanded,
+          expanded, dragId: d.id, dragGroup:'overlay', onReorder: reorderOverlayLayers, onDragCancel: renderLayerPanel,
+          labelsOn:false, onLabels:null,
           extraNode: opWrap, expandNode: descNode,
           onToggle: (on)=>{ d.set(on); renderLayerPanel(); saveSettings(); },
-          onMove: (dir)=>moveOverlayLayer(d.id,dir),
           onExpand: ()=>{ const k='overlay-'+d.id; if(kmlExpandedIds.has(k))kmlExpandedIds.delete(k); else kmlExpandedIds.add(k); renderLayerPanel(); }
         }));
       });
@@ -5366,10 +5440,10 @@
       const expandedB = kmlExpandedIds.has('builtin-mileage');
       biBody.appendChild(lpRow({
         name:'國1+國4 百公尺里程', color:'#10b981', visible: builtinMileageEnabled,
-        countText: totalB.toLocaleString()+'筆', canUp:false, canDown:false, expanded: expandedB,
+        countText: totalB.toLocaleString()+'筆', expanded: expandedB,
+        labelsOn: builtinMileageLabels, onLabels:(on)=>{ builtinMileageStateTouched=true; setBuiltinMileageState(builtinMileageEnabled,on); renderLayerPanel(); applyLayerZOrder(); saveSettings(); },
         expandNode: expandedB && builtins.length ? buildKmlExpandPanel({id:'builtin-mileage',_focusLayer:builtins[0],geojson:{type:'FeatureCollection',features:builtins.flatMap(k=>(k.geojson&&k.geojson.features)||[])}}) : null,
         onToggle:(on)=>{ builtinMileageStateTouched=true; setBuiltinMileageState(on,builtinMileageLabels); renderLayerPanel(); applyLayerZOrder(); saveSettings(); },
-        onMove:null,
         onExpand:()=>{ if(kmlExpandedIds.has('builtin-mileage'))kmlExpandedIds.delete('builtin-mileage'); else kmlExpandedIds.add('builtin-mileage'); renderLayerPanel(); renderBuiltinExpand(); }
       }));
       panel.scrollTop = prevScrollTop;
@@ -5450,7 +5524,8 @@
         const row = lpRow({
           name: kml.name, color: sanitizeColor(kml.color), visible: !!kml.visible,
           countText: n.toLocaleString()+'筆',
-          canUp: idx>0, canDown: idx<tracks.length-1, expanded,
+          expanded, dragId: kml.id, dragGroup:'tracks', onReorder: reorderTrackLayers, onDragCancel: renderTrackPanel,
+          labelsOn: kml.showLabels===true, onLabels:(on)=>{ kml.showLabels=on; rebuildKmlItemLayer(kml); renderKmlList(); renderTrackPanel(); applyLayerZOrder(); },
           expandNode: expanded ? buildKmlExpandPanel(kml) : null,
           onToggle: (on)=>{
             kml.visible = on;
@@ -5458,7 +5533,6 @@
             else removeKmlLeafletLayer(kml.leafletLayer);
             renderKmlList(); renderLayerPanel(); renderTrackPanel(); applyLayerZOrder(); syncKmlOnlyToIndexedDb();
           },
-          onMove: (dir)=>moveTrackLayer(kml.id, dir),
           onExpand: ()=>{
             if (kmlExpandedIds.has(kml.id)) kmlExpandedIds.delete(kml.id); else kmlExpandedIds.add(kml.id);
             renderTrackPanel();
@@ -5582,7 +5656,7 @@
     function markSettingsRestoreDone() {
       settingsRestoreDone = true;
       // v41：距離線開關比照內建里程開關，還原前已被使用者／手動匯入設定時，還原完成後補寫一次
-      if (settingsSavePending || builtinMileageStateTouched || centerlineDistanceLineStateTouched || embeddedStateTouched || embeddedOrderTouched || importedOrderTouched || overlayOrderTouched) { settingsSavePending = false; saveSettings(); }
+      if (settingsSavePending || builtinMileageStateTouched || centerlineDistanceLineStateTouched || embeddedStateTouched || embeddedOrderTouched || embeddedLabelsTouched || importedOrderTouched || overlayOrderTouched) { settingsSavePending = false; saveSettings(); }
     }
     function saveSettings() {
       // 地圖移動、滑桿拖動會高頻呼叫：合併成 250ms 後寫一次，離開頁面前再補寫
@@ -5602,7 +5676,7 @@
           wraDrainEnabled, wraDrainOpacity, countyDrainEnabled, countyDrainOpacity,
           builtinMileageEnabled, builtinMileageLabels, centerlineDistanceLineEnabled,
           cad: getCadSnapshot(),
-          embeddedLayers: getEmbeddedState(),
+          embeddedLayers: getEmbeddedState(), embeddedLabels: getEmbeddedLabels(),
           embeddedOrder: getEmbeddedOrder(),
           importedOrder: (typeof getImportedOrder==='function'?getImportedOrder():[]),
           overlayOrder: [...overlayOrder],
@@ -5678,6 +5752,7 @@
           if (mainSet.cad) setCadState(mainSet.cad);
           if (mainSet.embeddedOrder) applyEmbeddedOrder(mainSet.embeddedOrder);
           if (mainSet.importedOrder) applyImportedOrder(mainSet.importedOrder);
+          if (mainSet.embeddedLabels) applyEmbeddedLabels(mainSet.embeddedLabels);
           if (mainSet.embeddedLayers) applyEmbeddedState(mainSet.embeddedLayers);
           if (Array.isArray(mainSet.mapCenter) && mainSet.mapZoom) {
             map.setView(mainSet.mapCenter, mainSet.mapZoom, { animate: false });

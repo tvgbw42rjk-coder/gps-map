@@ -1,5 +1,5 @@
-// GPS 圖台手機版 v85 service worker：app shell 快取；魯地圖離線圖磚專用快取 cache-first
-const CACHE = 'gps-map-v85';
+// GPS 圖台手機版 v86 service worker：app shell 快取；魯地圖離線圖磚專用快取 cache-first
+const CACHE = 'gps-map-v86';
 const RUDY_CACHE = 'rudy-offline-v1';
 const SHELL = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png', './go.html'];
 
