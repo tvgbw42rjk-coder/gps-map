@@ -11,7 +11,7 @@
   <link rel="manifest" href="manifest.webmanifest" />
   <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png" />
   <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png" />
-  <title>GPS 圖台（手機版 v86）— 街圖・定位・里程・軌跡</title>
+  <title>GPS 圖台（手機版 v87）— 街圖・定位・里程・軌跡</title>
 
   <link rel="preconnect" href="https://unpkg.com" crossorigin />
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
@@ -364,6 +364,9 @@
     #layers-panel .lp-drag:active, #tracks-panel .lp-drag:active { cursor:grabbing; color:#e2e8f0; }
     #layers-panel .lp-drag-off, #tracks-panel .lp-drag-off { opacity:.25; touch-action:auto; }
     #layers-panel .lp-label-btn.on, #tracks-panel .lp-label-btn.on { background:rgba(22,101,52,.95); color:#bbf7d0; box-shadow:inset 0 0 0 1px rgba(74,222,128,.7); }
+    /* v87：標籤旁展開鈕加大觸控區與圖示 */
+    #layers-panel .lp-mini.lp-expand, #tracks-panel .lp-mini.lp-expand { min-width:52px; min-height:52px; padding:0; display:flex; align-items:center; justify-content:center;
+      border-radius:10px; background:rgba(51,65,85,.95); color:#e2e8f0; font-size:24px; line-height:1; font-weight:800; }
     #layers-panel .lp-row.lp-dragging, #tracks-panel .lp-row.lp-dragging { opacity:.92; border-color:#38bdf8; box-shadow:0 10px 28px rgba(0,0,0,.6); position:relative; z-index:5; }
     body.lp-drag-active { overscroll-behavior:none; }
     #layers-panel input[type=checkbox], #tracks-panel input[type=checkbox] { width:20px; height:20px; flex:0 0 auto; margin-top:5px; }
@@ -654,9 +657,9 @@
       <div class="min-w-0">
         <div class="flex items-center gap-2">
           <span class="text-lg">📍</span>
-          <h1 class="truncate text-sm font-bold tracking-tight text-white">GPS 圖台（手機版 v86）</h1>
+          <h1 class="truncate text-sm font-bold tracking-tight text-white">GPS 圖台（手機版 v87）</h1>
         </div>
-        <div class="mt-0.5 text-[11px] text-slate-400">街圖・定位・里程・軌跡（手機版 v86）</div>
+        <div class="mt-0.5 text-[11px] text-slate-400">街圖・定位・里程・軌跡（手機版 v87）</div>
       </div>
       <button id="sidebar-close-mobile" class="rounded-lg p-2 text-slate-400 hover:bg-slate-800 hover:text-white lg:hidden" title="收合選單">✕</button>
     </div>
@@ -5341,7 +5344,7 @@
         <span class="lp-dot inline-block h-2.5 w-2.5 shrink-0 rounded-full" style="background:${opts.color||'#94a3b8'}"></span>
         <span class="lp-name-wrap"><span class="lp-name" title="${escapeHtml(opts.name)}">${escapeHtml(opts.name)}</span><span class="lp-count">${escapeHtml(opts.countText||'')}</span></span>
         <button type="button" class="lp-mini lp-label-btn ${labelsOn?'on':''}" title="${opts.onLabels?'標籤顯示開關':'此圖層無標籤'}" aria-pressed="${labelsOn?'true':'false'}" aria-label="標籤 ${escapeHtml(opts.name)}" ${opts.onLabels?'':'disabled'}>🏷️</button>
-        <button type="button" class="lp-mini lp-expand" title="展開內容">${opts.expanded?'▾':'▸'}</button>`;
+        <button type="button" class="lp-mini lp-expand" title="${opts.expanded?'收合內容':'展開內容'}" aria-expanded="${opts.expanded?'true':'false'}" aria-label="${opts.expanded?'收合':'展開'} ${escapeHtml(opts.name)}">${opts.expanded?'▾':'▸'}</button>`;
       main.querySelector('.lp-vis').onchange = (e)=>opts.onToggle(e.target.checked);
       const lb=main.querySelector('.lp-label-btn');
       lb.onclick = ()=>{ if(opts.onLabels) opts.onLabels(!labelsOn); };
