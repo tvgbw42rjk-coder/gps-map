@@ -11,7 +11,7 @@
   <link rel="manifest" href="manifest.webmanifest" />
   <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png" />
   <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png" />
-  <title>GPS 圖台（手機版 v88）— 街圖・定位・里程・軌跡</title>
+  <title>GPS 圖台（手機版 v89）— 街圖・定位・里程・軌跡</title>
 
   <link rel="preconnect" href="https://unpkg.com" crossorigin />
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
@@ -657,9 +657,9 @@
       <div class="min-w-0">
         <div class="flex items-center gap-2">
           <span class="text-lg">📍</span>
-          <h1 class="truncate text-sm font-bold tracking-tight text-white">GPS 圖台（手機版 v88）</h1>
+          <h1 class="truncate text-sm font-bold tracking-tight text-white">GPS 圖台（手機版 v89）</h1>
         </div>
-        <div class="mt-0.5 text-[11px] text-slate-400">街圖・定位・里程・軌跡（手機版 v88）</div>
+        <div class="mt-0.5 text-[11px] text-slate-400">街圖・定位・里程・軌跡（手機版 v89）</div>
       </div>
       <button id="sidebar-close-mobile" class="rounded-lg p-2 text-slate-400 hover:bg-slate-800 hover:text-white lg:hidden" title="收合選單">✕</button>
     </div>
@@ -7124,8 +7124,13 @@ function decodeShape(str){const out=[];let i=0,lat=0,lng=0;
   lng+=(result&1)?~(result>>1):(result>>1);
   out.push([lat/1e6,lng/1e6])}
  return out}
+// v89 登山貼合成本：max_hiking_difficulty 預設 1 會排除 sac_scale>1 的山徑（如大坑步道），
+// 路線被迫繞一般道路（實測大坑4號登山口->頭嵙山舊設定 15.6km 全走道路）；放寬至 6 並偏好步道/小徑、
+// 懲罰生活街道/服務道路/巷弄/車道，階梯不罰（大坑木棧道）、use_hills 1 不避陡坡。
 function routeRequest(a,b){return{locations:[{lat:a[0],lon:a[1]},{lat:b[0],lon:b[1]}],
- costing:'pedestrian',costing_options:{pedestrian:{use_hills:.5}},units:'km'}}
+ costing:'pedestrian',costing_options:{pedestrian:{use_hills:1,max_hiking_difficulty:6,
+ use_tracks:1,use_living_streets:0,walkway_factor:.5,sidewalk_factor:2,alley_factor:5,
+ driveway_factor:10,service_factor:3,service_penalty:30,step_penalty:0}},units:'km'}}
 async function routeSegment(a,b){
  const key=a.map(v=>v.toFixed(5)).join(',')+'>'+b.map(v=>v.toFixed(5)).join(',');
  if(segCache.has(key))return segCache.get(key);
