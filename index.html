@@ -11,7 +11,7 @@
   <link rel="manifest" href="manifest.webmanifest" />
   <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png" />
   <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png" />
-  <title>GPS 圖台（手機版 v94）— 街圖・定位・里程・軌跡</title>
+  <title>GPS 圖台（手機版 v95）— 街圖・定位・里程・軌跡</title>
 
   <link rel="preconnect" href="https://unpkg.com" crossorigin />
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
@@ -657,9 +657,9 @@
       <div class="min-w-0">
         <div class="flex items-center gap-2">
           <span class="text-lg">📍</span>
-          <h1 class="truncate text-sm font-bold tracking-tight text-white">GPS 圖台（手機版 v94）</h1>
+          <h1 class="truncate text-sm font-bold tracking-tight text-white">GPS 圖台（手機版 v95）</h1>
         </div>
-        <div class="mt-0.5 text-[11px] text-slate-400">街圖・定位・里程・軌跡（手機版 v94）</div>
+        <div class="mt-0.5 text-[11px] text-slate-400">街圖・定位・里程・軌跡（手機版 v95）</div>
       </div>
       <button id="sidebar-close-mobile" class="rounded-lg p-2 text-slate-400 hover:bg-slate-800 hover:text-white lg:hidden" title="收合選單">✕</button>
     </div>
@@ -7167,6 +7167,10 @@ function navGuidePoints(sm,pos,snap){
  if(rest[rest.length-1]!==end)rest.push(end);
  if(snap.off>50)return{mode:'return-then-end',pts:[[pos[0],pos[1]]].concat(rest)};
  return{mode:'to-end',pts:rest}}
+// v95 偏離連線（純函式）：實際 GPS（小藍點）與路線吸附點（大藍箭頭）分開 >12m 才畫紅色細虛線，靠近自動隱藏；未到起點/已到達不畫
+function navOffLinePts(pos,snap,far,arrived){
+ if(!pos||!snap||!snap.p||far||arrived||!(snap.off>12))return null;
+ return[[pos[0],pos[1]],snap.p]}
 // NAV-PURE-END
 function decodeShape(str){const out=[];let i=0,lat=0,lng=0;
  while(i<str.length){let shift=0,result=0,b;
@@ -7250,7 +7254,13 @@ function drawNavGuide(pos,snap,arrived){
  // 深色描邊＋亮色虛線，壓在綠色路線/底圖上都看得清；未到起點天藍、在步道黃色
  nav.guideLayers.push(L.polyline(g.pts,{color:'#111827',weight:9,opacity:.55,dashArray:'1 14',lineCap:'round',interactive:false}).addTo(map));
  nav.guideLayers.push(L.polyline(g.pts,{color:far?'#38bdf8':'#facc15',weight:5,opacity:1,dashArray:'1 14',lineCap:'round',interactive:false}).addTo(map))}
-function clearNavRoute(){clearNavGuide();nav.routeLayers.forEach(l=>map.removeLayer(l));nav.routeLayers=[]}
+function clearNavOffLine(){if(nav.offLine){map.removeLayer(nav.offLine);nav.offLine=null}}
+function drawNavOffLine(pos,snap,far,arrived){
+ const pts=navOffLinePts(pos,snap,far,arrived);
+ if(!pts){clearNavOffLine();return}
+ if(!nav.offLine)nav.offLine=L.polyline(pts,{color:'#ef4444',weight:2,opacity:.95,dashArray:'6 6',lineCap:'round',interactive:false}).addTo(map);
+ else nav.offLine.setLatLngs(pts)}
+function clearNavRoute(){clearNavGuide();clearNavOffLine();nav.routeLayers.forEach(l=>map.removeLayer(l));nav.routeLayers=[]}
 function refresh(){
  lines.forEach(l=>map.removeLayer(l));lines=[];
  wpMarkers.forEach(m=>map.removeLayer(m));wpMarkers=[];
@@ -7775,6 +7785,7 @@ function navUpdate(pos){
   (pos.acc?`｜GPS 精度 ±${Math.round(pos.acc)} m`:'');
  const _gk=(far?'f':'n')+Math.round(walked/10)+':'+Math.round(snap.off/10)+':'+(arrived?1:0);
  if(_gk!==nav.lastGuideKey){nav.lastGuideKey=_gk;drawNavGuide(pos,snap,arrived)} // v92 移動<10m不重建虛線圖層
+ drawNavOffLine(pos,snap,far,arrived); // v95 小藍點<->大藍箭頭紅色細虛線（每筆 GPS 更新端點）
  const hd=(pos.heading!=null&&isFinite(pos.heading)&&(pos.speed==null||pos.speed>0.5))?pos.heading:(snap.bearing||0);
  if(!nav.marker)nav.marker=L.marker(far?pos:snap.p,{interactive:false,zIndexOffset:1000,icon:L.divIcon({className:'',html:'<div class="hike-pos-arrow">➤</div>',iconSize:[34,34],iconAnchor:[17,17]})}).addTo(map);
  else nav.marker.setLatLng(far?pos:snap.p);
