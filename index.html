@@ -11,7 +11,7 @@
   <link rel="manifest" href="manifest.webmanifest" />
   <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png" />
   <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png" />
-  <title>GPS 圖台（手機版 v90）— 街圖・定位・里程・軌跡</title>
+  <title>GPS 圖台（手機版 v91）— 街圖・定位・里程・軌跡</title>
 
   <link rel="preconnect" href="https://unpkg.com" crossorigin />
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
@@ -657,9 +657,9 @@
       <div class="min-w-0">
         <div class="flex items-center gap-2">
           <span class="text-lg">📍</span>
-          <h1 class="truncate text-sm font-bold tracking-tight text-white">GPS 圖台（手機版 v90）</h1>
+          <h1 class="truncate text-sm font-bold tracking-tight text-white">GPS 圖台（手機版 v91）</h1>
         </div>
-        <div class="mt-0.5 text-[11px] text-slate-400">街圖・定位・里程・軌跡（手機版 v90）</div>
+        <div class="mt-0.5 text-[11px] text-slate-400">街圖・定位・里程・軌跡（手機版 v91）</div>
       </div>
       <button id="sidebar-close-mobile" class="rounded-lg p-2 text-slate-400 hover:bg-slate-800 hover:text-white lg:hidden" title="收合選單">✕</button>
     </div>
@@ -6905,20 +6905,25 @@ body.nav-rotating{background:#e8e4d8}
 #hike-nav-black-hint{position:absolute;bottom:calc(26px + env(safe-area-inset-bottom,0px));left:0;right:0;font-size:13px;font-weight:700;color:#27272a}
 @media(min-width:1024px){#hike-btn{top:150px}#hike-panel{left:auto;width:560px;bottom:16px}}
 </style>
-<button id="hike-btn" type="button" title="登山路徑：搜尋山/步道，點選路線自動貼合，產出高程剖面">⛰️<span>登山</span></button>
-<div id="hike-panel" class="hidden">
- <div style="display:flex;justify-content:space-between;align-items:center"><b>⛰️ 登山路徑高程</b><button id="hike-close">✕</button></div>
+<button id="hike-search-open-btn" type="button" aria-expanded="false" title="登山搜尋：搜尋山/步道名，定位飛過去">🔎<span>登山搜尋</span></button>
+<button id="hike-btn" type="button" aria-expanded="false" title="路徑標示：選步道/道路模式，點選路線自動貼合，產出高程剖面與導航">⛰️<span>路徑標示</span></button>
+<div id="hike-search-panel" class="hidden">
+ <div style="display:flex;justify-content:space-between;align-items:center"><b>🔎 登山搜尋</b><button id="hike-search-close" type="button">✕</button></div>
  <div id="hike-search-row">
   <input id="hike-search" type="search" placeholder="搜尋山或步道名，如 玉山、合歡山、眠月線" autocomplete="off">
-  <button id="hike-search-btn">🔍 搜尋</button>
+  <button id="hike-search-btn" type="button">🔍 搜尋</button>
  </div>
+ <div id="hike-search-msg" style="font-size:12.5px;color:#94a3b8;margin:6px 0">輸入山名或步道名，點結果就飛過去定位；要標路線請用右邊「⛰️路徑標示」</div>
+ <div id="hike-results"></div>
+</div>
+<div id="hike-panel" class="hidden">
+ <div style="display:flex;justify-content:space-between;align-items:center"><b>⛰️ 路徑標示</b><button id="hike-close">✕</button></div>
  <div id="hike-mode-row" role="group" aria-label="路線模式">
   <button id="hike-mode-trail" class="hike-mode active" type="button" aria-pressed="true" title="走路模式：依登山步道/小徑貼合">🚶 步道模式</button>
   <button id="hike-mode-road" class="hike-mode" type="button" aria-pressed="false" title="交通工具模式：依一般道路貼合">🚗 道路模式</button>
   <span id="hike-mode-hint">走路選步道（貼登山步道）；開車/騎車選道路（走一般道路）。切換會依已點的點重新計算。</span>
  </div>
- <div id="hike-results"></div>
- <div id="hike-msg" style="font-size:12.5px;color:#94a3b8;margin:6px 0">先搜尋定位，或直接沿魯地圖上的登山路徑依序點選，系統自動貼合路線（至少 2 點）</div>
+ <div id="hike-msg" style="font-size:12.5px;color:#94a3b8;margin:6px 0">沿魯地圖上的登山路徑依序點選，系統自動貼合路線（至少 2 點）</div>
  <div id="hike-stats"></div>
  <canvas id="hike-canvas" width="1000" height="300" style="display:none"></canvas>
  <div id="hike-legend" style="display:none;font-size:11.5px;color:#cbd5e1;margin-top:5px;line-height:1.7"></div>
@@ -6976,6 +6981,7 @@ body.nav-rotating{background:#e8e4d8}
 <script>
 (function(){
 const btn=document.getElementById('hike-btn'),panel=document.getElementById('hike-panel'),msg=document.getElementById('hike-msg'),
+searchOpenBtn=document.getElementById('hike-search-open-btn'),searchPanel=document.getElementById('hike-search-panel'),searchMsg=document.getElementById('hike-search-msg'),
 stats=document.getElementById('hike-stats'),cv=document.getElementById('hike-canvas'),
 undoBtn=document.getElementById('hike-undo'),clearBtn=document.getElementById('hike-clear'),
 finishBtn=document.getElementById('hike-finish'),gpxBtn=document.getElementById('hike-gpx'),
@@ -7252,17 +7258,24 @@ function refresh(){
   const fb=segments.filter(s=>!s.snapped).length;
   msg.textContent=routing?'🧭 貼合路線中…'
    :wps.length?`已點 ${wps.length} 點｜${routeMode==='road'?'🚗道路':'🚶步道'}貼合距離約 ${(lineLen(routedPoints().length?routedPoints():wps)/1000).toFixed(2)} km${fb?`｜⚠️ ${fb} 段無法貼合，以直線計算`:''}${wps.length<2?'（再點至少 1 點）':'，可繼續點或按「完成計算」'}`
-   :'先搜尋定位，或直接沿魯地圖上的登山路徑依序點選，系統自動貼合路線（至少 2 點）'}
+   :(routeMode==='road'?'🚗 道路模式：沿一般道路依序點選，系統依道路貼合計算（至少 2 點）':'🚶 步道模式：沿魯地圖上的登山路徑依序點選，系統自動貼合步道（至少 2 點）')}
   if(restored&&current)msg.textContent='📴 已載入上次計算的路線（離線可用），可直接按「開始導航」；拖曳端點或清除可重規劃'}
 function invalidate(){if(nav.on)stopNav(false);restored=false;current=null;samples=[];stats.innerHTML='';cv.style.display='none';legend.style.display='none';offlineBadge.style.display='none';gpxBtn.style.display='none';navBtn.style.display='none';
  try{localStorage.removeItem(NAV_KEY)}catch(e){}
  if(marker){map.removeLayer(marker);marker=null}}
-btn.onclick=()=>{active=!active;btn.classList.toggle('active',active);panel.classList.toggle('hidden',!active);if(active)refresh()};
-document.getElementById('hike-close').onclick=()=>{active=false;btn.classList.remove('active');panel.classList.add('hidden')};
+function closeSearchPanel(){searchPanel.classList.add('hidden');searchOpenBtn.classList.remove('active');searchOpenBtn.setAttribute('aria-expanded','false')}
+function closeRoutePanel(){active=false;btn.classList.remove('active');btn.setAttribute('aria-expanded','false');panel.classList.add('hidden')}
+btn.onclick=()=>{const open=panel.classList.contains('hidden');closeSearchPanel();
+ if(open){active=true;btn.classList.add('active');btn.setAttribute('aria-expanded','true');panel.classList.remove('hidden');refresh()}else closeRoutePanel()};
+document.getElementById('hike-close').onclick=closeRoutePanel;
+searchOpenBtn.onclick=()=>{const open=searchPanel.classList.contains('hidden');closeRoutePanel();
+ if(open){searchPanel.classList.remove('hidden');searchOpenBtn.classList.add('active');searchOpenBtn.setAttribute('aria-expanded','true');
+  setTimeout(()=>{try{searchInput.focus({preventScroll:true})}catch(e){}},50)}else closeSearchPanel()};
+document.getElementById('hike-search-close').onclick=closeSearchPanel;
 undoBtn.onclick=()=>{if(busy)return;wps.pop();invalidate();reroute()};
 clearBtn.onclick=()=>{if(busy)return;wps=[];segments=[];invalidate();reroute()};
 map.getContainer().addEventListener('click',e=>{
- if(!active||busy||nav.on||e.target.closest('#hike-panel,#hike-btn,#hike-nav-hud,.leaflet-marker-icon'))return;
+ if(!active||busy||nav.on||e.target.closest('#hike-panel,#hike-btn,#hike-search-panel,#hike-search-open-btn,#hike-nav-hud,.leaflet-marker-icon'))return;
  const ll=map.mouseEventToLatLng(e);e.stopPropagation();e.preventDefault();
  panel.classList.remove('hidden');
  wps.push([ll.lat,ll.lng]);invalidate();reroute();
@@ -7288,8 +7301,8 @@ async function doSearch(){
     searchMarker=L.marker([lat,lng]).addTo(map)
      .bindTooltip(esc(p.name||q),{permanent:true,direction:'top'}).openTooltip();
     map.flyTo([lat,lng],Math.max(map.getZoom(),14));
-    results.innerHTML='';
-    msg.textContent=`已定位「${p.name||q}」，沿路徑依序點選即可貼合計算`};
+    results.innerHTML='';closeSearchPanel();
+    if(window.showToast)showToast(`📍 已定位「${p.name||q}」`,3500)};
    results.appendChild(b)});
  }catch(e){results.innerHTML='<div style="font-size:12.5px;color:#fda4af">⚠️ 搜尋失敗，稍後再試</div>'}}
 searchBtn.onclick=doSearch;
@@ -8274,11 +8287,12 @@ window.__rudyOffline={activate,deactivate,isComplete,downloadPackage,refreshUi:p
    if(except!=='photo')hide('photo-sheet');
    if(except!=='coord')hide('coord-sheet');
    if(except!=='hike'){var hp=$('hike-panel');if(hp&&!hp.classList.contains('hidden')){var hc=$('hike-close');if(hc)hc.click();else hp.classList.add('hidden')}}
+   if(except!=='hikesearch'){var sp=$('hike-search-panel');if(sp&&!sp.classList.contains('hidden')){var sc=$('hike-search-close');if(sc)sc.click();else sp.classList.add('hidden')}}
    if(except!=='trackprofile'){var tp=$('track-profile-panel');if(tp&&!tp.classList.contains('hidden')){var tc=$('track-profile-close');if(tc)tc.click();else tp.classList.add('hidden')}}
   }finally{closing=false}
  }
  var entry={'basemap-btn':'basemap','layers-btn':'layers','tracks-btn':'tracks','mileage-toggle-btn':'mileage',
-  'sidebar-toggle-btn':'sidebar','tool-measure-btn':'measure','tool-photo-btn':'photo','tool-coord-btn':'coord','hike-btn':'hike'};
+  'sidebar-toggle-btn':'sidebar','tool-measure-btn':'measure','tool-photo-btn':'photo','tool-coord-btn':'coord','hike-btn':'hike','hike-search-open-btn':'hikesearch','tool-qr-btn':'qr','tool-locate-btn':'locate'};
  document.addEventListener('click',function(e){
   if(closing||!e.target||!e.target.closest)return;
   for(var id in entry){if(e.target.closest('#'+id)){closePanels(entry[id]);return}}
@@ -8868,7 +8882,7 @@ body.nav-rotating .hike-wp{rotate:var(--nav-bearing-deg,0deg)}
  document.addEventListener('click',function(e){
   if(sheet.classList.contains('hidden')||!e.target||!e.target.closest)return;
   if(e.target.closest('#tool-locate-btn,#locate-sheet'))return;
-  if(e.target.closest('#basemap-btn,#layers-btn,#tracks-btn,#mileage-toggle-btn,#sidebar-toggle-btn,#tool-measure-btn,#tool-photo-btn,#tool-coord-btn,#hike-btn,#tool-qr-btn'))closeSheet();
+  if(e.target.closest('#basemap-btn,#layers-btn,#tracks-btn,#mileage-toggle-btn,#sidebar-toggle-btn,#tool-measure-btn,#tool-photo-btn,#tool-coord-btn,#hike-btn,#hike-search-open-btn,#tool-qr-btn'))closeSheet();
  },true);
  document.addEventListener('keydown',function(e){if(e.key==='Escape')closeSheet()});
  window.__locateTest={normalizeQuery:normalizeQuery,googleSearchUrl:googleSearchUrl,zoomFor:zoomFor,
@@ -9139,5 +9153,80 @@ body.manual-bearing .leaflet-control-scale{display:none!important}
   getState:function(){return{enabled:enabled,bearing:bearing}}};
 })();
 </script>
+<!-- v91 登山搜尋與路徑標示分開：右欄十鈕 -->
+<style>
+#hike-search-open-btn{position:absolute;right:calc(8px + env(safe-area-inset-right,0px));top:calc(314px + env(safe-area-inset-top,0px));z-index:880;width:54px;min-width:54px;height:52px;min-height:52px;padding:4px 2px 3px;border-radius:14px;border:1px solid #475569;background:rgba(15,23,42,.92);color:#e2e8f0;font-size:19px;line-height:1.1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;cursor:pointer;touch-action:manipulation}
+#hike-search-open-btn span,#hike-btn span{font-size:9.5px;font-weight:700;white-space:nowrap}
+#hike-search-open-btn.active{background:rgba(3,105,161,.95);border-color:#38bdf8;color:#fff}
+#hike-search-panel{position:absolute;left:calc(8px + env(safe-area-inset-left,0px));right:calc(72px + env(safe-area-inset-right,0px));top:calc(60px + env(safe-area-inset-top,0px));z-index:946;background:rgba(15,23,42,.97);border:1px solid #334155;border-radius:16px;color:#e2e8f0;padding:12px;max-height:calc(100dvh - 140px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));overflow-y:auto;overscroll-behavior:contain;box-shadow:0 18px 50px rgba(0,0,0,.55)}
+#hike-search-panel.hidden{display:none}
+#hike-search-panel button{background:#1e293b;color:#e2e8f0;border:1px solid #475569;border-radius:9px;padding:7px 10px;font-weight:700;cursor:pointer;min-height:44px}
+#hike-search-close{min-width:44px}
+#hike-search{min-height:44px;font-size:16px}
+@media(max-width:1023px){
+ /* 直向一般：十鈕，羅盤50＋工具42/間距3，旋轉底509px，避開右下縮放（頂約626px@844高）與底部列 */
+ #compass-btn{top:calc(54px + env(safe-area-inset-top,0px));height:50px;min-height:50px}
+ #tool-measure-btn,#tool-photo-btn,#tool-coord-btn,#hike-search-open-btn,#hike-btn,#tool-qr-btn,#tool-locate-btn,#tool-mileage-label-btn,#tool-rotate-btn{height:42px;min-height:42px}
+ #tool-measure-btn{top:calc(107px + env(safe-area-inset-top,0px))}
+ #tool-photo-btn{top:calc(152px + env(safe-area-inset-top,0px))}
+ #tool-coord-btn{top:calc(197px + env(safe-area-inset-top,0px))}
+ #hike-search-open-btn{top:calc(242px + env(safe-area-inset-top,0px))}
+ #hike-btn{top:calc(287px + env(safe-area-inset-top,0px))}
+ #tool-qr-btn{top:calc(332px + env(safe-area-inset-top,0px))}
+ #tool-locate-btn{top:calc(377px + env(safe-area-inset-top,0px))}
+ #tool-mileage-label-btn{top:calc(422px + env(safe-area-inset-top,0px))}
+ #tool-rotate-btn{top:calc(467px + env(safe-area-inset-top,0px))}
+}
+@media(max-height:720px){
+ /* 矮直向667：工具38/間距3，旋轉底469px；縮放鈕左下 */
+ #compass-btn{top:calc(52px + env(safe-area-inset-top,0px));height:48px;min-height:48px}
+ #tool-measure-btn,#tool-photo-btn,#tool-coord-btn,#hike-search-open-btn,#hike-btn,#tool-qr-btn,#tool-locate-btn,#tool-mileage-label-btn,#tool-rotate-btn{height:38px;min-height:38px;font-size:15px}
+ #tool-measure-btn{top:calc(103px + env(safe-area-inset-top,0px))}
+ #tool-photo-btn{top:calc(144px + env(safe-area-inset-top,0px))}
+ #tool-coord-btn{top:calc(185px + env(safe-area-inset-top,0px))}
+ #hike-search-open-btn{top:calc(226px + env(safe-area-inset-top,0px))}
+ #hike-btn{top:calc(267px + env(safe-area-inset-top,0px))}
+ #tool-qr-btn{top:calc(308px + env(safe-area-inset-top,0px))}
+ #tool-locate-btn{top:calc(349px + env(safe-area-inset-top,0px))}
+ #tool-mileage-label-btn{top:calc(390px + env(safe-area-inset-top,0px))}
+ #tool-rotate-btn{top:calc(431px + env(safe-area-inset-top,0px))}
+ #zoom-btns{right:auto;left:calc(8px + env(safe-area-inset-left,0px))}
+}
+@media(max-height:620px){
+ /* 更矮568：工具34/間距2，旋轉底416px，避開底部列（頂約492px） */
+ #compass-btn{top:calc(48px + env(safe-area-inset-top,0px));height:44px;min-height:44px}
+ #tool-measure-btn,#tool-photo-btn,#tool-coord-btn,#hike-search-open-btn,#hike-btn,#tool-qr-btn,#tool-locate-btn,#tool-mileage-label-btn,#tool-rotate-btn{height:34px;min-height:34px;font-size:14px}
+ #tool-measure-btn .tl,#tool-photo-btn .tl,#tool-coord-btn .tl,#hike-btn span,#hike-search-open-btn span,#tool-qr-btn .tl,#tool-locate-btn .tl,#tool-mileage-label-btn .tl,#tool-rotate-btn .tl{font-size:8.5px}
+ #tool-measure-btn{top:calc(94px + env(safe-area-inset-top,0px))}
+ #tool-photo-btn{top:calc(130px + env(safe-area-inset-top,0px))}
+ #tool-coord-btn{top:calc(166px + env(safe-area-inset-top,0px))}
+ #hike-search-open-btn{top:calc(202px + env(safe-area-inset-top,0px))}
+ #hike-btn{top:calc(238px + env(safe-area-inset-top,0px))}
+ #tool-qr-btn{top:calc(274px + env(safe-area-inset-top,0px))}
+ #tool-locate-btn{top:calc(310px + env(safe-area-inset-top,0px))}
+ #tool-mileage-label-btn{top:calc(346px + env(safe-area-inset-top,0px))}
+ #tool-rotate-btn{top:calc(382px + env(safe-area-inset-top,0px))}
+}
+@media(orientation:landscape) and (max-height:520px){
+ /* 橫向390：雙欄36/間距2，右欄羅盤/量測/照片/座標/登山搜尋/路徑標示，左欄掃QR/定位/里程標籤/旋轉，底312px避開底部列 */
+ #compass-btn{top:calc(48px + env(safe-area-inset-top,0px));right:calc(8px + env(safe-area-inset-right,0px));height:36px;min-height:36px}
+ #compass-btn svg{width:22px;height:22px}
+ #tool-measure-btn,#tool-photo-btn,#tool-coord-btn,#hike-search-open-btn,#hike-btn,#tool-qr-btn,#tool-locate-btn,#tool-mileage-label-btn,#tool-rotate-btn{height:36px;min-height:36px;font-size:14px}
+ #tool-measure-btn,#tool-photo-btn,#tool-coord-btn,#hike-search-open-btn,#hike-btn{right:calc(8px + env(safe-area-inset-right,0px))}
+ #tool-measure-btn{top:calc(86px + env(safe-area-inset-top,0px))}
+ #tool-photo-btn{top:calc(124px + env(safe-area-inset-top,0px))}
+ #tool-coord-btn{top:calc(162px + env(safe-area-inset-top,0px))}
+ #hike-search-open-btn{top:calc(200px + env(safe-area-inset-top,0px))}
+ #hike-btn{top:calc(238px + env(safe-area-inset-top,0px))}
+ #tool-qr-btn,#tool-locate-btn,#tool-mileage-label-btn,#tool-rotate-btn{right:calc(68px + env(safe-area-inset-right,0px))}
+ #tool-qr-btn{top:calc(162px + env(safe-area-inset-top,0px))}
+ #tool-locate-btn{top:calc(200px + env(safe-area-inset-top,0px))}
+ #tool-mileage-label-btn{top:calc(238px + env(safe-area-inset-top,0px))}
+ #tool-rotate-btn{top:calc(276px + env(safe-area-inset-top,0px))}
+ #geo-black-btn{right:calc(132px + env(safe-area-inset-right,0px))}
+ #hike-search-panel{top:calc(56px + env(safe-area-inset-top,0px));max-height:calc(100dvh - 126px)}
+}
+@media(min-width:1024px){#hike-search-open-btn{top:92px}#hike-btn{top:150px}#hike-search-panel{left:auto;width:560px;top:auto;bottom:16px}}
+</style>
 </body>
 </html>
