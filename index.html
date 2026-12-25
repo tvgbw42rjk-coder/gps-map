@@ -11,7 +11,7 @@
   <link rel="manifest" href="manifest.webmanifest" />
   <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png" />
   <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png" />
-  <title>GPS 圖台（手機版 v89）— 街圖・定位・里程・軌跡</title>
+  <title>GPS 圖台（手機版 v90）— 街圖・定位・里程・軌跡</title>
 
   <link rel="preconnect" href="https://unpkg.com" crossorigin />
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
@@ -657,9 +657,9 @@
       <div class="min-w-0">
         <div class="flex items-center gap-2">
           <span class="text-lg">📍</span>
-          <h1 class="truncate text-sm font-bold tracking-tight text-white">GPS 圖台（手機版 v89）</h1>
+          <h1 class="truncate text-sm font-bold tracking-tight text-white">GPS 圖台（手機版 v90）</h1>
         </div>
-        <div class="mt-0.5 text-[11px] text-slate-400">街圖・定位・里程・軌跡（手機版 v89）</div>
+        <div class="mt-0.5 text-[11px] text-slate-400">街圖・定位・里程・軌跡（手機版 v90）</div>
       </div>
       <button id="sidebar-close-mobile" class="rounded-lg p-2 text-slate-400 hover:bg-slate-800 hover:text-white lg:hidden" title="收合選單">✕</button>
     </div>
@@ -6845,6 +6845,11 @@
 #hike-canvas{width:100%;height:150px;display:block;background:#020617;border-radius:10px;touch-action:none}
 .hike-wp{background:#166534;color:#fff;border:2px solid #fff;border-radius:50%;width:24px;height:24px;line-height:20px;text-align:center;font-size:12px;font-weight:800;box-shadow:0 2px 8px rgba(0,0,0,.6)}
 #hike-search-row{display:flex;gap:6px;margin:8px 0}
+#hike-mode-row{display:flex;gap:6px;margin:2px 0 8px;align-items:center;flex-wrap:wrap}
+#hike-panel button.hike-mode{flex:1;min-height:44px;opacity:.6;font-size:15px}
+#hike-panel button.hike-mode.active{background:#14532d;border-color:#4ade80;color:#bbf7d0;opacity:1}
+#hike-panel #hike-mode-road.active{background:#1e3a8a;border-color:#60a5fa;color:#bfdbfe}
+#hike-mode-hint{flex-basis:100%;font-size:11.5px;color:#94a3b8}
 #hike-search{flex:1;min-width:0;background:#020617;color:#f8fafc;border:1px solid #475569;border-radius:9px;padding:8px 10px;font-size:15px;outline:none}
 #hike-results{display:flex;flex-direction:column;gap:5px;margin:4px 0}
 #hike-results button{text-align:left;font-weight:600}
@@ -6906,6 +6911,11 @@ body.nav-rotating{background:#e8e4d8}
  <div id="hike-search-row">
   <input id="hike-search" type="search" placeholder="搜尋山或步道名，如 玉山、合歡山、眠月線" autocomplete="off">
   <button id="hike-search-btn">🔍 搜尋</button>
+ </div>
+ <div id="hike-mode-row" role="group" aria-label="路線模式">
+  <button id="hike-mode-trail" class="hike-mode active" type="button" aria-pressed="true" title="走路模式：依登山步道/小徑貼合">🚶 步道模式</button>
+  <button id="hike-mode-road" class="hike-mode" type="button" aria-pressed="false" title="交通工具模式：依一般道路貼合">🚗 道路模式</button>
+  <span id="hike-mode-hint">走路選步道（貼登山步道）；開車/騎車選道路（走一般道路）。切換會依已點的點重新計算。</span>
  </div>
  <div id="hike-results"></div>
  <div id="hike-msg" style="font-size:12.5px;color:#94a3b8;margin:6px 0">先搜尋定位，或直接沿魯地圖上的登山路徑依序點選，系統自動貼合路線（至少 2 點）</div>
@@ -6970,6 +6980,7 @@ stats=document.getElementById('hike-stats'),cv=document.getElementById('hike-can
 undoBtn=document.getElementById('hike-undo'),clearBtn=document.getElementById('hike-clear'),
 finishBtn=document.getElementById('hike-finish'),gpxBtn=document.getElementById('hike-gpx'),
 searchInput=document.getElementById('hike-search'),searchBtn=document.getElementById('hike-search-btn'),
+modeTrailBtn=document.getElementById('hike-mode-trail'),modeRoadBtn=document.getElementById('hike-mode-road'),
 results=document.getElementById('hike-results'),navBtn=document.getElementById('hike-nav'),
 navHud=document.getElementById('hike-nav-hud'),navBottom=document.getElementById('hike-nav-bottom'),navMain=document.getElementById('hike-nav-main'),
 navSub=document.getElementById('hike-nav-sub'),navDetail=document.getElementById('hike-nav-detail'),
@@ -6985,6 +6996,27 @@ let active=false,lines=[],marker=null,searchMarker=null,current=null,samples=[],
 const NAV_KEY='gps-hike-route-v1';
 const nav={routeLayers:[],guideLayers:[],guideMode:null,farFit:false,on:false,watchId:null,wakeLock:null,startMs:0,lastD:null,lastMs:0,pace:0,offWarnMs:0,arrived:false,marker:null,lastKm:null,voiceMs:{},wasOff:false,turnWarned:false,bearing:null,bearingTimer:null,lastHeading:NaN,profilePreview:null,profileCurSeg:null,lastNavD:0,lastNavE:null,blackTimer:null,blackOn:false,blackSwallow:false,targetBearing:null,arrivedFlag:false,arrowDeg:null,compassOn:false,compassLastMs:0,compassHeading:NaN};
 const segCache=new Map();
+// v90 路線模式：trail=步道（走路，v89 成本）／road=道路（交通工具，Valhalla auto 一般道路），選擇存本機
+let routeMode='trail';
+try{if(localStorage.getItem('gps-hike-route-mode')==='road')routeMode='road'}catch(e){}
+function syncModeBtns(){
+ modeTrailBtn.classList.toggle('active',routeMode==='trail');
+ modeRoadBtn.classList.toggle('active',routeMode==='road');
+ modeTrailBtn.setAttribute('aria-pressed',routeMode==='trail'?'true':'false');
+ modeRoadBtn.setAttribute('aria-pressed',routeMode==='road'?'true':'false')}
+function setRouteMode(m){
+ if(m===routeMode||busy)return;
+ if(nav.on){msg.textContent='🧭 導航中不能切換模式，請先停止導航再切換';return}
+ routeMode=m;
+ try{localStorage.setItem('gps-hike-route-mode',m)}catch(e){}
+ syncModeBtns();
+ if(wps.length>=2){invalidate();reroute()}
+ else msg.textContent=m==='road'
+  ?'🚗 道路模式：沿一般道路依序點選，系統依道路貼合計算（至少 2 點）'
+  :'🚶 步道模式：沿魯地圖上的登山路徑依序點選，系統自動貼合步道（至少 2 點）'}
+modeTrailBtn.onclick=()=>setRouteMode('trail');
+modeRoadBtn.onclick=()=>setRouteMode('road');
+syncModeBtns();
 const hav=(a,b)=>{const R=6371000,dLa=(b[0]-a[0])*Math.PI/180,dLo=(b[1]-a[1])*Math.PI/180,
  x=Math.sin(dLa/2)**2+Math.cos(a[0]*Math.PI/180)*Math.cos(b[0]*Math.PI/180)*Math.sin(dLo/2)**2;return 2*R*Math.asin(Math.sqrt(x))};
 const lineLen=p=>p.reduce((s,q,i)=>i?s+hav(p[i-1],q):0,0);
@@ -7124,26 +7156,39 @@ function decodeShape(str){const out=[];let i=0,lat=0,lng=0;
   lng+=(result&1)?~(result>>1):(result>>1);
   out.push([lat/1e6,lng/1e6])}
  return out}
-// v89 登山貼合成本：max_hiking_difficulty 預設 1 會排除 sac_scale>1 的山徑（如大坑步道），
+// v89 登山貼合成本（步道模式）：max_hiking_difficulty 預設 1 會排除 sac_scale>1 的山徑（如大坑步道），
 // 路線被迫繞一般道路（實測大坑4號登山口->頭嵙山舊設定 15.6km 全走道路）；放寬至 6 並偏好步道/小徑、
 // 懲罰生活街道/服務道路/巷弄/車道，階梯不罰（大坑木棧道）、use_hills 1 不避陡坡。
-function routeRequest(a,b){return{locations:[{lat:a[0],lon:a[1]},{lat:b[0],lon:b[1]}],
- costing:'pedestrian',costing_options:{pedestrian:{use_hills:1,max_hiking_difficulty:6,
+// v90 道路模式（交通工具）：Valhalla auto 依一般道路（含單行道規則）；auto 失敗（點在車輛到不了處）
+// 時退 pedestrian 道路成本（不放寬山徑、避小徑/步道），仍失敗才直線。
+function routeRequest(a,b){
+ const locations=[{lat:a[0],lon:a[1]},{lat:b[0],lon:b[1]}];
+ if(routeMode==='road')return{locations,costing:'auto',units:'km'};
+ return{locations,costing:'pedestrian',costing_options:{pedestrian:{use_hills:1,max_hiking_difficulty:6,
  use_tracks:1,use_living_streets:0,walkway_factor:.5,sidewalk_factor:2,alley_factor:5,
  driveway_factor:10,service_factor:3,service_penalty:30,step_penalty:0}},units:'km'}}
+function routeRequestRoadPed(a,b){return{locations:[{lat:a[0],lon:a[1]},{lat:b[0],lon:b[1]}],
+ costing:'pedestrian',costing_options:{pedestrian:{use_hills:0,max_hiking_difficulty:1,
+ use_tracks:0,use_living_streets:1,walkway_factor:2,sidewalk_factor:1,alley_factor:2,
+ driveway_factor:5,service_factor:1,step_penalty:30}},units:'km'}}
+async function fetchRoutePts(body){
+ const r=await fetch('https://valhalla1.openstreetmap.de/route',{method:'POST',
+  headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+ if(!r.ok)throw new Error('route '+r.status);
+ const j=await r.json(),shape=j&&j.trip&&j.trip.legs&&j.trip.legs[0]&&j.trip.legs[0].shape;
+ const pts=shape?decodeShape(shape):null;
+ if(!pts||pts.length<2)throw new Error('route empty');
+ return pts}
 async function routeSegment(a,b){
- const key=a.map(v=>v.toFixed(5)).join(',')+'>'+b.map(v=>v.toFixed(5)).join(',');
+ const key=routeMode+':'+a.map(v=>v.toFixed(5)).join(',')+'>'+b.map(v=>v.toFixed(5)).join(',');
  if(segCache.has(key))return segCache.get(key);
  let seg;
- try{
-  const r=await fetch('https://valhalla1.openstreetmap.de/route',{method:'POST',
-   headers:{'Content-Type':'application/json'},body:JSON.stringify(routeRequest(a,b))});
-  if(!r.ok)throw new Error('route '+r.status);
-  const j=await r.json(),shape=j&&j.trip&&j.trip.legs&&j.trip.legs[0]&&j.trip.legs[0].shape;
-  const pts=shape?decodeShape(shape):null;
-  if(!pts||pts.length<2)throw new Error('route empty');
-  seg={pts,snapped:true};
- }catch(e){seg={pts:[a,b],snapped:false}}
+ try{seg={pts:await fetchRoutePts(routeRequest(a,b)),snapped:true}}
+ catch(e){
+  if(routeMode==='road'){
+   try{seg={pts:await fetchRoutePts(routeRequestRoadPed(a,b)),snapped:true}}
+   catch(e2){seg={pts:[a,b],snapped:false}}
+  }else seg={pts:[a,b],snapped:false}}
  segCache.set(key,seg);return seg}
 window.__hikeBounds=()=>{const p=routedPoints().length?routedPoints():wps;return p.length?L.latLngBounds(p).pad(0.15):null};
 function routedPoints(){const out=[];
@@ -7206,7 +7251,7 @@ function refresh(){
  if(!busy){
   const fb=segments.filter(s=>!s.snapped).length;
   msg.textContent=routing?'🧭 貼合路線中…'
-   :wps.length?`已點 ${wps.length} 點｜貼合路線距離約 ${(lineLen(routedPoints().length?routedPoints():wps)/1000).toFixed(2)} km${fb?`｜⚠️ ${fb} 段無法貼合，以直線計算`:''}${wps.length<2?'（再點至少 1 點）':'，可繼續點或按「完成計算」'}`
+   :wps.length?`已點 ${wps.length} 點｜${routeMode==='road'?'🚗道路':'🚶步道'}貼合距離約 ${(lineLen(routedPoints().length?routedPoints():wps)/1000).toFixed(2)} km${fb?`｜⚠️ ${fb} 段無法貼合，以直線計算`:''}${wps.length<2?'（再點至少 1 點）':'，可繼續點或按「完成計算」'}`
    :'先搜尋定位，或直接沿魯地圖上的登山路徑依序點選，系統自動貼合路線（至少 2 點）'}
   if(restored&&current)msg.textContent='📴 已載入上次計算的路線（離線可用），可直接按「開始導航」；拖曳端點或清除可重規劃'}
 function invalidate(){if(nav.on)stopNav(false);restored=false;current=null;samples=[];stats.innerHTML='';cv.style.display='none';legend.style.display='none';offlineBadge.style.display='none';gpxBtn.style.display='none';navBtn.style.display='none';
