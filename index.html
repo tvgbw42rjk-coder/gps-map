@@ -11,7 +11,7 @@
   <link rel="manifest" href="manifest.webmanifest" />
   <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png" />
   <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png" />
-  <title>GPS 圖台（手機版 v92）— 街圖・定位・里程・軌跡</title>
+  <title>GPS 圖台（手機版 v93）— 街圖・定位・里程・軌跡</title>
 
   <link rel="preconnect" href="https://unpkg.com" crossorigin />
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
@@ -657,9 +657,9 @@
       <div class="min-w-0">
         <div class="flex items-center gap-2">
           <span class="text-lg">📍</span>
-          <h1 class="truncate text-sm font-bold tracking-tight text-white">GPS 圖台（手機版 v92）</h1>
+          <h1 class="truncate text-sm font-bold tracking-tight text-white">GPS 圖台（手機版 v93）</h1>
         </div>
-        <div class="mt-0.5 text-[11px] text-slate-400">街圖・定位・里程・軌跡（手機版 v92）</div>
+        <div class="mt-0.5 text-[11px] text-slate-400">街圖・定位・里程・軌跡（手機版 v93）</div>
       </div>
       <button id="sidebar-close-mobile" class="rounded-lg p-2 text-slate-400 hover:bg-slate-800 hover:text-white lg:hidden" title="收合選單">✕</button>
     </div>
@@ -7341,7 +7341,7 @@ async function elevations(pts){
 finishBtn.onclick=async()=>{
  if(wps.length<2||busy)return;
  busy=true;refresh();
- if(routing||segments.length!==wps.length-1){msg.textContent='🧭 貼合路線中…';await reroute()}
+ if(routing||segments.length!==wps.length-1){msg.textContent='🧭 貼合路線中…';try{await reroute()}catch(e){busy=false;refresh();msg.textContent='⚠️ 路線貼合失敗，稍後再按一次「完成計算」';return}}
  msg.textContent='⛰️ 取得高程中…';
  const pts0=routedPoints(),len=lineLen(pts0),fb=segments.filter(s=>!s.snapped).length;
  const step=Math.max(30,Math.min(50,len/300));
@@ -7363,7 +7363,13 @@ finishBtn.onclick=async()=>{
    msg.textContent='⚠️ 本機儲存空間不足，路線高程未能存離線'}
  }catch(e){msg.textContent='⚠️ 高程資料取得失敗，稍後再按一次「完成計算」'}
  busy=false;refresh();
- if(current)msg.textContent=`已點 ${wps.length} 點｜可繼續加點、拖曳編號點調整，或清除重點`};
+ if(current)msg.textContent=`已點 ${wps.length} 點｜可繼續加點、拖曳編號點調整，或清除重點`;
+ // v93 計算完成清理：解除焦點避免 iOS 版面捲動/縮放殘留，重算地圖尺寸修圖磚碎裂
+ try{if(document.activeElement&&document.activeElement.blur)document.activeElement.blur()}catch(e){}
+ window.scrollTo(0,0);
+ requestAnimationFrame(()=>{try{map.invalidateSize({pan:false})}catch(e){}});
+ setTimeout(()=>{try{map.invalidateSize({pan:false})}catch(e){}},350);
+ window.dispatchEvent(new Event('hike-calc-done'))};
 
 function sunLine(){
  if(!samples.length)return'';
@@ -7532,7 +7538,7 @@ if(navSegHome)navSegHome.onclick=()=>{nav.profilePreview=null;drawNavProfile(nav
 try{navRotate.checked=localStorage.getItem('gps-hike-rotate')!=='0'}catch(e){}
 function applyBearing(deg){
  const el=map.getContainer();
- if(deg==null){el.style.transform='';document.body.classList.remove('nav-rotating');window.__navBearing=0;window.__navScale=1;
+ if(deg==null){el.style.transform='';document.body.classList.remove('nav-rotating','manual-bearing','manual-rotating');window.__navBearing=0;window.__navScale=1;
   window.dispatchEvent(new Event('nav-bearing'));return}
  const r=deg*Math.PI/180,w=el.clientWidth||1,h=el.clientHeight||1;
  const cover=Math.max((w*Math.abs(Math.cos(r))+h*Math.abs(Math.sin(r)))/w,
@@ -7637,12 +7643,15 @@ function stopNavCompass(){
  if(window.__hikeNavCompassHook===onNavOrientation)window.__hikeNavCompassHook=null;
 }
 function stopNav(showPanel=true){
- blackStop();stopBearing();stopNavCompass();nav.targetBearing=null;nav.arrowDeg=null;
+ blackStop();stopBearing();stopNavCompass();nav.targetBearing=null;nav.arrowDeg=null;nav.blackSwallow=false;nav.followPaused=false;syncNavResumeBtn();
  nav.on=false;window.__hikeNavActive=false;document.body.classList.remove('hike-nav-on');
  window.__hikeNavGpsHook=null;nav.watchId=null;navReleaseWake(); // v92 共用 watch 不清除，定位/記錄續用
  if(nav.marker){map.removeLayer(nav.marker);nav.marker=null}
  nav.profilePreview=null;nav.profileCurSeg=null;clearNavRoute();navHud.classList.add('hidden');navBottom.classList.add('hidden');navHud.classList.remove('off','far','expanded');if(window.speechSynthesis)speechSynthesis.cancel();
- if(showPanel){active=true;btn.classList.add('active');panel.classList.remove('hidden');refresh()}}
+ if(showPanel){active=true;btn.classList.add('active');btn.setAttribute('aria-expanded','true');panel.classList.remove('hidden');refresh()}
+ // v93 停止導航後旋轉 transform 已由 stopBearing 歸零/還原手動角，重算尺寸修圖磚
+ requestAnimationFrame(()=>{try{map.invalidateSize({pan:false})}catch(e){}});
+ setTimeout(()=>{try{map.invalidateSize({pan:false})}catch(e){}},350)}
 document.getElementById('hike-nav-stop').onclick=()=>stopNav(true);
 document.getElementById('hike-nav-expand').onclick=e=>{const ex=navHud.classList.toggle('expanded');e.target.textContent=ex?'收起▴':'詳情▾';
  requestAnimationFrame(()=>applyNavProfilePos())}; // v67 展開/收起後剖面重新夾限，不壓 HUD
@@ -8334,10 +8343,12 @@ window.__rudyOffline={activate,deactivate,isComplete,downloadPackage,refreshUi:p
    if(except!=='hike'){var hp=$('hike-panel');if(hp&&!hp.classList.contains('hidden')){var hc=$('hike-close');if(hc)hc.click();else hp.classList.add('hidden')}}
    if(except!=='hikesearch'){var sp=$('hike-search-panel');if(sp&&!sp.classList.contains('hidden')){var sc=$('hike-search-close');if(sc)sc.click();else sp.classList.add('hidden')}}
    if(except!=='trackprofile'){var tp=$('track-profile-panel');if(tp&&!tp.classList.contains('hidden')){var tc=$('track-profile-close');if(tc)tc.click();else tp.classList.add('hidden')}}
+   if(except!=='locate'){hide('locate-sheet');var lb=$('tool-locate-btn');if(lb)lb.classList.remove('active')}
+   if(except!=='qr'&&window.__qrCloseScanner)window.__qrCloseScanner(); // v93 開其他功能先關 QR 相機，不留 video overlay
   }finally{closing=false}
  }
  var entry={'basemap-btn':'basemap','layers-btn':'layers','tracks-btn':'tracks','mileage-toggle-btn':'mileage',
-  'sidebar-toggle-btn':'sidebar','tool-measure-btn':'measure','tool-photo-btn':'photo','tool-coord-btn':'coord','hike-btn':'hike','hike-search-open-btn':'hikesearch','tool-qr-btn':'qr','tool-locate-btn':'locate'};
+  'sidebar-toggle-btn':'sidebar','tool-measure-btn':'measure','tool-photo-btn':'photo','tool-coord-btn':'coord','hike-btn':'hike','hike-search-open-btn':'hikesearch','tool-qr-btn':'qr','tool-locate-btn':'locate','compass-btn':'tools','tool-mileage-label-btn':'tools','tool-rotate-btn':'tools'}; // v93 羅盤/標籤/旋轉也先收面板與 QR
  document.addEventListener('click',function(e){
   if(closing||!e.target||!e.target.closest)return;
   for(var id in entry){if(e.target.closest('#'+id)){closePanels(entry[id]);return}}
@@ -8671,14 +8682,14 @@ body.nav-rotating .hike-wp{rotate:var(--nav-bearing-deg,0deg)}
 @media(orientation:landscape) and (max-height:520px){#tool-qr-btn{top:calc(328px + env(safe-area-inset-top,0px))}}
 #qr-scan-modal{position:fixed;inset:0;z-index:2500;display:none;align-items:center;justify-content:center;
  padding:calc(16px + env(safe-area-inset-top,0px)) 16px calc(16px + env(safe-area-inset-bottom,0px));
- background:rgba(2,6,23,.88);box-sizing:border-box}
+ background:rgba(2,6,23,.96);box-sizing:border-box;height:100dvh}
 #qr-scan-modal.open{display:flex}
 #qr-scan-card{width:min(420px,100%);max-height:100%;overflow-y:auto;background:#0f172a;border:1px solid #334155;border-radius:16px;
  padding:14px;color:#e2e8f0;box-shadow:0 20px 50px rgba(0,0,0,.6);box-sizing:border-box}
 #qr-scan-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
 #qr-scan-title{font-size:16px;font-weight:800}
 #qr-scan-close{min-width:44px;min-height:44px;border-radius:10px;border:1px solid #475569;background:#1e293b;color:#e2e8f0;font-weight:800;cursor:pointer}
-#qr-scan-video-wrap{position:relative;width:100%;aspect-ratio:1/1;max-height:52dvh;background:#000;border-radius:12px;overflow:hidden}
+#qr-scan-video-wrap{position:relative;width:100%;aspect-ratio:1/1;max-height:42dvh;background:#000;border-radius:12px;overflow:hidden}
 #qr-scan-video{width:100%;height:100%;object-fit:cover;display:block}
 #qr-scan-frame{position:absolute;inset:14%;border:3px solid rgba(56,189,248,.9);border-radius:16px;pointer-events:none;
  box-shadow:0 0 0 999px rgba(2,6,23,.35)}
@@ -8708,7 +8719,7 @@ body.nav-rotating .hike-wp{rotate:var(--nav-bearing-deg,0deg)}
  function $(id){return document.getElementById(id)}
  var btn=$('tool-qr-btn'),modal=$('qr-scan-modal'),video=$('qr-scan-video'),msg=$('qr-scan-msg');
  if(!btn||!modal||!video)return;
- var stream=null,raf=0,scanning=false,detector=null,canvas=document.createElement('canvas'),lastTry=0;
+ var stream=null,raf=0,scanning=false,detector=null,canvas=document.createElement('canvas'),lastTry=0,openSeq=0,opening=false;
  function parseQrText(text){
   var t=String(text||'').trim();if(!t)return null;
   var search='';
@@ -8721,13 +8732,15 @@ body.nav-rotating .hike-wp{rotate:var(--nav-bearing-deg,0deg)}
  }
  function setMsg(text,err){msg.textContent=text;msg.classList.toggle('err',!!err)}
  function stopCamera(){
-  scanning=false;
+  scanning=false;opening=false;
   if(raf)cancelAnimationFrame(raf);raf=0;
   if(stream){stream.getTracks().forEach(function(tr){try{tr.stop()}catch(e){}});stream=null}
   try{video.pause()}catch(e){}
   video.srcObject=null;
  }
- function closeScanner(){stopCamera();modal.classList.remove('open');btn.classList.remove('active')}
+ function closeScanner(){openSeq++;stopCamera();modal.classList.remove('open');btn.classList.remove('active');
+  requestAnimationFrame(function(){try{map.invalidateSize({pan:false})}catch(e){}})}
+ window.__qrCloseScanner=closeScanner;
  function onDecoded(text){
   var d=parseQrText(text);
   if(!d){setMsg('⚠️ 掃到的不是圖台定位 QR，請對準桌機圖台的 QR 再試。',true);return false}
@@ -8757,20 +8770,24 @@ body.nav-rotating .hike-wp{rotate:var(--nav-bearing-deg,0deg)}
   }catch(e){/* 單幀失敗忽略，繼續掃 */}
  }
  async function openScanner(){
-  if(window.__uiClosePanels)window.__uiClosePanels(null);
+  if(opening||modal.classList.contains('open'))return; // v93 連點不開第二支相機串流（舊串流會洩漏關不掉）
+  opening=true;var seq=++openSeq;
+  if(window.__uiClosePanels)window.__uiClosePanels('qr');
   modal.classList.add('open');btn.classList.add('active');
   setMsg('開啟相機中…請允許相機權限，將桌機圖台的 QR 對準框內。');
   if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){
-   setMsg('⚠️ 此瀏覽器不支援相機掃描，請在下方貼上手機版連結定位。',true);return;
+   opening=false;setMsg('⚠️ 此瀏覽器不支援相機掃描，請在下方貼上手機版連結定位。',true);return;
   }
   try{
-   stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'}},audio:false});
+   var got=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'}},audio:false});
+   if(seq!==openSeq||!modal.classList.contains('open')){got.getTracks().forEach(function(tr){try{tr.stop()}catch(e){}});return} // v93 等待權限時已切其他功能，立刻停串流
+   stream=got;
   }catch(e){
-   setMsg('⚠️ 相機權限被拒或無法開啟。請到系統設定允許相機，或在下方貼上手機版連結定位。',true);return;
+   opening=false;if(seq===openSeq)setMsg('⚠️ 相機權限被拒或無法開啟。請到系統設定允許相機，或在下方貼上手機版連結定位。',true);return;
   }
-  if(!modal.classList.contains('open')){stopCamera();return} // 等待權限時已被關閉
   video.srcObject=stream;
   try{await video.play()}catch(e){}
+  if(seq!==openSeq||!modal.classList.contains('open')){stopCamera();return}
   detector=null;
   if('BarcodeDetector' in window){
    try{
@@ -8778,6 +8795,8 @@ body.nav-rotating .hike-wp{rotate:var(--nav-bearing-deg,0deg)}
     if(fmts.indexOf('qr_code')>=0)detector=new window.BarcodeDetector({formats:['qr_code']});
    }catch(e){detector=null}
   }
+  if(seq!==openSeq||!modal.classList.contains('open')){stopCamera();return}
+  opening=false;
   setMsg('將桌機圖台的 QR 對準框內，掃到後自動定位，再按「📤 分享」傳到 LINE。');
   scanning=true;lastTry=0;raf=requestAnimationFrame(scanLoop);
  }
@@ -8785,6 +8804,8 @@ body.nav-rotating .hike-wp{rotate:var(--nav-bearing-deg,0deg)}
  $('qr-scan-close').addEventListener('click',closeScanner);
  modal.addEventListener('click',function(e){if(e.target===modal)closeScanner()});
  document.addEventListener('keydown',function(e){if(e.key==='Escape'&&modal.classList.contains('open'))closeScanner()});
+ document.addEventListener('visibilitychange',function(){if(document.hidden&&modal.classList.contains('open'))closeScanner()});
+ window.addEventListener('pagehide',function(){if(modal.classList.contains('open'))closeScanner()});
  $('qr-paste-go').addEventListener('click',function(){
   var v=$('qr-paste-input').value;
   if(!parseQrText(v)){setMsg('⚠️ 連結裡找不到 lat/lng，請貼上完整的手機版連結。',true);return}
@@ -8941,7 +8962,7 @@ body.nav-rotating .hike-wp{rotate:var(--nav-bearing-deg,0deg)}
  document.addEventListener('click',function(e){
   if(sheet.classList.contains('hidden')||!e.target||!e.target.closest)return;
   if(e.target.closest('#tool-locate-btn,#locate-sheet'))return;
-  if(e.target.closest('#basemap-btn,#layers-btn,#tracks-btn,#mileage-toggle-btn,#sidebar-toggle-btn,#tool-measure-btn,#tool-photo-btn,#tool-coord-btn,#hike-btn,#hike-search-open-btn,#tool-qr-btn'))closeSheet();
+  if(e.target.closest('#basemap-btn,#layers-btn,#tracks-btn,#mileage-toggle-btn,#sidebar-toggle-btn,#tool-measure-btn,#tool-photo-btn,#tool-coord-btn,#hike-btn,#hike-search-open-btn,#tool-qr-btn,#compass-btn,#tool-mileage-label-btn,#tool-rotate-btn'))closeSheet();
  },true);
  document.addEventListener('keydown',function(e){if(e.key==='Escape')closeSheet()});
  window.__locateTest={normalizeQuery:normalizeQuery,googleSearchUrl:googleSearchUrl,zoomFor:zoomFor,
@@ -9115,8 +9136,10 @@ body.manual-bearing .leaflet-control-scale{display:none!important}
     if(map.doubleClickZoom&&!window.__measureActive)map.doubleClickZoom.enable()}
   }catch(e){}
  }
+ var invTimer=0;
  function apply(){
   syncBtn();
+  clearTimeout(invTimer);invTimer=setTimeout(function(){try{map.invalidateSize({pan:false})}catch(e){}},180); // v93 旋轉/歸正後重算圖磚範圍
   if(navRotating())return; // 導航羅盤優先，不覆寫其 bearing
   if(window.__applyMapBearing)window.__applyMapBearing(enabled&&bearing?bearing:null);
   if(enabled&&bearing){document.body.classList.remove('nav-rotating');
@@ -9190,6 +9213,10 @@ body.manual-bearing .leaflet-control-scale{display:none!important}
  }
  document.addEventListener('pointerup',endPointer,true);
  document.addEventListener('pointercancel',endPointer,true);
+ function resetGesture(){pointers.clear();gesture=null;pan=null;document.body.classList.remove('manual-rotating');persist();apply()}
+ window.addEventListener('blur',resetGesture);
+ document.addEventListener('visibilitychange',function(){if(document.hidden)resetGesture()});
+ window.addEventListener('pagehide',resetGesture);
  /* 旋轉後點選座標校正：攔截原生 click（座標錯位），以反旋轉換算重發 map click；
     marker/popup/control 上的點擊不攔 */
  document.addEventListener('click',function(e){
@@ -9284,5 +9311,30 @@ body.manual-bearing .leaflet-control-scale{display:none!important}
 }
 @media(min-width:1024px){#hike-search-open-btn{top:92px}#hike-btn{top:150px}#hike-search-panel{left:auto;width:560px;top:auto;bottom:16px}}
 </style>
+<script>
+/* v93 右欄功能切換復原：計算/導航後點右欄任一功能，先關 QR/定位殘留、
+   版面捲動歸零並 invalidateSize，避免 video overlay 卡住、圖磚碎裂、按鈕錯位 */
+(function(){
+ var rail='#compass-btn,#tool-measure-btn,#tool-photo-btn,#tool-coord-btn,#hike-search-open-btn,#hike-btn,#tool-qr-btn,#tool-locate-btn,#tool-mileage-label-btn,#tool-rotate-btn';
+ var timer=0;
+ function recover(){
+  window.scrollTo(0,0);
+  requestAnimationFrame(function(){try{map.invalidateSize({pan:false})}catch(e){}});
+  clearTimeout(timer);timer=setTimeout(function(){try{map.invalidateSize({pan:false})}catch(e){}},350);
+ }
+ document.addEventListener('click',function(e){
+  if(!e.target||!e.target.closest||!e.target.closest(rail))return;
+  if(!e.target.closest('#tool-qr-btn')&&window.__qrCloseScanner)window.__qrCloseScanner();
+  if(!e.target.closest('#tool-locate-btn')){
+   var sh=document.getElementById('locate-sheet');if(sh)sh.classList.add('hidden');
+   var lb=document.getElementById('tool-locate-btn');if(lb)lb.classList.remove('active');
+  }
+  recover();
+ },true);
+ window.addEventListener('hike-calc-done',recover);
+ if(window.visualViewport)window.visualViewport.addEventListener('resize',recover);
+ window.__v93Recover=recover;
+})();
+</script>
 </body>
 </html>
