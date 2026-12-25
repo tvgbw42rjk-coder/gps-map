@@ -11,7 +11,7 @@
   <link rel="manifest" href="manifest.webmanifest" />
   <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png" />
   <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png" />
-  <title>GPS 圖台（手機版 v93）— 街圖・定位・里程・軌跡</title>
+  <title>GPS 圖台（手機版 v94）— 街圖・定位・里程・軌跡</title>
 
   <link rel="preconnect" href="https://unpkg.com" crossorigin />
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
@@ -657,9 +657,9 @@
       <div class="min-w-0">
         <div class="flex items-center gap-2">
           <span class="text-lg">📍</span>
-          <h1 class="truncate text-sm font-bold tracking-tight text-white">GPS 圖台（手機版 v93）</h1>
+          <h1 class="truncate text-sm font-bold tracking-tight text-white">GPS 圖台（手機版 v94）</h1>
         </div>
-        <div class="mt-0.5 text-[11px] text-slate-400">街圖・定位・里程・軌跡（手機版 v93）</div>
+        <div class="mt-0.5 text-[11px] text-slate-400">街圖・定位・里程・軌跡（手機版 v94）</div>
       </div>
       <button id="sidebar-close-mobile" class="rounded-lg p-2 text-slate-400 hover:bg-slate-800 hover:text-white lg:hidden" title="收合選單">✕</button>
     </div>
@@ -9336,5 +9336,125 @@ body.manual-bearing .leaflet-control-scale{display:none!important}
  window.__v93Recover=recover;
 })();
 </script>
+
+<!-- v94 右欄十鈕寬螢幕重疊修正：舊 min-width:1024 只移登山兩鈕（92/150px），
+     壓住羅盤（64-126）與量測/照片；改為寬螢幕整欄統一排版，
+     並在寬+矮時讓高度分級（720/620/橫向雙欄）最後生效，不被寬螢幕規則蓋回 -->
+<style>
+@media(min-width:1024px){
+ #compass-btn,#tool-measure-btn,#tool-photo-btn,#tool-coord-btn,#hike-search-open-btn,#hike-btn,#tool-qr-btn,#tool-locate-btn,#tool-mileage-label-btn,#tool-rotate-btn{right:calc(12px + env(safe-area-inset-right,0px));width:54px;min-width:54px}
+ #compass-btn{top:calc(64px + env(safe-area-inset-top,0px));height:56px;min-height:56px}
+ #compass-btn svg{width:32px;height:32px}
+ #tool-measure-btn,#tool-photo-btn,#tool-coord-btn,#hike-search-open-btn,#hike-btn,#tool-qr-btn,#tool-locate-btn,#tool-mileage-label-btn,#tool-rotate-btn{height:52px;min-height:52px}
+ #tool-measure-btn{top:calc(126px + env(safe-area-inset-top,0px))}
+ #tool-photo-btn{top:calc(184px + env(safe-area-inset-top,0px))}
+ #tool-coord-btn{top:calc(242px + env(safe-area-inset-top,0px))}
+ #hike-search-open-btn{top:calc(300px + env(safe-area-inset-top,0px))}
+ #hike-btn{top:calc(358px + env(safe-area-inset-top,0px))}
+ #tool-qr-btn{top:calc(416px + env(safe-area-inset-top,0px))}
+ #tool-locate-btn{top:calc(474px + env(safe-area-inset-top,0px))}
+ #tool-mileage-label-btn{top:calc(532px + env(safe-area-inset-top,0px))}
+ #tool-rotate-btn{top:calc(590px + env(safe-area-inset-top,0px))}
+}
+@media(min-width:1024px) and (max-height:900px){
+ /* 寬但不高（如1280x800）：壓縮整欄，旋轉底560px，避開右下縮放（頂=H-162） */
+ #compass-btn{top:calc(60px + env(safe-area-inset-top,0px));height:50px;min-height:50px}
+ #compass-btn svg{width:28px;height:28px}
+ #tool-measure-btn,#tool-photo-btn,#tool-coord-btn,#hike-search-open-btn,#hike-btn,#tool-qr-btn,#tool-locate-btn,#tool-mileage-label-btn,#tool-rotate-btn{height:46px;min-height:46px;font-size:16px}
+ #tool-measure-btn{top:calc(114px + env(safe-area-inset-top,0px))}
+ #tool-photo-btn{top:calc(164px + env(safe-area-inset-top,0px))}
+ #tool-coord-btn{top:calc(214px + env(safe-area-inset-top,0px))}
+ #hike-search-open-btn{top:calc(264px + env(safe-area-inset-top,0px))}
+ #hike-btn{top:calc(314px + env(safe-area-inset-top,0px))}
+ #tool-qr-btn{top:calc(364px + env(safe-area-inset-top,0px))}
+ #tool-locate-btn{top:calc(414px + env(safe-area-inset-top,0px))}
+ #tool-mileage-label-btn{top:calc(464px + env(safe-area-inset-top,0px))}
+ #tool-rotate-btn{top:calc(514px + env(safe-area-inset-top,0px))}
+}
+@media(max-height:720px){
+ /* 矮螢幕（含寬+矮）：重申 v91 分級，確保不被上方寬螢幕規則蓋回重疊 */
+ #compass-btn{top:calc(52px + env(safe-area-inset-top,0px));height:48px;min-height:48px}
+ #compass-btn svg{width:28px;height:28px}
+ #tool-measure-btn,#tool-photo-btn,#tool-coord-btn,#hike-search-open-btn,#hike-btn,#tool-qr-btn,#tool-locate-btn,#tool-mileage-label-btn,#tool-rotate-btn{height:38px;min-height:38px;font-size:15px}
+ #tool-measure-btn{top:calc(103px + env(safe-area-inset-top,0px))}
+ #tool-photo-btn{top:calc(144px + env(safe-area-inset-top,0px))}
+ #tool-coord-btn{top:calc(185px + env(safe-area-inset-top,0px))}
+ #hike-search-open-btn{top:calc(226px + env(safe-area-inset-top,0px))}
+ #hike-btn{top:calc(267px + env(safe-area-inset-top,0px))}
+ #tool-qr-btn{top:calc(308px + env(safe-area-inset-top,0px))}
+ #tool-locate-btn{top:calc(349px + env(safe-area-inset-top,0px))}
+ #tool-mileage-label-btn{top:calc(390px + env(safe-area-inset-top,0px))}
+ #tool-rotate-btn{top:calc(431px + env(safe-area-inset-top,0px))}
+ #zoom-btns{right:auto;left:calc(8px + env(safe-area-inset-left,0px))}
+}
+@media(max-height:620px){
+ #compass-btn{top:calc(48px + env(safe-area-inset-top,0px));height:44px;min-height:44px}
+ #compass-btn svg{width:24px;height:24px}
+ #tool-measure-btn,#tool-photo-btn,#tool-coord-btn,#hike-search-open-btn,#hike-btn,#tool-qr-btn,#tool-locate-btn,#tool-mileage-label-btn,#tool-rotate-btn{height:34px;min-height:34px;font-size:14px}
+ #tool-measure-btn{top:calc(94px + env(safe-area-inset-top,0px))}
+ #tool-photo-btn{top:calc(130px + env(safe-area-inset-top,0px))}
+ #tool-coord-btn{top:calc(166px + env(safe-area-inset-top,0px))}
+ #hike-search-open-btn{top:calc(202px + env(safe-area-inset-top,0px))}
+ #hike-btn{top:calc(238px + env(safe-area-inset-top,0px))}
+ #tool-qr-btn{top:calc(274px + env(safe-area-inset-top,0px))}
+ #tool-locate-btn{top:calc(310px + env(safe-area-inset-top,0px))}
+ #tool-mileage-label-btn{top:calc(346px + env(safe-area-inset-top,0px))}
+ #tool-rotate-btn{top:calc(382px + env(safe-area-inset-top,0px))}
+}
+@media(orientation:landscape) and (max-height:520px){
+ /* 橫向矮（含寬橫向）：雙欄，右欄六鈕、左欄四鈕，底312px避開底部列 */
+ #compass-btn{top:calc(48px + env(safe-area-inset-top,0px));right:calc(8px + env(safe-area-inset-right,0px));height:36px;min-height:36px}
+ #compass-btn svg{width:22px;height:22px}
+ #tool-measure-btn,#tool-photo-btn,#tool-coord-btn,#hike-search-open-btn,#hike-btn,#tool-qr-btn,#tool-locate-btn,#tool-mileage-label-btn,#tool-rotate-btn{height:36px;min-height:36px;font-size:14px}
+ #tool-measure-btn,#tool-photo-btn,#tool-coord-btn,#hike-search-open-btn,#hike-btn{right:calc(8px + env(safe-area-inset-right,0px))}
+ #tool-measure-btn{top:calc(86px + env(safe-area-inset-top,0px))}
+ #tool-photo-btn{top:calc(124px + env(safe-area-inset-top,0px))}
+ #tool-coord-btn{top:calc(162px + env(safe-area-inset-top,0px))}
+ #hike-search-open-btn{top:calc(200px + env(safe-area-inset-top,0px))}
+ #hike-btn{top:calc(238px + env(safe-area-inset-top,0px))}
+ #tool-qr-btn,#tool-locate-btn,#tool-mileage-label-btn,#tool-rotate-btn{right:calc(68px + env(safe-area-inset-right,0px))}
+ #tool-qr-btn{top:calc(162px + env(safe-area-inset-top,0px))}
+ #tool-locate-btn{top:calc(200px + env(safe-area-inset-top,0px))}
+ #tool-mileage-label-btn{top:calc(238px + env(safe-area-inset-top,0px))}
+ #tool-rotate-btn{top:calc(276px + env(safe-area-inset-top,0px))}
+ #geo-black-btn{right:calc(132px + env(safe-area-inset-right,0px))}
+}
+@media(orientation:portrait) and (max-height:520px){
+ /* 極矮直向：單欄塞不下，改雙欄（同橫向），底312px */
+ #compass-btn{top:calc(48px + env(safe-area-inset-top,0px));right:calc(8px + env(safe-area-inset-right,0px));height:36px;min-height:36px}
+ #compass-btn svg{width:22px;height:22px}
+ #tool-measure-btn,#tool-photo-btn,#tool-coord-btn,#hike-search-open-btn,#hike-btn,#tool-qr-btn,#tool-locate-btn,#tool-mileage-label-btn,#tool-rotate-btn{height:36px;min-height:36px;font-size:14px}
+ #tool-measure-btn,#tool-photo-btn,#tool-coord-btn,#hike-search-open-btn,#hike-btn{right:calc(8px + env(safe-area-inset-right,0px))}
+ #tool-measure-btn{top:calc(86px + env(safe-area-inset-top,0px))}
+ #tool-photo-btn{top:calc(124px + env(safe-area-inset-top,0px))}
+ #tool-coord-btn{top:calc(162px + env(safe-area-inset-top,0px))}
+ #hike-search-open-btn{top:calc(200px + env(safe-area-inset-top,0px))}
+ #hike-btn{top:calc(238px + env(safe-area-inset-top,0px))}
+ #tool-qr-btn,#tool-locate-btn,#tool-mileage-label-btn,#tool-rotate-btn{right:calc(68px + env(safe-area-inset-right,0px))}
+ #tool-qr-btn{top:calc(162px + env(safe-area-inset-top,0px))}
+ #tool-locate-btn{top:calc(200px + env(safe-area-inset-top,0px))}
+ #tool-mileage-label-btn{top:calc(238px + env(safe-area-inset-top,0px))}
+ #tool-rotate-btn{top:calc(276px + env(safe-area-inset-top,0px))}
+ #zoom-btns{right:auto;left:calc(8px + env(safe-area-inset-left,0px))}
+}
+@media(max-height:440px){
+ /* 極矮（直/橫）：雙欄再壓縮32px，底256px，避開底部列 */
+ #compass-btn{top:calc(44px + env(safe-area-inset-top,0px));right:calc(8px + env(safe-area-inset-right,0px));height:32px;min-height:32px}
+ #compass-btn svg{width:20px;height:20px}
+ #tool-measure-btn,#tool-photo-btn,#tool-coord-btn,#hike-search-open-btn,#hike-btn,#tool-qr-btn,#tool-locate-btn,#tool-mileage-label-btn,#tool-rotate-btn{height:32px;min-height:32px;font-size:13px}
+ #tool-measure-btn,#tool-photo-btn,#tool-coord-btn,#hike-search-open-btn,#hike-btn{right:calc(8px + env(safe-area-inset-right,0px))}
+ #tool-measure-btn{top:calc(78px + env(safe-area-inset-top,0px))}
+ #tool-photo-btn{top:calc(112px + env(safe-area-inset-top,0px))}
+ #tool-coord-btn{top:calc(146px + env(safe-area-inset-top,0px))}
+ #hike-search-open-btn{top:calc(180px + env(safe-area-inset-top,0px))}
+ #hike-btn{top:calc(214px + env(safe-area-inset-top,0px))}
+ #tool-qr-btn,#tool-locate-btn,#tool-mileage-label-btn,#tool-rotate-btn{right:calc(68px + env(safe-area-inset-right,0px))}
+ #tool-qr-btn{top:calc(146px + env(safe-area-inset-top,0px))}
+ #tool-locate-btn{top:calc(180px + env(safe-area-inset-top,0px))}
+ #tool-mileage-label-btn{top:calc(214px + env(safe-area-inset-top,0px))}
+ #tool-rotate-btn{top:calc(248px + env(safe-area-inset-top,0px))}
+ #zoom-btns{right:auto;left:calc(8px + env(safe-area-inset-left,0px))}
+}
+</style>
 </body>
 </html>
