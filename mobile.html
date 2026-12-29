@@ -11,7 +11,7 @@
   <link rel="manifest" href="manifest.webmanifest" />
   <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png" />
   <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png" />
-  <title>GPS 圖台（手機版 v101 整合）— 街圖・定位・里程・軌跡</title>
+  <title>GPS 圖台（手機版 v102 整合）— 街圖・定位・里程・軌跡</title>
 
   <link rel="preconnect" href="https://unpkg.com" crossorigin />
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
@@ -640,7 +640,7 @@
   <div id="password-gate" role="dialog" aria-modal="true" aria-labelledby="password-gate-title">
     <div class="gate-card">
       <div class="gate-icon" aria-hidden="true">🔒</div>
-      <h2 id="password-gate-title">GPS 圖台 <span style="color:#7dd3fc;font-size:13px">手機版 v101</span></h2>
+      <h2 id="password-gate-title">GPS 圖台 <span style="color:#7dd3fc;font-size:13px">手機版 v102</span></h2>
       <p>請輸入密碼後再使用圖台。<br>輸對一次會記住，之後開啟自動登入。</p>
       <input id="password-gate-input" type="password" autocomplete="current-password" placeholder="密碼" aria-label="密碼" />
       <div id="password-gate-error" role="alert" aria-live="polite"></div>
@@ -659,9 +659,9 @@
       <div class="min-w-0">
         <div class="flex items-center gap-2">
           <span class="text-lg">📍</span>
-          <h1 class="truncate text-sm font-bold tracking-tight text-white">GPS 圖台（手機版 v101）</h1>
+          <h1 class="truncate text-sm font-bold tracking-tight text-white">GPS 圖台（手機版 v102）</h1>
         </div>
-        <div class="mt-0.5 text-[11px] text-slate-400">街圖・定位・里程・軌跡（手機版 v101）</div>
+        <div class="mt-0.5 text-[11px] text-slate-400">街圖・定位・里程・軌跡（手機版 v102）</div>
       </div>
       <button id="sidebar-close-mobile" class="rounded-lg p-2 text-slate-400 hover:bg-slate-800 hover:text-white lg:hidden" title="收合選單">✕</button>
     </div>
@@ -783,7 +783,7 @@
     <div id="map-top-bar" class="pointer-events-none absolute top-3 left-3 right-3 z-[900] flex flex-wrap items-start gap-2" style="padding-left:148px">
       <!-- 行動版選單按鈕 -->
       <button id="sidebar-toggle-btn" aria-label="開啟工具列" title="工具列" class="pointer-events-auto flex lg:hidden items-center justify-center rounded-xl border border-slate-600 bg-slate-900/92 px-3 py-2 text-xs font-bold text-white shadow-lg hover:bg-slate-800">☰</button>
-      <span id="version-stamp" aria-label="版次 手機版 v101" style="position:fixed;left:10px;top:calc(10px + env(safe-area-inset-top,0px));z-index:100000;pointer-events:none;background:#0369a1;color:#fff;border:2px solid #7dd3fc;border-radius:999px;padding:6px 14px;font:800 14px/1.4 system-ui,-apple-system,sans-serif;white-space:nowrap;box-shadow:0 4px 16px rgba(0,0,0,.5)">手機版 v101</span>
+      <span id="version-stamp" aria-label="版次 手機版 v102" style="position:fixed;left:10px;top:calc(10px + env(safe-area-inset-top,0px));z-index:100000;pointer-events:none;background:#0369a1;color:#fff;border:2px solid #7dd3fc;border-radius:999px;padding:6px 14px;font:800 14px/1.4 system-ui,-apple-system,sans-serif;white-space:nowrap;box-shadow:0 4px 16px rgba(0,0,0,.5)">手機版 v102</span>
       <button id="mileage-toggle-btn" type="button" aria-expanded="false" title="國道里程定位" class="pointer-events-auto">🛣️ 里程</button>
 
       <!-- 🛣️ 國道百公尺里程定位與內插列 -->
@@ -1241,6 +1241,7 @@
       markerZoomAnimation: false, // v37：數百 DOM marker/tooltip 不做縮放動畫重排
       bounceAtZoomLimits: false
     });
+    window.__gpsMap = map; // v102 樁位圖層共用
     // v37：低倍率隱藏常駐標籤（見 CSS .map-zoom-low），只在跨門檻時切 class
     (() => {
       const el = map.getContainer();
@@ -5406,8 +5407,13 @@
       // v99：高公局 FreeWayGIS 入口（地籍圖＋點位編號在該系統查，無公開圖磚可疊）
       const fwWrap = document.createElement('div');
       fwWrap.style.cssText = 'padding:6px 2px 2px';
-      fwWrap.innerHTML = '<button type="button" id="btn-freeway-gis" style="width:100%;border:1px solid #4d7c0f;background:rgba(54,83,20,.55);color:#d9f99d;border-radius:8px;padding:8px 6px;font-size:12px;font-weight:700">🛣️ 高公局 FreeWayGIS（地籍圖＋點位編號）</button><div style="padding:4px 2px 0;font-size:10.5px;line-height:1.5;color:#94a3b8">高公局無公開圖磚介接，點位編號在該系統查（需其權限）；本圖台地籍為上方段籍圖＋公有土地地籍圖。按下先複製地圖中心座標。</div>';
+      fwWrap.innerHTML = '<button type="button" id="btn-freeway-gis" style="width:100%;border:1px solid #4d7c0f;background:rgba(54,83,20,.55);color:#d9f99d;border-radius:8px;padding:8px 6px;font-size:12px;font-weight:700">🛣️ 高公局 FreeWayGIS（地籍圖＋點位編號）</button><div style="padding:4px 2px 0;font-size:10.5px;line-height:1.5;color:#94a3b8">路權樁點位已匯入上方開關；地籍圖磚在高公局系統查，本圖台地籍為上方段籍圖＋公有土地地籍圖。按下先複製地圖中心座標。</div>';
       fwWrap.querySelector('#btn-freeway-gis').onclick = openFreewayGis;
+      // v102：高公局路權樁點位（加密 data/stake-points.json.enc）
+      const stakeWrap = document.createElement('div');
+      stakeWrap.style.cssText = 'padding:6px 2px 2px';
+      stakeWrap.innerHTML = '<label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-size:13px;color:#e2e8f0"><input type="checkbox" class="stake-toggle" style="width:20px;height:20px;accent-color:#a3e635" '+(window.__stakeState&&window.__stakeState.on?'checked':'')+' /><span style="flex:1">📍 高公局路權樁點位（73,276點）</span><span class="stake-badge" style="font-size:11px;color:#94a3b8">'+(window.__stakeState&&window.__stakeState.on?'開啟中':'未啟用')+'</span></label><div style="padding:4px 2px 0;font-size:10.5px;line-height:1.5;color:#94a3b8">界樁綠／控制點紅／虛樁灰；放大 Z17 以上顯示樁號，點點位看里程與工務段。</div>';
+      ovBody.appendChild(stakeWrap);
       ovBody.appendChild(fwWrap);
 
 
@@ -9490,5 +9496,78 @@ body.manual-bearing .leaflet-control-scale{display:none!important}
  #zoom-btns{right:auto;left:calc(8px + env(safe-area-inset-left,0px))}
 }
 </style>
+<!-- v102 高公局路權樁點位（加密 data/stake-points.json.enc，同圖台密碼；視窗內渲染、高倍率標籤） -->
+<style>
+.stake-label{background:rgba(2,6,23,.82);border:1px solid #a3e635;color:#ecfccb;border-radius:4px;padding:0 3px;font:700 10px/1.5 system-ui,sans-serif;white-space:nowrap;pointer-events:none}
+</style>
+<script>
+(function(){
+  var S=window.__stakeState=window.__stakeState||{on:false,loaded:false,loading:false,data:null,group:null,renderer:null};
+  var COLORS={'界樁':'#a3e635','界椿':'#a3e635','虛樁':'#94a3b8','控制點':'#f87171','輔助樁':'#22d3ee','轉助樁':'#facc15','都計樁':'#e879f9','副樁':'#fb923c','':'#e2e8f0'};
+  function esc(s){return String(s==null?'':s).replace(/[<>&"]/g,function(c){return{'<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;'}[c]})}
+  function b64(b){var bin=atob(b),o=new Uint8Array(bin.length);for(var i=0;i<bin.length;i++)o[i]=bin.charCodeAt(i);return o}
+  async function decrypt(text,pw){
+    var env=JSON.parse(text);
+    var base=await crypto.subtle.importKey('raw',new TextEncoder().encode(pw),'PBKDF2',false,['deriveKey']);
+    var key=await crypto.subtle.deriveKey({name:'PBKDF2',salt:b64(env.salt),iterations:env.iter||600000,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['decrypt']);
+    var plain=await crypto.subtle.decrypt({name:'AES-GCM',iv:b64(env.iv)},key,b64(env.data));
+    return new TextDecoder().decode(plain);
+  }
+  function badges(txt){document.querySelectorAll('#stake-badge,.stake-badge').forEach(function(e){e.textContent=txt})}
+  function syncBoxes(){document.querySelectorAll('#stake-toggle,.stake-toggle').forEach(function(e){e.checked=S.on})}
+  async function load(){
+    if(S.loaded)return true; if(S.loading)return false; S.loading=true; badges('載入中…');
+    try{
+      var pw=''; try{pw=localStorage.getItem('gps-embedded-pw')||''}catch(e){}
+      if(!pw) throw new Error('no-pw');
+      var res=await fetch('data/stake-points.json.enc'); if(!res.ok)throw new Error('HTTP '+res.status);
+      var text=await res.text();
+      S.data=JSON.parse(await decrypt(text,pw));
+      S.loaded=true; badges(S.data.count.toLocaleString()+'點'); return true;
+    }catch(e){ badges('載入失敗'); return false; }
+    finally{S.loading=false}
+  }
+  function render(){
+    var map=window.__gpsMap; if(!map||!S.on||!S.data)return;
+    if(!S.group){S.group=L.layerGroup();S.renderer=L.canvas({padding:.5});}
+    S.group.clearLayers();
+    var z=map.getZoom(), b=map.getBounds().pad(0.05);
+    var pts=S.data.points, inView=[];
+    for(var i=0;i<pts.length;i++){var p=pts[i],lng=p[0]/1e6,lat=p[1]/1e6;
+      if(lat>=b.getSouth()&&lat<=b.getNorth()&&lng>=b.getWest()&&lng<=b.getEast())inView.push(p);}
+    var cap=z>=17?6000:3000, stride=Math.max(1,Math.ceil(inView.length/cap));
+    var drawn=0;
+    for(var j=0;j<inView.length;j+=stride){var q=inView[j],type=S.data.types[q[6]]||'';
+      var m=L.circleMarker([q[1]/1e6,q[0]/1e6],{renderer:S.renderer,radius:z>=17?4:3,color:'#0f172a',weight:1,fillColor:COLORS[type]||'#e2e8f0',fillOpacity:.95});
+      (function(q,type){m.bindPopup('<div style="font-size:13px;line-height:1.7"><b>'+esc(q[2]||'（無樁號）')+'</b><br>'+esc(S.data.routes[q[3]])+' '+esc(q[4])+'<br>'+esc(type||'樁位')+'｜'+esc(S.data.sections[q[5]])+'<br>'+(q[1]/1e6).toFixed(6)+', '+(q[0]/1e6).toFixed(6)+'</div>')})(q,type);
+      m.addTo(S.group); drawn++;
+    }
+    // 高倍率才顯示樁號標籤（Z17+，上限 350，靠中心優先）
+    if(z>=17){
+      var c=map.getCenter();
+      var lab=inView.filter(function(p){return p[2]}).sort(function(a,b2){
+        return (Math.abs(a[1]/1e6-c.lat)+Math.abs(a[0]/1e6-c.lng))-(Math.abs(b2[1]/1e6-c.lat)+Math.abs(b2[0]/1e6-c.lng))}).slice(0,350);
+      lab.forEach(function(p){
+        L.marker([p[1]/1e6,p[0]/1e6],{interactive:false,icon:L.divIcon({className:'',html:'<span class="stake-label">'+esc(p[2])+'</span>',iconSize:[0,0],iconAnchor:[-6,6]})}).addTo(S.group);
+      });
+    }
+    if(!map.hasLayer(S.group))S.group.addTo(map);
+    badges(z<13?'放大看點位':(drawn.toLocaleString()+'/'+inView.length.toLocaleString()+'點'));
+  }
+  async function setOn(on){
+    S.on=!!on; syncBoxes();
+    var map=window.__gpsMap;
+    if(S.on){
+      if(!(await load())){S.on=false;syncBoxes();return}
+      render();
+      if(map&&!S._wired){S._wired=true;map.on('moveend zoomend',function(){if(S.on)render()});}
+    }else if(S.group&&map&&map.hasLayer(S.group)){map.removeLayer(S.group);badges('未啟用');}
+  }
+  window.__stakeLayer={setOn:setOn,render:render,state:S,decrypt:decrypt};
+  document.addEventListener('change',function(e){
+    if(e.target&&(e.target.id==='stake-toggle'||e.target.classList.contains('stake-toggle')))setOn(e.target.checked);
+  });
+})();
+</script>
 </body>
 </html>
