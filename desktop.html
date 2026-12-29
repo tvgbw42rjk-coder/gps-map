@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>GPS 圖台（桌機版 v103 整合）— 本機照片・歷年空照・國道里程</title>
+  <title>GPS 圖台（桌機版 v104 整合）— 本機照片・歷年空照・國道里程</title>
 
   <link rel="preconnect" href="https://unpkg.com" crossorigin />
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
@@ -392,7 +392,7 @@
 <div id="password-gate" role="dialog" aria-modal="true" aria-labelledby="password-gate-title">
   <div class="gate-card">
     <div class="gate-icon" aria-hidden="true">🔒</div>
-    <h2 id="password-gate-title">GPS 圖台 <span style="color:#7dd3fc;font-size:13px">桌機版 v103</span></h2>
+    <h2 id="password-gate-title">GPS 圖台 <span style="color:#7dd3fc;font-size:13px">桌機版 v104</span></h2>
     <p>請輸入密碼後再使用圖台。<br>輸對一次會記住，之後開啟自動登入。</p>
     <input id="password-gate-input" type="password" autocomplete="current-password" placeholder="密碼" aria-label="密碼" />
     <div id="password-gate-error" role="alert" aria-live="polite"></div>
@@ -464,7 +464,7 @@
       <div class="min-w-0">
         <div class="flex items-center gap-2">
           <span class="text-lg">📍</span>
-          <h1 class="truncate text-sm font-bold tracking-tight text-white">GPS 照片與國道里程圖台（桌機版 v103）</h1>
+          <h1 class="truncate text-sm font-bold tracking-tight text-white">GPS 照片與國道里程圖台（桌機版 v104）</h1>
         </div>
         <div class="mt-0.5 flex items-center gap-2 text-[11px] text-slate-400">
           <span id="total-badge" class="rounded-full bg-sky-500/20 px-2 py-0.5 font-semibold text-sky-300 border border-sky-500/30">0 張</span>
@@ -833,7 +833,7 @@
             <span class="flex items-center gap-1.5 min-w-0"><input type="checkbox" id="stake-toggle" class="h-3.5 w-3.5 rounded accent-lime-500" /><span class="truncate">📍 高公局路權樁點位（73,276點）</span></span>
             <span id="stake-badge" class="shrink-0 rounded px-1.5 py-0.5 text-[10px] font-medium bg-slate-800 text-slate-400">未啟用</span>
           </label>
-          <div class="text-[10px] leading-snug text-slate-500">界樁綠／控制點紅／虛樁灰；放大 Z17 以上顯示樁號，點點位看里程與工務段。</div><div class="stake-search-wrap" style="display:flex;gap:4px;margin:4px 0"><input class="stake-search-input" type="text" placeholder="搜尋樁號（原值，如 MFDA0001）" style="flex:1;min-width:0;background:#0f172a;color:#e2e8f0;border:1px solid #475569;border-radius:6px;padding:5px 7px;font-size:12px" /><button type="button" class="stake-search-btn" style="background:#365314;color:#d9f99d;border:1px solid #4d7c0f;border-radius:6px;padding:5px 10px;font-size:12px;font-weight:700">定位</button></div><div class="stake-search-result" style="font-size:11px;line-height:1.6;color:#cbd5e1"></div>
+          <div class="text-[10px] leading-snug text-slate-500">界樁綠／控制點紅／虛樁灰；放大 Z17 以上顯示樁號，點點位看里程與工務段。</div><div class="stake-search-wrap" style="display:flex;gap:4px;margin:4px 0"><input class="stake-search-input" type="text" placeholder="搜尋樁號（地政4碼如 4742，或高公局樁號）" style="flex:1;min-width:0;background:#0f172a;color:#e2e8f0;border:1px solid #475569;border-radius:6px;padding:5px 7px;font-size:12px" /><button type="button" class="stake-search-btn" style="background:#365314;color:#d9f99d;border:1px solid #4d7c0f;border-radius:6px;padding:5px 10px;font-size:12px;font-weight:700">定位</button></div><div class="stake-search-result" style="font-size:11px;line-height:1.6;color:#cbd5e1"></div>
           <button id="btn-freeway-gis" class="w-full rounded-md border border-lime-700 bg-lime-900/40 px-2 py-1.5 text-[11px] font-semibold text-lime-200 hover:bg-lime-900/70 transition" title="複製地圖中心座標並開啟高公局 FreeWayGIS（地籍圖＋點位編號在該系統內查，需該系統權限）">🛣️ 高公局 FreeWayGIS（地籍圖＋點位編號）</button>
           <div class="text-[10px] leading-snug text-slate-500">路權樁點位已匯入上方開關；地籍圖磚仍在高公局系統查；本圖台內地籍為測繪中心段籍圖＋公有土地地籍圖（上方開關）。按鈕會先複製地圖中心座標，貼到高公局圖台定位。</div>
           <button id="btn-cad-open-nlsc" class="w-full rounded-md border border-slate-700 bg-slate-800 px-2 py-1.5 text-[11px] font-semibold text-emerald-300 hover:bg-slate-700 transition" title="自動複製地圖中心座標並帶座標開啟測繪雲地籍圖，可點查地號">🔎 到測繪雲查地號（地圖中心）</button>
@@ -968,7 +968,7 @@
         ☰ 工具列
       </button>
 
-      <span id="version-stamp" aria-label="版次 桌機版 v103" style="position:fixed;left:10px;top:calc(10px + env(safe-area-inset-top,0px));z-index:100000;pointer-events:none;background:#0369a1;color:#fff;border:2px solid #7dd3fc;border-radius:999px;padding:6px 14px;font:800 14px/1.4 system-ui,-apple-system,sans-serif;white-space:nowrap;box-shadow:0 4px 16px rgba(0,0,0,.5)">桌機版 v103</span>
+      <span id="version-stamp" aria-label="版次 桌機版 v104" style="position:fixed;left:10px;top:calc(10px + env(safe-area-inset-top,0px));z-index:100000;pointer-events:none;background:#0369a1;color:#fff;border:2px solid #7dd3fc;border-radius:999px;padding:6px 14px;font:800 14px/1.4 system-ui,-apple-system,sans-serif;white-space:nowrap;box-shadow:0 4px 16px rgba(0,0,0,.5)">桌機版 v104</span>
       <!-- 🛣️ 國道百公尺里程定位與內插列 -->
       <div class="pointer-events-auto flex flex-wrap items-center gap-1.5 rounded-xl border border-slate-600/90 bg-slate-900/92 px-2.5 py-1.5 shadow-xl backdrop-blur-md">
         <span class="hidden sm:inline text-xs font-bold text-emerald-400 mr-0.5">🛣️ 里程</span>
@@ -1291,7 +1291,7 @@
       zoomControl: false,
       preferCanvas: true
     });
-    window.__gpsMap = map; // v103 樁位圖層共用
+    window.__gpsMap = map; // v104 樁位圖層共用
 
     L.control.zoom({ position: 'bottomleft' }).addTo(map);
     L.control.scale({ position: 'bottomleft', metric: true, imperial: false, maxWidth: 160 }).addTo(map);
@@ -10513,7 +10513,7 @@ window.__measureTest={haversineM:haversineM,polygonAreaM2:polygonAreaM2,segments
  getState:function(){return{active:active,mode:mode,pts:pts.slice()}}};
 })();
 </script>
-<!-- v103 高公局路權樁點位（加密 data/stake-points.json.enc，同圖台密碼；視窗內渲染、高倍率標籤） -->
+<!-- v104 高公局路權樁點位（加密 data/stake-points.json.enc，同圖台密碼；視窗內渲染、高倍率標籤） -->
 <style>
 .stake-label{background:rgba(2,6,23,.82);border:1px solid #a3e635;color:#ecfccb;border-radius:4px;padding:0 3px;font:700 10px/1.5 system-ui,sans-serif;white-space:nowrap;pointer-events:none}
 </style>
@@ -10556,7 +10556,7 @@ window.__measureTest={haversineM:haversineM,polygonAreaM2:polygonAreaM2,segments
     var drawn=0;
     for(var j=0;j<inView.length;j+=stride){var q=inView[j],type=S.data.types[q[6]]||'';
       var m=L.circleMarker([q[1]/1e6,q[0]/1e6],{renderer:S.renderer,radius:z>=17?4:3,color:'#0f172a',weight:1,fillColor:COLORS[type]||'#e2e8f0',fillOpacity:.95});
-      (function(q,type){m.bindPopup('<div style="font-size:13px;line-height:1.7"><b>'+esc(q[2]||'（無樁號）')+'</b><br>'+esc(S.data.routes[q[3]])+' '+esc(q[4])+'<br>'+esc(type||'樁位')+'｜'+esc(S.data.sections[q[5]])+'<br>'+(q[1]/1e6).toFixed(6)+', '+(q[0]/1e6).toFixed(6)+'</div>')})(q,type);
+      (function(q,type){m.bindPopup('<div style="font-size:13px;line-height:1.7"><b>'+esc(q[2]||'（無樁號）')+'</b>'+(q[7]?'（高公局 '+esc(q[7])+'）':'')+'<br>'+esc(S.data.routes[q[3]])+' '+esc(q[4])+'<br>'+esc(type||'樁位')+'｜'+esc(S.data.sections[q[5]])+'<br>'+(q[1]/1e6).toFixed(6)+', '+(q[0]/1e6).toFixed(6)+'</div>')})(q,type);
       m.addTo(S.group); drawn++;
     }
     // 高倍率才顯示樁號標籤（Z17+，上限 350，靠中心優先）
@@ -10586,8 +10586,8 @@ window.__measureTest={haversineM:haversineM,polygonAreaM2:polygonAreaM2,segments
     if(!S.on){await setOn(true)} else if(!S.loaded){await load()}
     if(!S.data){box.textContent='樁位資料載入失敗';return}
     var pts=S.data.points,exact=[],part=[];
-    for(var i=0;i<pts.length;i++){var n=pts[i][2];if(!n)continue;
-      if(n===q)exact.push(pts[i]); else if(n.toUpperCase().indexOf(q.toUpperCase())>=0&&part.length<50)part.push(pts[i]);}
+    for(var i=0;i<pts.length;i++){var n=pts[i][2];if(!n&&!pts[i][7])continue;
+      var o=pts[i][7]||''; if(n===q||o===q)exact.push(pts[i]); else if((n.toUpperCase().indexOf(q.toUpperCase())>=0||o.toUpperCase().indexOf(q.toUpperCase())>=0)&&part.length<50)part.push(pts[i]);}
     var hits=exact.length?exact:part;
     if(!hits.length){box.textContent='查無樁號「'+q+'」（原值比對，未補號）';return}
     box.innerHTML=(exact.length?'':'部分符合 ')+hits.length+' 筆'+(hits.length>10?'（列前10）':'')+'：<br>'+hits.slice(0,10).map(function(p,i){
