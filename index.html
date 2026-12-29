@@ -11,7 +11,7 @@
   <link rel="manifest" href="manifest.webmanifest" />
   <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png" />
   <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png" />
-  <title>GPS 圖台（手機版 v96）— 街圖・定位・里程・軌跡</title>
+  <title>GPS 圖台（手機版 v97）— 街圖・定位・里程・軌跡</title>
 
   <link rel="preconnect" href="https://unpkg.com" crossorigin />
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
@@ -609,8 +609,10 @@
     #photo-list .ph-meta { flex:1; min-width:0; }
     #photo-list .ph-name { font-weight:700; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
     #photo-list .ph-sub { font-size:10.5px; color:#94a3b8; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-    .measure-seg-label { background:rgba(15,23,42,.88); color:#fcd34d; border:1px solid rgba(251,191,36,.6);
-      border-radius:6px; padding:1px 5px; font-size:10.5px; font-weight:800; white-space:nowrap; }
+    .measure-seg-label { background:rgba(15,23,42,.85); color:#fcd34d; border:1px solid rgba(251,191,36,.55);
+      border-radius:4px; padding:0 4px; font-size:10px; font-weight:700; white-space:nowrap; }
+    .measure-pt-label { background:transparent; border:none; box-shadow:none; color:#fff; padding:0; font-size:9px; font-weight:700; text-shadow:0 1px 2px #000,0 0 3px #000; }
+    .measure-pt-label::before { display:none; }
     .photo-pin { width:42px; height:42px; border-radius:50%; border:2.5px solid #38bdf8; overflow:hidden;
       box-shadow:0 3px 10px rgba(0,0,0,.55); background:#0f172a; }
     .photo-pin img { width:100%; height:100%; object-fit:cover; display:block; }
@@ -657,9 +659,9 @@
       <div class="min-w-0">
         <div class="flex items-center gap-2">
           <span class="text-lg">📍</span>
-          <h1 class="truncate text-sm font-bold tracking-tight text-white">GPS 圖台（手機版 v96）</h1>
+          <h1 class="truncate text-sm font-bold tracking-tight text-white">GPS 圖台（手機版 v97）</h1>
         </div>
-        <div class="mt-0.5 text-[11px] text-slate-400">街圖・定位・里程・軌跡（手機版 v96）</div>
+        <div class="mt-0.5 text-[11px] text-slate-400">街圖・定位・里程・軌跡（手機版 v97）</div>
       </div>
       <button id="sidebar-close-mobile" class="rounded-lg p-2 text-slate-400 hover:bg-slate-800 hover:text-white lg:hidden" title="收合選單">✕</button>
     </div>
@@ -6340,13 +6342,13 @@
         mLayer = L.layerGroup();
         var linePts = closed && pts.length >= 3 ? pts.concat([pts[0]]) : pts;
         if (closed && pts.length >= 3) {
-          L.polygon(pts, { color: '#f59e0b', weight: 2.5, fillColor: '#f59e0b', fillOpacity: 0.18 }).addTo(mLayer);
+          L.polygon(pts, { color: '#f59e0b', weight: 2, fillColor: '#f59e0b', fillOpacity: 0.18 }).addTo(mLayer);
         } else if (pts.length >= 2) {
-          L.polyline(linePts, { color: '#f59e0b', weight: 3 }).addTo(mLayer);
+          L.polyline(linePts, { color: '#f59e0b', weight: 2 }).addTo(mLayer);
         }
         pts.forEach(function (p, i) {
-          L.circleMarker(p, { radius: 6, color: '#fff', weight: 2, fillColor: '#d97706', fillOpacity: 1 })
-            .bindTooltip(String(i + 1), { permanent: true, direction: 'center', className: 'measure-seg-label', offset: [0, -14] })
+          L.circleMarker(p, { radius: 3.5, color: '#fff', weight: 1.5, fillColor: '#d97706', fillOpacity: 1 })
+            .bindTooltip(String(i + 1), { permanent: true, direction: 'right', className: 'measure-pt-label', offset: [5, -6] })
             .addTo(mLayer);
         });
         var labelSeg = function (a, b, d) {
