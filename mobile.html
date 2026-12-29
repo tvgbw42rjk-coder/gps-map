@@ -11,7 +11,7 @@
   <link rel="manifest" href="manifest.webmanifest" />
   <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png" />
   <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png" />
-  <title>GPS 圖台（手機版 v104 整合）— 街圖・定位・里程・軌跡</title>
+  <title>GPS 圖台（手機版 v105 整合）— 街圖・定位・里程・軌跡</title>
 
   <link rel="preconnect" href="https://unpkg.com" crossorigin />
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
@@ -640,7 +640,7 @@
   <div id="password-gate" role="dialog" aria-modal="true" aria-labelledby="password-gate-title">
     <div class="gate-card">
       <div class="gate-icon" aria-hidden="true">🔒</div>
-      <h2 id="password-gate-title">GPS 圖台 <span style="color:#7dd3fc;font-size:13px">手機版 v104</span></h2>
+      <h2 id="password-gate-title">GPS 圖台 <span style="color:#7dd3fc;font-size:13px">手機版 v105</span></h2>
       <p>請輸入密碼後再使用圖台。<br>輸對一次會記住，之後開啟自動登入。</p>
       <input id="password-gate-input" type="password" autocomplete="current-password" placeholder="密碼" aria-label="密碼" />
       <div id="password-gate-error" role="alert" aria-live="polite"></div>
@@ -659,9 +659,9 @@
       <div class="min-w-0">
         <div class="flex items-center gap-2">
           <span class="text-lg">📍</span>
-          <h1 class="truncate text-sm font-bold tracking-tight text-white">GPS 圖台（手機版 v104）</h1>
+          <h1 class="truncate text-sm font-bold tracking-tight text-white">GPS 圖台（手機版 v105）</h1>
         </div>
-        <div class="mt-0.5 text-[11px] text-slate-400">街圖・定位・里程・軌跡（手機版 v104）</div>
+        <div class="mt-0.5 text-[11px] text-slate-400">街圖・定位・里程・軌跡（手機版 v105）</div>
       </div>
       <button id="sidebar-close-mobile" class="rounded-lg p-2 text-slate-400 hover:bg-slate-800 hover:text-white lg:hidden" title="收合選單">✕</button>
     </div>
@@ -783,7 +783,7 @@
     <div id="map-top-bar" class="pointer-events-none absolute top-3 left-3 right-3 z-[900] flex flex-wrap items-start gap-2" style="padding-left:148px">
       <!-- 行動版選單按鈕 -->
       <button id="sidebar-toggle-btn" aria-label="開啟工具列" title="工具列" class="pointer-events-auto flex lg:hidden items-center justify-center rounded-xl border border-slate-600 bg-slate-900/92 px-3 py-2 text-xs font-bold text-white shadow-lg hover:bg-slate-800">☰</button>
-      <span id="version-stamp" aria-label="版次 手機版 v104" style="position:fixed;left:10px;top:calc(10px + env(safe-area-inset-top,0px));z-index:100000;pointer-events:none;background:#0369a1;color:#fff;border:2px solid #7dd3fc;border-radius:999px;padding:6px 14px;font:800 14px/1.4 system-ui,-apple-system,sans-serif;white-space:nowrap;box-shadow:0 4px 16px rgba(0,0,0,.5)">手機版 v104</span>
+      <span id="version-stamp" aria-label="版次 手機版 v105" style="position:fixed;left:10px;top:calc(10px + env(safe-area-inset-top,0px));z-index:100000;pointer-events:none;background:#0369a1;color:#fff;border:2px solid #7dd3fc;border-radius:999px;padding:6px 14px;font:800 14px/1.4 system-ui,-apple-system,sans-serif;white-space:nowrap;box-shadow:0 4px 16px rgba(0,0,0,.5)">手機版 v105</span>
       <button id="mileage-toggle-btn" type="button" aria-expanded="false" title="國道里程定位" class="pointer-events-auto">🛣️ 里程</button>
 
       <!-- 🛣️ 國道百公尺里程定位與內插列 -->
@@ -1241,7 +1241,7 @@
       markerZoomAnimation: false, // v37：數百 DOM marker/tooltip 不做縮放動畫重排
       bounceAtZoomLimits: false
     });
-    window.__gpsMap = map; // v104 樁位圖層共用
+    window.__gpsMap = map; // v105 樁位圖層共用
     // v37：低倍率隱藏常駐標籤（見 CSS .map-zoom-low），只在跨門檻時切 class
     (() => {
       const el = map.getContainer();
@@ -5409,10 +5409,10 @@
       fwWrap.style.cssText = 'padding:6px 2px 2px';
       fwWrap.innerHTML = '<button type="button" id="btn-freeway-gis" style="width:100%;border:1px solid #4d7c0f;background:rgba(54,83,20,.55);color:#d9f99d;border-radius:8px;padding:8px 6px;font-size:12px;font-weight:700">🛣️ 高公局 FreeWayGIS（地籍圖＋點位編號）</button><div style="padding:4px 2px 0;font-size:10.5px;line-height:1.5;color:#94a3b8">路權樁點位已匯入上方開關；地籍圖磚在高公局系統查，本圖台地籍為上方段籍圖＋公有土地地籍圖。按下先複製地圖中心座標。</div>';
       fwWrap.querySelector('#btn-freeway-gis').onclick = openFreewayGis;
-      // v104：高公局路權樁點位（加密 data/stake-points.json.enc）
+      // v105：高公局路權樁點位（加密 data/stake-points.json.enc）
       const stakeWrap = document.createElement('div');
       stakeWrap.style.cssText = 'padding:6px 2px 2px';
-      stakeWrap.innerHTML = '<label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-size:13px;color:#e2e8f0"><input type="checkbox" class="stake-toggle" style="width:20px;height:20px;accent-color:#a3e635" '+(window.__stakeState&&window.__stakeState.on?'checked':'')+' /><span style="flex:1">📍 高公局路權樁點位（73,276點）</span><span class="stake-badge" style="font-size:11px;color:#94a3b8">'+(window.__stakeState&&window.__stakeState.on?'開啟中':'未啟用')+'</span></label><div style="padding:4px 2px 0;font-size:10.5px;line-height:1.5;color:#94a3b8">界樁綠／控制點紅／虛樁灰；放大 Z17 以上顯示樁號，點點位看里程與工務段。</div><div class="stake-search-wrap" style="display:flex;gap:4px;margin:4px 0"><input class="stake-search-input" type="text" placeholder="搜尋樁號（地政4碼如 4742，或高公局樁號）" style="flex:1;min-width:0;background:#0f172a;color:#e2e8f0;border:1px solid #475569;border-radius:6px;padding:5px 7px;font-size:12px" /><button type="button" class="stake-search-btn" style="background:#365314;color:#d9f99d;border:1px solid #4d7c0f;border-radius:6px;padding:5px 10px;font-size:12px;font-weight:700">定位</button></div><div class="stake-search-result" style="font-size:11px;line-height:1.6;color:#cbd5e1"></div>';
+      stakeWrap.innerHTML = '<label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-size:13px;color:#e2e8f0"><input type="checkbox" class="stake-toggle" style="width:20px;height:20px;accent-color:#a3e635" '+(window.__stakeState&&window.__stakeState.on?'checked':'')+' /><span style="flex:1">📍 高公局路權樁點位（73,276點）</span><span class="stake-badge" style="font-size:11px;color:#94a3b8">'+(window.__stakeState&&window.__stakeState.on?'開啟中':'未啟用')+'</span></label><div style="padding:4px 2px 0;font-size:10.5px;line-height:1.5;color:#94a3b8">界樁綠／控制點紅／虛樁灰；放大 Z17 以上顯示樁號，點點位看里程與工務段。</div><label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-size:13px;color:#fecaca;padding-top:6px"><input type="checkbox" class="unmatched-toggle" style="width:20px;height:20px;accent-color:#dc2626" '+(window.__stakeState&&window.__stakeState.unmatchedOn?'checked':'')+' /><span style="flex:1">📌 未配對樁點大圖釘（1,065點）</span><span class="unmatched-badge" style="font-size:11px;color:#94a3b8">'+(window.__stakeState&&window.__stakeState.unmatchedOn?'開啟中':'未啟用')+'</span></label><div style="padding:4px 2px 0;font-size:10.5px;line-height:1.5;color:#94a3b8">苗栗段 KMZ 有、高公局無對應的點，紅色大圖釘＋原標籤（Z14 以上顯示標籤）。</div><div class="stake-search-wrap" style="display:flex;gap:4px;margin:4px 0"><input class="stake-search-input" type="text" placeholder="搜尋樁號（地政4碼如 4742，或高公局樁號）" style="flex:1;min-width:0;background:#0f172a;color:#e2e8f0;border:1px solid #475569;border-radius:6px;padding:5px 7px;font-size:12px" /><button type="button" class="stake-search-btn" style="background:#365314;color:#d9f99d;border:1px solid #4d7c0f;border-radius:6px;padding:5px 10px;font-size:12px;font-weight:700">定位</button></div><div class="stake-search-result" style="font-size:11px;line-height:1.6;color:#cbd5e1"></div>';
       ovBody.appendChild(stakeWrap);
       ovBody.appendChild(fwWrap);
 
@@ -9496,13 +9496,17 @@ body.manual-bearing .leaflet-control-scale{display:none!important}
  #zoom-btns{right:auto;left:calc(8px + env(safe-area-inset-left,0px))}
 }
 </style>
-<!-- v104 高公局路權樁點位（加密 data/stake-points.json.enc，同圖台密碼；視窗內渲染、高倍率標籤） -->
+<!-- v105 高公局路權樁點位（加密 data/stake-points.json.enc，同圖台密碼；視窗內渲染、高倍率標籤） -->
 <style>
 .stake-label{background:rgba(2,6,23,.82);border:1px solid #a3e635;color:#ecfccb;border-radius:4px;padding:0 3px;font:700 10px/1.5 system-ui,sans-serif;white-space:nowrap;pointer-events:none}
+.unmatched-pin{position:relative;width:30px;height:42px;pointer-events:none}
+.unmatched-pin:before{content:'';position:absolute;left:3px;top:0;width:24px;height:24px;background:#dc2626;border:3px solid #fff;border-radius:50% 50% 50% 0;transform:rotate(-45deg);box-shadow:0 2px 6px rgba(0,0,0,.55)}
+.unmatched-pin:after{content:'';position:absolute;left:11px;top:8px;width:8px;height:8px;background:#fff;border-radius:50%}
+.unmatched-label{position:absolute;left:32px;top:2px;background:rgba(69,10,10,.88);border:1px solid #f87171;color:#fee2e2;border-radius:4px;padding:0 4px;font:700 11px/1.5 system-ui,sans-serif;white-space:nowrap}
 </style>
 <script>
 (function(){
-  var S=window.__stakeState=window.__stakeState||{on:false,loaded:false,loading:false,data:null,group:null,renderer:null};
+  var S=window.__stakeState=window.__stakeState||{on:false,loaded:false,loading:false,data:null,group:null,renderer:null,unmatchedOn:false,unmatchedGroup:null};
   var COLORS={'界樁':'#a3e635','界椿':'#a3e635','虛樁':'#94a3b8','控制點':'#f87171','輔助樁':'#22d3ee','轉助樁':'#facc15','都計樁':'#e879f9','副樁':'#fb923c','':'#e2e8f0'};
   function esc(s){return String(s==null?'':s).replace(/[<>&"]/g,function(c){return{'<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;'}[c]})}
   function b64(b){var bin=atob(b),o=new Uint8Array(bin.length);for(var i=0;i<bin.length;i++)o[i]=bin.charCodeAt(i);return o}
@@ -9554,6 +9558,35 @@ body.manual-bearing .leaflet-control-scale{display:none!important}
     if(!map.hasLayer(S.group))S.group.addTo(map);
     badges(z<13?'放大看點位':(drawn.toLocaleString()+'/'+inView.length.toLocaleString()+'點'));
   }
+
+  function syncUnmatchedBoxes(){document.querySelectorAll('#unmatched-toggle,.unmatched-toggle,[data-mirror="unmatched-toggle"]').forEach(function(e){e.checked=S.unmatchedOn})}
+  function unmatchedBadges(txt){document.querySelectorAll('#unmatched-badge,.unmatched-badge').forEach(function(e){e.textContent=txt})}
+  function renderUnmatched(){
+    var map=window.__gpsMap; if(!map||!S.unmatchedOn||!S.data)return;
+    if(!S.unmatchedGroup)S.unmatchedGroup=L.layerGroup();
+    S.unmatchedGroup.clearLayers();
+    var z=map.getZoom(),b=map.getBounds().pad(0.05),pts=S.data.unmatched||[],inView=[];
+    for(var i=0;i<pts.length;i++){var p=pts[i],lng=p[0]/1e6,lat=p[1]/1e6;
+      if(lat>=b.getSouth()&&lat<=b.getNorth()&&lng>=b.getWest()&&lng<=b.getEast())inView.push(p);}
+    var cap=z>=14?1065:400,stride=Math.max(1,Math.ceil(inView.length/cap)),drawn=0;
+    for(var j=0;j<inView.length;j+=stride){var q=inView[j];
+      var html='<div class="unmatched-pin">'+(z>=14&&q[2]?'<span class="unmatched-label">'+esc(q[2])+'</span>':'')+'</div>';
+      var m=L.marker([q[1]/1e6,q[0]/1e6],{icon:L.divIcon({className:'',html:html,iconSize:[30,42],iconAnchor:[15,40]}),zIndexOffset:900});
+      (function(q){m.bindPopup('<div style="font-size:13px;line-height:1.7"><b>'+esc(q[2]||'（無標籤）')+'</b><br>📌 未配對樁點（苗栗段 KMZ）<br>高公局資料無對應點<br>'+(q[1]/1e6).toFixed(6)+', '+(q[0]/1e6).toFixed(6)+'</div>')})(q);
+      m.addTo(S.unmatchedGroup);drawn++;
+    }
+    if(!map.hasLayer(S.unmatchedGroup))S.unmatchedGroup.addTo(map);
+    unmatchedBadges(drawn.toLocaleString()+'/'+inView.length.toLocaleString()+'點');
+  }
+  async function setUnmatchedOn(on){
+    S.unmatchedOn=!!on;syncUnmatchedBoxes();
+    var map=window.__gpsMap;
+    if(S.unmatchedOn){
+      if(!(await load())){S.unmatchedOn=false;syncUnmatchedBoxes();unmatchedBadges('載入失敗');return}
+      renderUnmatched();
+      if(map&&!S._unmatchedWired){S._unmatchedWired=true;map.on('moveend zoomend',function(){if(S.unmatchedOn)renderUnmatched()});}
+    }else if(S.unmatchedGroup&&map&&map.hasLayer(S.unmatchedGroup)){map.removeLayer(S.unmatchedGroup);unmatchedBadges('未啟用');}
+  }
   async function setOn(on){
     S.on=!!on; syncBoxes();
     var map=window.__gpsMap;
@@ -9563,7 +9596,7 @@ body.manual-bearing .leaflet-control-scale{display:none!important}
       if(map&&!S._wired){S._wired=true;map.on('moveend zoomend',function(){if(S.on)render()});}
     }else if(S.group&&map&&map.hasLayer(S.group)){map.removeLayer(S.group);badges('未啟用');}
   }
-  window.__stakeLayer={setOn:setOn,render:render,state:S,decrypt:decrypt,search:searchStake};
+  window.__stakeLayer={setOn:setOn,render:render,state:S,decrypt:decrypt,search:searchStake,setUnmatchedOn:setUnmatchedOn,renderUnmatched:renderUnmatched};
   async function searchStake(q,box){
     q=String(q||'').trim(); if(!q){box.textContent='請輸入樁號';return}
     if(!S.on){await setOn(true)} else if(!S.loaded){await load()}
@@ -9571,22 +9604,27 @@ body.manual-bearing .leaflet-control-scale{display:none!important}
     var pts=S.data.points,exact=[],part=[];
     for(var i=0;i<pts.length;i++){var n=pts[i][2];if(!n&&!pts[i][7])continue;
       var o=pts[i][7]||''; if(n===q||o===q)exact.push(pts[i]); else if((n.toUpperCase().indexOf(q.toUpperCase())>=0||o.toUpperCase().indexOf(q.toUpperCase())>=0)&&part.length<50)part.push(pts[i]);}
+    var upts=S.data.unmatched||[];
+    for(var ui=0;ui<upts.length;ui++){var un=upts[ui][2]||'';if(!un)continue;
+      var up=[upts[ui][0],upts[ui][1],un,-1,'',-1,-1,'',1];
+      if(un===q)exact.push(up); else if(un.toUpperCase().indexOf(q.toUpperCase())>=0&&part.length<50)part.push(up);}
     var hits=exact.length?exact:part;
     if(!hits.length){box.textContent='查無樁號「'+q+'」（原值比對，未補號）';return}
     box.innerHTML=(exact.length?'':'部分符合 ')+hits.length+' 筆'+(hits.length>10?'（列前10）':'')+'：<br>'+hits.slice(0,10).map(function(p,i){
-      return '<a href="#" class="stake-hit" data-i="'+i+'" style="color:#a3e635">'+esc(p[2])+'</a> '+esc(S.data.routes[p[3]])+' '+esc(p[4])+'｜'+esc(S.data.types[p[6]]||'')+'｜'+esc(S.data.sections[p[5]])}).join('<br>');
+      return '<a href="#" class="stake-hit" data-i="'+i+'" style="color:'+(p[8]?'#f87171':'#a3e635')+'">'+esc(p[2])+'</a> '+(p[8]?'📌 未配對大圖釘':esc(S.data.routes[p[3]])+' '+esc(p[4])+'｜'+esc(S.data.types[p[6]]||'')+'｜'+esc(S.data.sections[p[5]]))}).join('<br>');
     box._hits=hits;
     var map=window.__gpsMap,p0=hits[0];
-    if(map){map.setView([p0[1]/1e6,p0[0]/1e6],Math.max(map.getZoom(),18));render();
-      L.popup().setLatLng([p0[1]/1e6,p0[0]/1e6]).setContent('<b>'+esc(p0[2])+'</b><br>'+esc(S.data.routes[p0[3]])+' '+esc(p0[4])+'<br>'+esc(S.data.types[p0[6]]||'')+'｜'+esc(S.data.sections[p0[5]])).openOn(map);}
+    if(p0[8]&&!S.unmatchedOn)await setUnmatchedOn(true);
+    if(map){map.setView([p0[1]/1e6,p0[0]/1e6],Math.max(map.getZoom(),18));render();if(S.unmatchedOn)renderUnmatched();
+      L.popup().setLatLng([p0[1]/1e6,p0[0]/1e6]).setContent(p0[8]?'<b>'+esc(p0[2])+'</b><br>📌 未配對樁點（苗栗段 KMZ）':'<b>'+esc(p0[2])+'</b><br>'+esc(S.data.routes[p0[3]])+' '+esc(p0[4])+'<br>'+esc(S.data.types[p0[6]]||'')+'｜'+esc(S.data.sections[p0[5]])).openOn(map);}
   }
   document.addEventListener('click',function(e){
     if(e.target.classList&&e.target.classList.contains('stake-search-btn')){
       var w=e.target.closest('.stake-search-wrap');searchStake(w.querySelector('.stake-search-input').value,w.nextElementSibling);}
     if(e.target.classList&&e.target.classList.contains('stake-hit')){e.preventDefault();
       var box=e.target.closest('.stake-search-result'),p=box._hits[+e.target.dataset.i],map=window.__gpsMap;
-      if(map&&p){map.setView([p[1]/1e6,p[0]/1e6],Math.max(map.getZoom(),18));render();
-        L.popup().setLatLng([p[1]/1e6,p[0]/1e6]).setContent('<b>'+esc(p[2])+'</b><br>'+esc(S.data.routes[p[3]])+' '+esc(p[4])).openOn(map);}}
+      if(map&&p){if(p[8]&&!S.unmatchedOn)setUnmatchedOn(true);map.setView([p[1]/1e6,p[0]/1e6],Math.max(map.getZoom(),18));render();if(S.unmatchedOn)renderUnmatched();
+        L.popup().setLatLng([p[1]/1e6,p[0]/1e6]).setContent(p[8]?'<b>'+esc(p[2])+'</b><br>📌 未配對樁點（苗栗段 KMZ）':'<b>'+esc(p[2])+'</b><br>'+esc(S.data.routes[p[3]])+' '+esc(p[4])).openOn(map);}}
   });
   document.addEventListener('keydown',function(e){
     if(e.key==='Enter'&&e.target.classList&&e.target.classList.contains('stake-search-input')){
@@ -9594,6 +9632,7 @@ body.manual-bearing .leaflet-control-scale{display:none!important}
 
   document.addEventListener('change',function(e){
     if(e.target&&(e.target.id==='stake-toggle'||e.target.classList.contains('stake-toggle')))setOn(e.target.checked);
+    if(e.target&&(e.target.id==='unmatched-toggle'||e.target.classList.contains('unmatched-toggle')))setUnmatchedOn(e.target.checked);
   });
 })();
 </script>
