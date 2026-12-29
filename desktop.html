@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>GPS 圖台（桌機版 v99 整合）— 本機照片・歷年空照・國道里程</title>
+  <title>GPS 圖台（桌機版 v100 整合）— 本機照片・歷年空照・國道里程</title>
 
   <link rel="preconnect" href="https://unpkg.com" crossorigin />
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
@@ -392,7 +392,7 @@
 <div id="password-gate" role="dialog" aria-modal="true" aria-labelledby="password-gate-title">
   <div class="gate-card">
     <div class="gate-icon" aria-hidden="true">🔒</div>
-    <h2 id="password-gate-title">GPS 圖台</h2>
+    <h2 id="password-gate-title">GPS 圖台 <span style="color:#7dd3fc;font-size:13px">桌機版 v100</span></h2>
     <p>請輸入密碼後再使用圖台。<br>輸對一次會記住，之後開啟自動登入。</p>
     <input id="password-gate-input" type="password" autocomplete="current-password" placeholder="密碼" aria-label="密碼" />
     <div id="password-gate-error" role="alert" aria-live="polite"></div>
@@ -464,7 +464,7 @@
       <div class="min-w-0">
         <div class="flex items-center gap-2">
           <span class="text-lg">📍</span>
-          <h1 class="truncate text-sm font-bold tracking-tight text-white">GPS 照片與國道里程圖台</h1>
+          <h1 class="truncate text-sm font-bold tracking-tight text-white">GPS 照片與國道里程圖台（桌機版 v100）</h1>
         </div>
         <div class="mt-0.5 flex items-center gap-2 text-[11px] text-slate-400">
           <span id="total-badge" class="rounded-full bg-sky-500/20 px-2 py-0.5 font-semibold text-sky-300 border border-sky-500/30">0 張</span>
@@ -963,6 +963,7 @@
         ☰ 工具列
       </button>
 
+      <span id="version-stamp" aria-label="版次 桌機版 v100" style="pointer-events:none;align-self:center;background:rgba(2,6,23,.88);color:#7dd3fc;border:1px solid rgba(56,189,248,.6);border-radius:999px;padding:3px 9px;font:700 11px/1.4 system-ui,-apple-system,sans-serif;white-space:nowrap;box-shadow:0 4px 14px rgba(0,0,0,.35)">桌機版 v100</span>
       <!-- 🛣️ 國道百公尺里程定位與內插列 -->
       <div class="pointer-events-auto flex flex-wrap items-center gap-1.5 rounded-xl border border-slate-600/90 bg-slate-900/92 px-2.5 py-1.5 shadow-xl backdrop-blur-md">
         <span class="hidden sm:inline text-xs font-bold text-emerald-400 mr-0.5">🛣️ 里程</span>

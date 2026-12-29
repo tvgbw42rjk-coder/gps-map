@@ -11,7 +11,7 @@
   <link rel="manifest" href="manifest.webmanifest" />
   <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png" />
   <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png" />
-  <title>GPS 圖台（手機版 v99 整合）— 街圖・定位・里程・軌跡</title>
+  <title>GPS 圖台（手機版 v100 整合）— 街圖・定位・里程・軌跡</title>
 
   <link rel="preconnect" href="https://unpkg.com" crossorigin />
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
@@ -640,7 +640,7 @@
   <div id="password-gate" role="dialog" aria-modal="true" aria-labelledby="password-gate-title">
     <div class="gate-card">
       <div class="gate-icon" aria-hidden="true">🔒</div>
-      <h2 id="password-gate-title">GPS 圖台</h2>
+      <h2 id="password-gate-title">GPS 圖台 <span style="color:#7dd3fc;font-size:13px">手機版 v100</span></h2>
       <p>請輸入密碼後再使用圖台。<br>輸對一次會記住，之後開啟自動登入。</p>
       <input id="password-gate-input" type="password" autocomplete="current-password" placeholder="密碼" aria-label="密碼" />
       <div id="password-gate-error" role="alert" aria-live="polite"></div>
@@ -659,9 +659,9 @@
       <div class="min-w-0">
         <div class="flex items-center gap-2">
           <span class="text-lg">📍</span>
-          <h1 class="truncate text-sm font-bold tracking-tight text-white">GPS 圖台（手機版 v97）</h1>
+          <h1 class="truncate text-sm font-bold tracking-tight text-white">GPS 圖台（手機版 v100）</h1>
         </div>
-        <div class="mt-0.5 text-[11px] text-slate-400">街圖・定位・里程・軌跡（手機版 v97）</div>
+        <div class="mt-0.5 text-[11px] text-slate-400">街圖・定位・里程・軌跡（手機版 v100）</div>
       </div>
       <button id="sidebar-close-mobile" class="rounded-lg p-2 text-slate-400 hover:bg-slate-800 hover:text-white lg:hidden" title="收合選單">✕</button>
     </div>
@@ -783,6 +783,7 @@
     <div id="map-top-bar" class="pointer-events-none absolute top-3 left-3 right-3 z-[900] flex flex-wrap items-start gap-2">
       <!-- 行動版選單按鈕 -->
       <button id="sidebar-toggle-btn" aria-label="開啟工具列" title="工具列" class="pointer-events-auto flex lg:hidden items-center justify-center rounded-xl border border-slate-600 bg-slate-900/92 px-3 py-2 text-xs font-bold text-white shadow-lg hover:bg-slate-800">☰</button>
+      <span id="version-stamp" aria-label="版次 手機版 v100" style="pointer-events:none;align-self:center;background:rgba(2,6,23,.88);color:#7dd3fc;border:1px solid rgba(56,189,248,.6);border-radius:999px;padding:3px 9px;font:700 11px/1.4 system-ui,-apple-system,sans-serif;white-space:nowrap;box-shadow:0 4px 14px rgba(0,0,0,.35)">手機版 v100</span>
       <button id="mileage-toggle-btn" type="button" aria-expanded="false" title="國道里程定位" class="pointer-events-auto">🛣️ 里程</button>
 
       <!-- 🛣️ 國道百公尺里程定位與內插列 -->
