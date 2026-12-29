@@ -11,7 +11,7 @@
   <link rel="manifest" href="manifest.webmanifest" />
   <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png" />
   <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png" />
-  <title>GPS 圖台（手機版 v98 整合）— 街圖・定位・里程・軌跡</title>
+  <title>GPS 圖台（手機版 v99 整合）— 街圖・定位・里程・軌跡</title>
 
   <link rel="preconnect" href="https://unpkg.com" crossorigin />
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
@@ -5445,6 +5445,13 @@
         }));
       });
 
+      // v99：高公局 FreeWayGIS 入口（地籍圖＋點位編號在該系統查，無公開圖磚可疊）
+      const fwWrap = document.createElement('div');
+      fwWrap.style.cssText = 'padding:6px 2px 2px';
+      fwWrap.innerHTML = '<button type="button" id="btn-freeway-gis" style="width:100%;border:1px solid #4d7c0f;background:rgba(54,83,20,.55);color:#d9f99d;border-radius:8px;padding:8px 6px;font-size:12px;font-weight:700">🛣️ 高公局 FreeWayGIS（地籍圖＋點位編號）</button><div style="padding:4px 2px 0;font-size:10.5px;line-height:1.5;color:#94a3b8">高公局無公開圖磚介接，點位編號在該系統查（需其權限）；本圖台地籍為上方段籍圖＋公有土地地籍圖。按下先複製地圖中心座標。</div>';
+      fwWrap.querySelector('#btn-freeway-gis').onclick = openFreewayGis;
+      ovBody.appendChild(fwWrap);
+
       // v35：診斷地籍圖磚/自訂DMAPS工具已移除（Max：不用了）；疊圖5層保留
       const builtins = kmlLayers.filter(k=>k.builtin);
       const totalB = builtins.reduce((n,k)=>n+((k.geojson&&k.geojson.features)?k.geojson.features.length:0),0);
@@ -6144,6 +6151,14 @@
       copyTextSafe(`${lat.toFixed(6)}, ${lng.toFixed(6)}`);
       openExternalUrl(nlscCadDeepLink(lat, lng, map.getZoom()));
       showToast(toastMsg);
+    }
+    // v99：高公局 FreeWayGIS（地籍圖＋點位編號）無公開圖磚介接，只能開官方系統查；
+    // 本圖台內地籍為測繪中心段籍圖＋公有土地地籍圖。先複製地圖中心座標再開啟。
+    function openFreewayGis() {
+      const c = map.getCenter();
+      copyTextSafe(`${c.lat.toFixed(6)}, ${c.lng.toFixed(6)}`);
+      openExternalUrl('https://ngispmsap.freeway.gov.tw/FreeWayGIS/home');
+      showToast('📋 已複製地圖中心座標，開啟高公局 FreeWayGIS');
     }
     // v31：各 popup 共用地籍連結按鈕（里程定位/KML/軌跡/排水/照片）。
     // 按鈕帶 data-lat/lng，document 委派點擊；popup 開啟時再以 popup 實際

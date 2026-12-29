@@ -1,5 +1,5 @@
-// GPS 圖台整合版 v98 service worker（入口分流手機/桌機）：app shell 快取；魯地圖離線圖磚專用快取 cache-first
-const CACHE = 'gps-map-v98';
+// GPS 圖台整合版 v99 service worker（入口分流手機/桌機）：app shell 快取；魯地圖離線圖磚專用快取 cache-first
+const CACHE = 'gps-map-v99';
 const RUDY_CACHE = 'rudy-offline-v1';
 const SHELL = ['./', './index.html', './mobile.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png', './go.html']; // desktop.html 不預快取，手機安裝保持輕量；桌機首次開啟後由 fetch 快取
 

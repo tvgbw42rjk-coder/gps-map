@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>GPS 圖台（桌機版 v98 整合）— 本機照片・歷年空照・國道里程</title>
+  <title>GPS 圖台（桌機版 v99 整合）— 本機照片・歷年空照・國道里程</title>
 
   <link rel="preconnect" href="https://unpkg.com" crossorigin />
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
@@ -829,6 +829,8 @@
             <span id="cad-opacity-val" class="w-9 text-right font-bold text-lime-300">90%</span>
           </div>
 
+          <button id="btn-freeway-gis" class="w-full rounded-md border border-lime-700 bg-lime-900/40 px-2 py-1.5 text-[11px] font-semibold text-lime-200 hover:bg-lime-900/70 transition" title="複製地圖中心座標並開啟高公局 FreeWayGIS（地籍圖＋點位編號在該系統內查，需該系統權限）">🛣️ 高公局 FreeWayGIS（地籍圖＋點位編號）</button>
+          <div class="text-[10px] leading-snug text-slate-500">高公局圖台無公開圖磚介接，點位編號只能在該系統查；本圖台內地籍為測繪中心段籍圖＋公有土地地籍圖（上方開關）。按鈕會先複製地圖中心座標，貼到高公局圖台定位。</div>
           <button id="btn-cad-open-nlsc" class="w-full rounded-md border border-slate-700 bg-slate-800 px-2 py-1.5 text-[11px] font-semibold text-emerald-300 hover:bg-slate-700 transition" title="自動複製地圖中心座標並帶座標開啟測繪雲地籍圖，可點查地號">🔎 到測繪雲查地號（地圖中心）</button>
 
           <button id="btn-cad-diag" class="w-full rounded-md border border-slate-700 bg-slate-800 px-2 py-1.5 text-[11px] font-semibold text-amber-300 hover:bg-slate-700 transition" title="用已知有公有土地的位置，實測測繪中心伺服器各縮放層級的回應">🔧 診斷地籍圖磚（圖層沒出來時按）</button>
@@ -8900,6 +8902,7 @@
     document.getElementById('cad-opacity-slider').addEventListener('input', (e) => setCadState({ opacity: Number(e.target.value) / 100 }));
     document.getElementById('cad-opacity-slider').addEventListener('change', () => saveSettings());
     document.getElementById('cad-custom-url').addEventListener('change', (e) => { setCadState({ customUrl: e.target.value }); saveSettings(); });
+    document.getElementById('btn-freeway-gis').onclick = () => { const c = map.getCenter(); copyTextSafe(`${c.lat.toFixed(6)}, ${c.lng.toFixed(6)}`); showToast('📋 已複製地圖中心座標，開啟高公局 FreeWayGIS'); window.open('https://ngispmsap.freeway.gov.tw/FreeWayGIS/home', '_blank', 'noopener'); };
     document.getElementById('btn-cad-open-nlsc').onclick = () => { const c = map.getCenter(); openNlscCadastral(c.lat, c.lng); }; // v56：帶地圖中心座標深連結
     document.getElementById('btn-cad-diag').onclick = runCadDiagnostics;
     document.getElementById('hist-enable-toggle').addEventListener('change', (e) => {
