@@ -11,7 +11,7 @@
   <link rel="manifest" href="manifest.webmanifest" />
   <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png" />
   <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png" />
-  <title>GPS 圖台（手機版 v95）— 街圖・定位・里程・軌跡</title>
+  <title>GPS 圖台（手機版 v96）— 街圖・定位・里程・軌跡</title>
 
   <link rel="preconnect" href="https://unpkg.com" crossorigin />
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
@@ -657,9 +657,9 @@
       <div class="min-w-0">
         <div class="flex items-center gap-2">
           <span class="text-lg">📍</span>
-          <h1 class="truncate text-sm font-bold tracking-tight text-white">GPS 圖台（手機版 v95）</h1>
+          <h1 class="truncate text-sm font-bold tracking-tight text-white">GPS 圖台（手機版 v96）</h1>
         </div>
-        <div class="mt-0.5 text-[11px] text-slate-400">街圖・定位・里程・軌跡（手機版 v95）</div>
+        <div class="mt-0.5 text-[11px] text-slate-400">街圖・定位・里程・軌跡（手機版 v96）</div>
       </div>
       <button id="sidebar-close-mobile" class="rounded-lg p-2 text-slate-400 hover:bg-slate-800 hover:text-white lg:hidden" title="收合選單">✕</button>
     </div>
@@ -6309,7 +6309,12 @@
       if (m < 1000) return m.toFixed(m < 100 ? 1 : 0) + ' m';
       return (m / 1000).toFixed(3) + ' km';
     }
-    window.__measureMath = { hav: hav, polyArea: polyArea, fmtDist: fmtDist };
+    function fmtArea(m2) { // v96：面積同時顯示 m²／公頃(ha)／坪
+      return m2.toLocaleString('zh-TW', { maximumFractionDigits: 1 }) + ' m²（' +
+        (m2 / 10000).toLocaleString('zh-TW', { maximumFractionDigits: 4 }) + ' ha｜' +
+        (m2 / 3.305785).toLocaleString('zh-TW', { maximumFractionDigits: 1 }) + ' 坪）';
+    }
+    window.__measureMath = { hav: hav, polyArea: polyArea, fmtDist: fmtDist, fmtArea: fmtArea };
 
     // ---------- 量測 ----------
     var mBtn = document.getElementById('tool-measure-btn');
@@ -6355,13 +6360,12 @@
       }
       if (!pts.length) {
         mRead.textContent = '尚未加點，點地圖開始量測';
-        mSub.textContent = '量距離：依序點兩點以上；量面積：點三點以上再按「閉合算面積」。';
+        mSub.textContent = '量距離：依序點兩點以上；量面積：點三點以上再按「閉合算面積」（m²／ha／坪）。';
       } else if (pts.length === 1) {
         mRead.textContent = '第 1 點已放，再點下一點';
         mSub.textContent = pts[0].lat.toFixed(6) + ', ' + pts[0].lng.toFixed(6);
       } else if (closed && pts.length >= 3) {
-        mRead.textContent = '面積 ' + t.area.toLocaleString('zh-TW', { maximumFractionDigits: 1 }) +
-          ' m²（' + (t.area / 3.305785).toLocaleString('zh-TW', { maximumFractionDigits: 1 }) + ' 坪）';
+        mRead.textContent = '面積 ' + fmtArea(t.area);
         mSub.textContent = pts.length + ' 點｜周長 ' + fmtDist(t.perimeter) +
           '｜各段 ' + t.segs.concat([t.closeSeg]).map(fmtDist).join('、');
       } else {
