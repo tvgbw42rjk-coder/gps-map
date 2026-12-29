@@ -11,7 +11,7 @@
   <link rel="manifest" href="manifest.webmanifest" />
   <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png" />
   <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png" />
-  <title>GPS 圖台（手機版 v100 整合）— 街圖・定位・里程・軌跡</title>
+  <title>GPS 圖台（手機版 v101 整合）— 街圖・定位・里程・軌跡</title>
 
   <link rel="preconnect" href="https://unpkg.com" crossorigin />
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
@@ -640,7 +640,7 @@
   <div id="password-gate" role="dialog" aria-modal="true" aria-labelledby="password-gate-title">
     <div class="gate-card">
       <div class="gate-icon" aria-hidden="true">🔒</div>
-      <h2 id="password-gate-title">GPS 圖台 <span style="color:#7dd3fc;font-size:13px">手機版 v100</span></h2>
+      <h2 id="password-gate-title">GPS 圖台 <span style="color:#7dd3fc;font-size:13px">手機版 v101</span></h2>
       <p>請輸入密碼後再使用圖台。<br>輸對一次會記住，之後開啟自動登入。</p>
       <input id="password-gate-input" type="password" autocomplete="current-password" placeholder="密碼" aria-label="密碼" />
       <div id="password-gate-error" role="alert" aria-live="polite"></div>
@@ -659,9 +659,9 @@
       <div class="min-w-0">
         <div class="flex items-center gap-2">
           <span class="text-lg">📍</span>
-          <h1 class="truncate text-sm font-bold tracking-tight text-white">GPS 圖台（手機版 v100）</h1>
+          <h1 class="truncate text-sm font-bold tracking-tight text-white">GPS 圖台（手機版 v101）</h1>
         </div>
-        <div class="mt-0.5 text-[11px] text-slate-400">街圖・定位・里程・軌跡（手機版 v100）</div>
+        <div class="mt-0.5 text-[11px] text-slate-400">街圖・定位・里程・軌跡（手機版 v101）</div>
       </div>
       <button id="sidebar-close-mobile" class="rounded-lg p-2 text-slate-400 hover:bg-slate-800 hover:text-white lg:hidden" title="收合選單">✕</button>
     </div>
@@ -780,10 +780,10 @@
     </div>
 
     <!-- 頂部浮動工具列：行動版展開鈕 + 國道百公尺里程直達定位 -->
-    <div id="map-top-bar" class="pointer-events-none absolute top-3 left-3 right-3 z-[900] flex flex-wrap items-start gap-2">
+    <div id="map-top-bar" class="pointer-events-none absolute top-3 left-3 right-3 z-[900] flex flex-wrap items-start gap-2" style="padding-left:148px">
       <!-- 行動版選單按鈕 -->
       <button id="sidebar-toggle-btn" aria-label="開啟工具列" title="工具列" class="pointer-events-auto flex lg:hidden items-center justify-center rounded-xl border border-slate-600 bg-slate-900/92 px-3 py-2 text-xs font-bold text-white shadow-lg hover:bg-slate-800">☰</button>
-      <span id="version-stamp" aria-label="版次 手機版 v100" style="pointer-events:none;align-self:center;background:rgba(2,6,23,.88);color:#7dd3fc;border:1px solid rgba(56,189,248,.6);border-radius:999px;padding:3px 9px;font:700 11px/1.4 system-ui,-apple-system,sans-serif;white-space:nowrap;box-shadow:0 4px 14px rgba(0,0,0,.35)">手機版 v100</span>
+      <span id="version-stamp" aria-label="版次 手機版 v101" style="position:fixed;left:10px;top:calc(10px + env(safe-area-inset-top,0px));z-index:100000;pointer-events:none;background:#0369a1;color:#fff;border:2px solid #7dd3fc;border-radius:999px;padding:6px 14px;font:800 14px/1.4 system-ui,-apple-system,sans-serif;white-space:nowrap;box-shadow:0 4px 16px rgba(0,0,0,.5)">手機版 v101</span>
       <button id="mileage-toggle-btn" type="button" aria-expanded="false" title="國道里程定位" class="pointer-events-auto">🛣️ 里程</button>
 
       <!-- 🛣️ 國道百公尺里程定位與內插列 -->
@@ -5380,6 +5380,37 @@
       close.onclick = ()=>setLayersPanel(false);
       head.appendChild(close); panel.appendChild(head);
 
+      const ovBody = lpSection(panel,'overlay','🏷️ 地籍圖＋點位編號／疊圖', `${overlayActiveCount()}/${OVERLAY_DEFS.length}`);
+      overlayDefsOrdered().forEach((d, idx)=>{
+        const expanded = kmlExpandedIds.has('overlay-'+d.id);
+        const opWrap = document.createElement('div');
+        opWrap.style.cssText = 'display:flex;align-items:center;gap:6px;padding:2px 2px 0;font-size:11px;color:#94a3b8';
+        const pct = Math.round(d.opacity()*100);
+        opWrap.innerHTML = `<span style="white-space:nowrap">${escapeHtml(d.opLabel)}</span><input type="range" min="20" max="100" step="5" value="${pct}" style="flex:1;height:32px" aria-label="${escapeHtml(d.name)}透明度" /><span style="width:36px;text-align:right;font-weight:700;color:#e2e8f0">${pct}%</span>`;
+        const slider = opWrap.querySelector('input'), val = opWrap.querySelector('span:last-child');
+        slider.oninput = ()=>{ val.textContent = slider.value+'%'; d.setOpacity(Number(slider.value)/100); };
+        slider.onchange = ()=>{ saveSettings(); renderLayerPanel(); };
+        let descNode = null;
+        if (expanded) { descNode = document.createElement('div'); descNode.style.cssText='padding:4px 2px 2px;font-size:10.5px;line-height:1.5;color:#94a3b8'; descNode.textContent = d.desc; }
+        ovBody.appendChild(lpRow({
+          name: d.name, color: d.color, visible: d.visible(),
+          countText: d.visible() ? '開' : '關',
+          expanded, dragId: d.id, dragGroup:'overlay', onReorder: reorderOverlayLayers, onDragCancel: renderLayerPanel,
+          labelsOn:false, onLabels:null,
+          extraNode: opWrap, expandNode: descNode,
+          onToggle: (on)=>{ d.set(on); renderLayerPanel(); saveSettings(); },
+          onExpand: ()=>{ const k='overlay-'+d.id; if(kmlExpandedIds.has(k))kmlExpandedIds.delete(k); else kmlExpandedIds.add(k); renderLayerPanel(); }
+        }));
+      });
+
+      // v99：高公局 FreeWayGIS 入口（地籍圖＋點位編號在該系統查，無公開圖磚可疊）
+      const fwWrap = document.createElement('div');
+      fwWrap.style.cssText = 'padding:6px 2px 2px';
+      fwWrap.innerHTML = '<button type="button" id="btn-freeway-gis" style="width:100%;border:1px solid #4d7c0f;background:rgba(54,83,20,.55);color:#d9f99d;border-radius:8px;padding:8px 6px;font-size:12px;font-weight:700">🛣️ 高公局 FreeWayGIS（地籍圖＋點位編號）</button><div style="padding:4px 2px 0;font-size:10.5px;line-height:1.5;color:#94a3b8">高公局無公開圖磚介接，點位編號在該系統查（需其權限）；本圖台地籍為上方段籍圖＋公有土地地籍圖。按下先複製地圖中心座標。</div>';
+      fwWrap.querySelector('#btn-freeway-gis').onclick = openFreewayGis;
+      ovBody.appendChild(fwWrap);
+
+
       const embBody = lpSection(panel,'embedded','📌 常用圖層', `${EMBEDDED_LAYERS.filter(l=>l.visible).length}/${EMBEDDED_LAYERS.length}`);
       EMBEDDED_LAYERS.forEach((layer, idx)=>{
         const expanded = kmlExpandedIds.has(layer.id);
@@ -5422,36 +5453,6 @@
           }
         }));
       });
-
-      const ovBody = lpSection(panel,'overlay','🧩 疊圖（排水／地籍）', `${overlayActiveCount()}/${OVERLAY_DEFS.length}`);
-      overlayDefsOrdered().forEach((d, idx)=>{
-        const expanded = kmlExpandedIds.has('overlay-'+d.id);
-        const opWrap = document.createElement('div');
-        opWrap.style.cssText = 'display:flex;align-items:center;gap:6px;padding:2px 2px 0;font-size:11px;color:#94a3b8';
-        const pct = Math.round(d.opacity()*100);
-        opWrap.innerHTML = `<span style="white-space:nowrap">${escapeHtml(d.opLabel)}</span><input type="range" min="20" max="100" step="5" value="${pct}" style="flex:1;height:32px" aria-label="${escapeHtml(d.name)}透明度" /><span style="width:36px;text-align:right;font-weight:700;color:#e2e8f0">${pct}%</span>`;
-        const slider = opWrap.querySelector('input'), val = opWrap.querySelector('span:last-child');
-        slider.oninput = ()=>{ val.textContent = slider.value+'%'; d.setOpacity(Number(slider.value)/100); };
-        slider.onchange = ()=>{ saveSettings(); renderLayerPanel(); };
-        let descNode = null;
-        if (expanded) { descNode = document.createElement('div'); descNode.style.cssText='padding:4px 2px 2px;font-size:10.5px;line-height:1.5;color:#94a3b8'; descNode.textContent = d.desc; }
-        ovBody.appendChild(lpRow({
-          name: d.name, color: d.color, visible: d.visible(),
-          countText: d.visible() ? '開' : '關',
-          expanded, dragId: d.id, dragGroup:'overlay', onReorder: reorderOverlayLayers, onDragCancel: renderLayerPanel,
-          labelsOn:false, onLabels:null,
-          extraNode: opWrap, expandNode: descNode,
-          onToggle: (on)=>{ d.set(on); renderLayerPanel(); saveSettings(); },
-          onExpand: ()=>{ const k='overlay-'+d.id; if(kmlExpandedIds.has(k))kmlExpandedIds.delete(k); else kmlExpandedIds.add(k); renderLayerPanel(); }
-        }));
-      });
-
-      // v99：高公局 FreeWayGIS 入口（地籍圖＋點位編號在該系統查，無公開圖磚可疊）
-      const fwWrap = document.createElement('div');
-      fwWrap.style.cssText = 'padding:6px 2px 2px';
-      fwWrap.innerHTML = '<button type="button" id="btn-freeway-gis" style="width:100%;border:1px solid #4d7c0f;background:rgba(54,83,20,.55);color:#d9f99d;border-radius:8px;padding:8px 6px;font-size:12px;font-weight:700">🛣️ 高公局 FreeWayGIS（地籍圖＋點位編號）</button><div style="padding:4px 2px 0;font-size:10.5px;line-height:1.5;color:#94a3b8">高公局無公開圖磚介接，點位編號在該系統查（需其權限）；本圖台地籍為上方段籍圖＋公有土地地籍圖。按下先複製地圖中心座標。</div>';
-      fwWrap.querySelector('#btn-freeway-gis').onclick = openFreewayGis;
-      ovBody.appendChild(fwWrap);
 
       // v35：診斷地籍圖磚/自訂DMAPS工具已移除（Max：不用了）；疊圖5層保留
       const builtins = kmlLayers.filter(k=>k.builtin);
