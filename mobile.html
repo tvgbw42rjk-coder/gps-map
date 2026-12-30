@@ -11,7 +11,7 @@
   <link rel="manifest" href="manifest.webmanifest" />
   <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png" />
   <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png" />
-  <title>GPS 圖台（手機版 v106 整合）— 街圖・定位・里程・軌跡</title>
+  <title>GPS 圖台（手機版 v107 整合）— 街圖・定位・里程・軌跡</title>
 
   <link rel="preconnect" href="https://unpkg.com" crossorigin />
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
@@ -640,7 +640,7 @@
   <div id="password-gate" role="dialog" aria-modal="true" aria-labelledby="password-gate-title">
     <div class="gate-card">
       <div class="gate-icon" aria-hidden="true">🔒</div>
-      <h2 id="password-gate-title">GPS 圖台 <span style="color:#7dd3fc;font-size:13px">手機版 v106</span></h2>
+      <h2 id="password-gate-title">GPS 圖台 <span style="color:#7dd3fc;font-size:13px">手機版 v107</span></h2>
       <p>請輸入密碼後再使用圖台。<br>輸對一次會記住，之後開啟自動登入。</p>
       <input id="password-gate-input" type="password" autocomplete="current-password" placeholder="密碼" aria-label="密碼" />
       <div id="password-gate-error" role="alert" aria-live="polite"></div>
@@ -659,9 +659,9 @@
       <div class="min-w-0">
         <div class="flex items-center gap-2">
           <span class="text-lg">📍</span>
-          <h1 class="truncate text-sm font-bold tracking-tight text-white">GPS 圖台（手機版 v106）</h1>
+          <h1 class="truncate text-sm font-bold tracking-tight text-white">GPS 圖台（手機版 v107）</h1>
         </div>
-        <div class="mt-0.5 text-[11px] text-slate-400">街圖・定位・里程・軌跡（手機版 v106）</div>
+        <div class="mt-0.5 text-[11px] text-slate-400">街圖・定位・里程・軌跡（手機版 v107）</div>
       </div>
       <button id="sidebar-close-mobile" class="rounded-lg p-2 text-slate-400 hover:bg-slate-800 hover:text-white lg:hidden" title="收合選單">✕</button>
     </div>
@@ -780,10 +780,9 @@
     </div>
 
     <!-- 頂部浮動工具列：行動版展開鈕 + 國道百公尺里程直達定位 -->
-    <div id="map-top-bar" class="pointer-events-none absolute top-3 left-3 right-3 z-[900] flex flex-wrap items-start gap-2" style="padding-left:148px">
+    <div id="map-top-bar" class="pointer-events-none absolute top-3 left-3 right-3 z-[900] flex flex-wrap items-start gap-2" >
       <!-- 行動版選單按鈕 -->
       <button id="sidebar-toggle-btn" aria-label="開啟工具列" title="工具列" class="pointer-events-auto flex lg:hidden items-center justify-center rounded-xl border border-slate-600 bg-slate-900/92 px-3 py-2 text-xs font-bold text-white shadow-lg hover:bg-slate-800">☰</button>
-      <span id="version-stamp" aria-label="版次 手機版 v106" style="position:fixed;left:10px;top:calc(10px + env(safe-area-inset-top,0px));z-index:100000;pointer-events:none;background:#0369a1;color:#fff;border:2px solid #7dd3fc;border-radius:999px;padding:6px 14px;font:800 14px/1.4 system-ui,-apple-system,sans-serif;white-space:nowrap;box-shadow:0 4px 16px rgba(0,0,0,.5)">手機版 v106</span>
       <button id="mileage-toggle-btn" type="button" aria-expanded="false" title="國道里程定位" class="pointer-events-auto">🛣️ 里程</button>
 
       <!-- 🛣️ 國道百公尺里程定位與內插列 -->
@@ -981,6 +980,7 @@
     <div id="zoom-btns" role="group" aria-label="地圖放大縮小">
       <button id="zoom-in-btn" type="button" aria-label="放大地圖" title="放大（長按連續）">＋</button>
       <button id="zoom-out-btn" type="button" aria-label="縮小地圖" title="縮小（長按連續）">－</button>
+      <span id="version-stamp" aria-label="版次 手機版 v107" style="pointer-events:none;background:rgba(3,105,161,.85);color:#fff;border:1px solid #7dd3fc;border-radius:8px;padding:1px 0;font:700 11px/1.5 system-ui,sans-serif;text-align:center;white-space:nowrap">v107</span>
     </div>
 
     <!-- v44 手機底部操作列（桌機隱藏） -->
@@ -1241,7 +1241,7 @@
       markerZoomAnimation: false, // v37：數百 DOM marker/tooltip 不做縮放動畫重排
       bounceAtZoomLimits: false
     });
-    window.__gpsMap = map; // v106 樁位圖層共用
+    window.__gpsMap = map; // v107 樁位圖層共用
     // v37：低倍率隱藏常駐標籤（見 CSS .map-zoom-low），只在跨門檻時切 class
     (() => {
       const el = map.getContainer();
@@ -5409,7 +5409,7 @@
       fwWrap.style.cssText = 'padding:6px 2px 2px';
       fwWrap.innerHTML = '<button type="button" id="btn-freeway-gis" style="width:100%;border:1px solid #4d7c0f;background:rgba(54,83,20,.55);color:#d9f99d;border-radius:8px;padding:8px 6px;font-size:12px;font-weight:700">🛣️ 高公局 FreeWayGIS（地籍圖＋點位編號）</button><div style="padding:4px 2px 0;font-size:10.5px;line-height:1.5;color:#94a3b8">路權樁點位已匯入上方開關；地籍圖磚在高公局系統查，本圖台地籍為上方段籍圖＋公有土地地籍圖。按下先複製地圖中心座標。</div>';
       fwWrap.querySelector('#btn-freeway-gis').onclick = openFreewayGis;
-      // v106：高公局路權樁點位（加密 data/stake-points.json.enc）
+      // v107：高公局路權樁點位（加密 data/stake-points.json.enc）
       const stakeWrap = document.createElement('div');
       stakeWrap.style.cssText = 'padding:6px 2px 2px';
       stakeWrap.innerHTML = '<label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-size:13px;color:#e2e8f0"><input type="checkbox" class="stake-toggle" style="width:20px;height:20px;accent-color:#a3e635" '+(window.__stakeState&&window.__stakeState.on?'checked':'')+' /><span style="flex:1">📍 高公局路權樁點位（73,276點）</span><span class="stake-badge" style="font-size:11px;color:#94a3b8">'+(window.__stakeState&&window.__stakeState.on?'開啟中':'未啟用')+'</span></label><div style="padding:4px 2px 0;font-size:10.5px;line-height:1.5;color:#94a3b8">界樁綠／控制點紅／虛樁灰；放大 Z17 以上顯示樁號，點點位看里程與工務段。</div><label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-size:13px;color:#fecaca;padding-top:6px"><input type="checkbox" class="unmatched-toggle" style="width:20px;height:20px;accent-color:#dc2626" '+(window.__stakeState&&window.__stakeState.unmatchedOn?'checked':'')+' /><span style="flex:1">📌 未配對樁點大圖釘（1,065點）</span><span class="unmatched-badge" style="font-size:11px;color:#94a3b8">'+(window.__stakeState&&window.__stakeState.unmatchedOn?'開啟中':'未啟用')+'</span></label><div style="padding:4px 2px 0;font-size:10.5px;line-height:1.5;color:#94a3b8">苗栗段 KMZ 有、高公局無對應的點，紅色大圖釘＋原標籤（Z14 以上顯示標籤）。</div><div class="stake-search-wrap" style="display:flex;gap:4px;margin:4px 0"><input class="stake-search-input" type="text" placeholder="搜尋樁號（地政樁號如 4742、769，或高公局樁號）" style="flex:1;min-width:0;background:#0f172a;color:#e2e8f0;border:1px solid #475569;border-radius:6px;padding:5px 7px;font-size:12px" /><button type="button" class="stake-search-btn" style="background:#365314;color:#d9f99d;border:1px solid #4d7c0f;border-radius:6px;padding:5px 10px;font-size:12px;font-weight:700">定位</button></div><div class="stake-search-result" style="font-size:11px;line-height:1.6;color:#cbd5e1"></div>';
@@ -9496,7 +9496,7 @@ body.manual-bearing .leaflet-control-scale{display:none!important}
  #zoom-btns{right:auto;left:calc(8px + env(safe-area-inset-left,0px))}
 }
 </style>
-<!-- v106 高公局路權樁點位（加密 data/stake-points.json.enc，同圖台密碼；視窗內渲染、高倍率標籤） -->
+<!-- v107 高公局路權樁點位（加密 data/stake-points.json.enc，同圖台密碼；視窗內渲染、高倍率標籤） -->
 <style>
 .stake-label{background:rgba(2,6,23,.82);border:1px solid #a3e635;color:#ecfccb;border-radius:4px;padding:0 3px;font:700 10px/1.5 system-ui,sans-serif;white-space:nowrap;pointer-events:none}
 .unmatched-pin{position:relative;width:30px;height:42px;pointer-events:none}

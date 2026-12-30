@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-<title>GPS 圖台 v106（整合版）</title>
+<title>GPS 圖台 v107（整合版）</title>
 <link rel="manifest" href="manifest.webmanifest" />
 <link rel="apple-touch-icon" href="apple-touch-icon.png" />
 
@@ -20,7 +20,7 @@
 #password-gate-btn:disabled,#password-gate-input:disabled{opacity:.55;cursor:wait}
 #password-gate .gate-alt{margin-top:14px;text-align:center;font-size:13px;color:#94a3b8}
 #password-gate .gate-alt a{color:#38bdf8;text-decoration:none;font-weight:700}
-#version-stamp{position:fixed;left:10px;top:calc(10px + env(safe-area-inset-top,0px));z-index:100000;pointer-events:none;background:#0369a1;color:#fff;border:2px solid #7dd3fc;border-radius:999px;padding:6px 14px;font:800 14px/1.4 system-ui,sans-serif;box-shadow:0 4px 16px rgba(0,0,0,.5)}
+#version-stamp{position:fixed;left:10px;top:calc(10px + env(safe-area-inset-top,0px));z-index:100000;pointer-events:none;background:#0369a1;color:#fff;border:1px solid #7dd3fc;border-radius:999px;padding:2px 8px;font:700 11px/1.4 system-ui,sans-serif;box-shadow:0 4px 16px rgba(0,0,0,.5)}
 </style>
 
 </head>
@@ -29,7 +29,7 @@
 <div id="password-gate" role="dialog" aria-modal="true" aria-labelledby="password-gate-title">
   <div class="gate-card">
     <div class="gate-icon" aria-hidden="true">🔒</div>
-    <h2 id="password-gate-title">GPS 圖台 <span style="color:#7dd3fc;font-size:13px">v106</span></h2>
+    <h2 id="password-gate-title">GPS 圖台 <span style="color:#7dd3fc;font-size:13px">v107</span></h2>
     <p>請輸入密碼後再使用圖台。<br>輸對一次會記住，之後開啟自動登入。</p>
     <input id="password-gate-input" type="password" autocomplete="current-password" placeholder="密碼" aria-label="密碼" />
     <div id="password-gate-error" role="alert" aria-live="polite"></div>
@@ -111,6 +111,6 @@
   })();
 })();
 </script>
-<div id="version-stamp" aria-label="版次 v106">v106</div>
+<div id="version-stamp" aria-label="版次 v107">v107</div>
 </body>
 </html>
