@@ -11,7 +11,7 @@
   <link rel="manifest" href="manifest.webmanifest" />
   <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png" />
   <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png" />
-  <title>GPS 圖台（手機版 v119 整合）— 街圖・定位・里程・軌跡</title>
+  <title>GPS 圖台（手機版 v120 整合）— 街圖・定位・里程・軌跡</title>
 
   <link rel="preconnect" href="https://unpkg.com" crossorigin />
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
@@ -646,7 +646,7 @@
   <div id="password-gate" role="dialog" aria-modal="true" aria-labelledby="password-gate-title">
     <div class="gate-card">
       <div class="gate-icon" aria-hidden="true">🔒</div>
-      <h2 id="password-gate-title">GPS 圖台 <span style="color:#7dd3fc;font-size:13px">手機版 v119</span></h2>
+      <h2 id="password-gate-title">GPS 圖台 <span style="color:#7dd3fc;font-size:13px">手機版 v120</span></h2>
       <p>請輸入密碼後再使用圖台。<br>輸對一次會記住，之後開啟自動登入。</p>
       <input id="password-gate-input" type="password" autocomplete="current-password" placeholder="密碼" aria-label="密碼" />
       <div id="password-gate-error" role="alert" aria-live="polite"></div>
@@ -665,9 +665,9 @@
       <div class="min-w-0">
         <div class="flex items-center gap-2">
           <span class="text-lg">📍</span>
-          <h1 class="truncate text-sm font-bold tracking-tight text-white">GPS 圖台（手機版 v119）</h1>
+          <h1 class="truncate text-sm font-bold tracking-tight text-white">GPS 圖台（手機版 v120）</h1>
         </div>
-        <div class="mt-0.5 text-[11px] text-slate-400">街圖・定位・里程・軌跡（手機版 v119）</div>
+        <div class="mt-0.5 text-[11px] text-slate-400">街圖・定位・里程・軌跡（手機版 v120）</div>
       </div>
       <button id="sidebar-close-mobile" class="rounded-lg p-2 text-slate-400 hover:bg-slate-800 hover:text-white lg:hidden" title="收合選單">✕</button>
     </div>
@@ -986,7 +986,7 @@
     <div id="zoom-btns" role="group" aria-label="地圖放大縮小">
       <button id="zoom-in-btn" type="button" aria-label="放大地圖" title="放大（長按連續）">＋</button>
       <button id="zoom-out-btn" type="button" aria-label="縮小地圖" title="縮小（長按連續）">－</button>
-      <span id="version-stamp" aria-label="版次 手機版 v119" style="pointer-events:none;background:rgba(3,105,161,.85);color:#fff;border:1px solid #7dd3fc;border-radius:8px;padding:1px 0;font:700 11px/1.5 system-ui,sans-serif;text-align:center;white-space:nowrap">v119</span>
+      <span id="version-stamp" aria-label="版次 手機版 v120" style="pointer-events:none;background:rgba(3,105,161,.85);color:#fff;border:1px solid #7dd3fc;border-radius:8px;padding:1px 0;font:700 11px/1.5 system-ui,sans-serif;text-align:center;white-space:nowrap">v120</span>
     </div>
 
     <!-- v44 手機底部操作列（桌機隱藏） -->
@@ -9928,9 +9928,9 @@ html.android-compact{--ui-rail-w:46px;--ui-panel-right:calc(62px + env(safe-area
 </style>
 <script>if(/Android/i.test(navigator.userAgent))document.documentElement.classList.add('android-compact');</script>
 
-<!-- v119 安卓三修（Max 2026-12-31：旋轉一樣卡、右欄按鈕重疊、底圖功能表沒出現）
+<!-- v120 安卓三修（Max 2026-12-31：旋轉一樣卡、右欄按鈕重疊、底圖功能表沒出現）
      1) 重疊根因：v116 android-compact 只重排量測/照片/座標三鈕 top，其餘七鈕沿用舊 top，
-        高度改46後與座標鈕相壓。v119 十鈕整欄統一 top（直向），矮螢幕再壓一級。
+        高度改46後與座標鈕相壓。v120 十鈕整欄統一 top（直向），矮螢幕再壓一級。
      2) 底圖選單：不再只靠合成 click 鏈。pointerup/touchend 後直接強制目標開關狀態
         （v116 已開就保持、沒開就補開），原生 click 抑制；選單改 fixed 定位確保可見。
      3) 旋轉卡：bearing 限30fps+0.5度量化；雙指捏合 zoom 延到放開才套一次
@@ -10062,11 +10062,11 @@ body.manual-rotating .leaflet-tile{image-rendering:auto}
   document.addEventListener('pointerup',function(){setTimeout(flushZoom,0)});
   document.addEventListener('pointercancel',function(){setTimeout(flushZoom,0)});
  }
- window.__v119Test={setMenu:setMenu,getEnforced:function(){return{at:enforcedAt,open:enforcedOpen}},
+ window.__v120Test={setMenu:setMenu,getEnforced:function(){return{at:enforcedAt,open:enforcedOpen}},
   getZoomAcc:function(){return zoomAcc},flushBearing:flush};
 })();
 </script>
-<!-- v119 安卓三件重修（Max 2026-12-31：v117 三件都沒改好）
+<!-- v120 安卓三件重修（Max 2026-12-31：v117 三件都沒改好）
      截圖 920x2048 換算：CSS 約 371-412 x 826-915。右欄改單一規格：
      羅盤 top50 h48；九工具 h44、間距5（top 104..496，底540），
      在 826 高時縮放鈕頂約565，不重疊。底圖鈕改單一狀態機攔截全部
@@ -10180,12 +10180,12 @@ body.manual-rotating #map{will-change:transform;backface-visibility:hidden}
  }
  document.addEventListener('pointerup',flushFinal);
  document.addEventListener('pointercancel',flushFinal);
- window.__v119Test={setMenu:setMenu,toggleTo:toggleTo,applyDeg:applyDeg,
+ window.__v120Test={setMenu:setMenu,toggleTo:toggleTo,applyDeg:applyDeg,
   getLastToggle:function(){return lastToggle}};
 })();
 </script>
 
-<!-- v119 安卓三修（Max：功能表太大、按鈕遮住、旋轉卡頓）
+<!-- v120 安卓三修（Max：功能表太大、按鈕遮住、旋轉卡頓）
  1) 右欄整欄縮小：羅盤42+九工具40/間距3，旋轉鈕底478+safe，避開縮放鈕頂。
     v118底540+safe-area(~47)=587壓到縮放鈕頂586，是遮住主因。
  2) popup/底圖選單/面板縮小（寬度、字體、按鈕高）。
@@ -10231,6 +10231,63 @@ body.manual-rotating #map{will-change:transform;backface-visibility:hidden;conta
 body.manual-rotating .leaflet-tile{transition:none!important;animation:none!important}
 body.manual-rotating .leaflet-fade-anim .leaflet-tile{opacity:1!important}
 </style>
-<script>window.__v119Test={railBottom:478,popupMaxW:238};</script>
+<script>window.__v120Test={railBottom:478,popupMaxW:238};</script>
+
+<!-- v120 旋轉超過90度卡死（Max）：根因是 cover scale，412x915 直式轉90度
+ scale=2.27、45度2.28，整個地圖層以5倍面積重繪，WebView GPU 撐不住；
+ 另 apply() 每個 pointermove 排 invalidateSize，手指稍停180ms就在手勢中
+ 重算圖磚。v120：scale 上限1.5（轉大角度邊角露底色換流暢）、手勢中
+ invalidateSize 延到放開、移除 contain:paint。 -->
+<style>
+body.manual-rotating #map{contain:none!important}
+body.nav-rotating{background:#0f172a}
+</style>
+<script>
+(function(){
+ if(!/Android/i.test(navigator.userAgent))return;
+ var map=window.__gpsMap; if(!map)return;
+ var CAP=1.5,raf=0,pending,hasPending=false,lastDeg=null;
+ function scaleFor(deg,w,h){var r=deg*Math.PI/180;
+  var cover=Math.max((w*Math.abs(Math.cos(r))+h*Math.abs(Math.sin(r)))/w,
+                     (w*Math.abs(Math.sin(r))+h*Math.abs(Math.cos(r)))/h)*1.02;
+  return Math.min(cover,CAP)}
+ function applyDeg(deg){
+  var el=map.getContainer();
+  if(deg==null){el.style.transform='';document.body.classList.remove('nav-rotating','manual-bearing','manual-rotating');
+   window.__navBearing=0;window.__navScale=1;lastDeg=null;
+   window.dispatchEvent(new Event('nav-bearing'));return}
+  deg=Math.round(deg);
+  if(lastDeg!=null&&Math.abs(((deg-lastDeg+540)%360)-180)<1)return;
+  lastDeg=deg;
+  var sc=scaleFor(deg,el.clientWidth||1,el.clientHeight||1);
+  document.body.classList.add('nav-rotating');
+  el.style.transform='translateZ(0) rotate('+(-deg)+'deg) scale('+sc.toFixed(3)+')';
+  window.__navBearing=deg;window.__navScale=sc;
+  if(!document.body.classList.contains('manual-rotating'))
+   window.dispatchEvent(new Event('nav-bearing'));
+ }
+ window.__applyMapBearing=function(deg){
+  if(deg==null){hasPending=false;if(raf){cancelAnimationFrame(raf);raf=0}applyDeg(null);return}
+  pending=deg;hasPending=true;
+  if(!raf)raf=requestAnimationFrame(function(){raf=0;if(hasPending){hasPending=false;applyDeg(pending)}});
+ };
+ /* 手勢中擋 invalidateSize（圖磚重算），放開後補一次 */
+ var origInv=map.invalidateSize.bind(map),invQueued=false,invOpts=null;
+ map.invalidateSize=function(opts){
+  if(document.body.classList.contains('manual-rotating')){invQueued=true;invOpts=opts;return map}
+  return origInv(opts)};
+ function flushFinal(){
+  if(hasPending){hasPending=false;applyDeg(pending)}
+  setTimeout(function(){
+   if(invQueued&&!document.body.classList.contains('manual-rotating')){invQueued=false;try{origInv(invOpts||{pan:false})}catch(e){}}
+   if(!document.body.classList.contains('manual-rotating'))
+    window.dispatchEvent(new Event('nav-bearing'))},0);
+ }
+ document.addEventListener('pointerup',flushFinal);
+ document.addEventListener('pointercancel',flushFinal);
+ window.__v120Test={scaleFor:scaleFor,cap:CAP,applyDeg:applyDeg,
+  getInvQueued:function(){return invQueued}};
+})();
+</script>
 </body>
 </html>
