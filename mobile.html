@@ -11,7 +11,7 @@
   <link rel="manifest" href="manifest.webmanifest" />
   <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png" />
   <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png" />
-  <title>GPS 圖台（手機版 v118 整合）— 街圖・定位・里程・軌跡</title>
+  <title>GPS 圖台（手機版 v119 整合）— 街圖・定位・里程・軌跡</title>
 
   <link rel="preconnect" href="https://unpkg.com" crossorigin />
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
@@ -646,7 +646,7 @@
   <div id="password-gate" role="dialog" aria-modal="true" aria-labelledby="password-gate-title">
     <div class="gate-card">
       <div class="gate-icon" aria-hidden="true">🔒</div>
-      <h2 id="password-gate-title">GPS 圖台 <span style="color:#7dd3fc;font-size:13px">手機版 v118</span></h2>
+      <h2 id="password-gate-title">GPS 圖台 <span style="color:#7dd3fc;font-size:13px">手機版 v119</span></h2>
       <p>請輸入密碼後再使用圖台。<br>輸對一次會記住，之後開啟自動登入。</p>
       <input id="password-gate-input" type="password" autocomplete="current-password" placeholder="密碼" aria-label="密碼" />
       <div id="password-gate-error" role="alert" aria-live="polite"></div>
@@ -665,9 +665,9 @@
       <div class="min-w-0">
         <div class="flex items-center gap-2">
           <span class="text-lg">📍</span>
-          <h1 class="truncate text-sm font-bold tracking-tight text-white">GPS 圖台（手機版 v118）</h1>
+          <h1 class="truncate text-sm font-bold tracking-tight text-white">GPS 圖台（手機版 v119）</h1>
         </div>
-        <div class="mt-0.5 text-[11px] text-slate-400">街圖・定位・里程・軌跡（手機版 v118）</div>
+        <div class="mt-0.5 text-[11px] text-slate-400">街圖・定位・里程・軌跡（手機版 v119）</div>
       </div>
       <button id="sidebar-close-mobile" class="rounded-lg p-2 text-slate-400 hover:bg-slate-800 hover:text-white lg:hidden" title="收合選單">✕</button>
     </div>
@@ -986,7 +986,7 @@
     <div id="zoom-btns" role="group" aria-label="地圖放大縮小">
       <button id="zoom-in-btn" type="button" aria-label="放大地圖" title="放大（長按連續）">＋</button>
       <button id="zoom-out-btn" type="button" aria-label="縮小地圖" title="縮小（長按連續）">－</button>
-      <span id="version-stamp" aria-label="版次 手機版 v118" style="pointer-events:none;background:rgba(3,105,161,.85);color:#fff;border:1px solid #7dd3fc;border-radius:8px;padding:1px 0;font:700 11px/1.5 system-ui,sans-serif;text-align:center;white-space:nowrap">v118</span>
+      <span id="version-stamp" aria-label="版次 手機版 v119" style="pointer-events:none;background:rgba(3,105,161,.85);color:#fff;border:1px solid #7dd3fc;border-radius:8px;padding:1px 0;font:700 11px/1.5 system-ui,sans-serif;text-align:center;white-space:nowrap">v119</span>
     </div>
 
     <!-- v44 手機底部操作列（桌機隱藏） -->
@@ -9928,9 +9928,9 @@ html.android-compact{--ui-rail-w:46px;--ui-panel-right:calc(62px + env(safe-area
 </style>
 <script>if(/Android/i.test(navigator.userAgent))document.documentElement.classList.add('android-compact');</script>
 
-<!-- v118 安卓三修（Max 2026-12-31：旋轉一樣卡、右欄按鈕重疊、底圖功能表沒出現）
+<!-- v119 安卓三修（Max 2026-12-31：旋轉一樣卡、右欄按鈕重疊、底圖功能表沒出現）
      1) 重疊根因：v116 android-compact 只重排量測/照片/座標三鈕 top，其餘七鈕沿用舊 top，
-        高度改46後與座標鈕相壓。v118 十鈕整欄統一 top（直向），矮螢幕再壓一級。
+        高度改46後與座標鈕相壓。v119 十鈕整欄統一 top（直向），矮螢幕再壓一級。
      2) 底圖選單：不再只靠合成 click 鏈。pointerup/touchend 後直接強制目標開關狀態
         （v116 已開就保持、沒開就補開），原生 click 抑制；選單改 fixed 定位確保可見。
      3) 旋轉卡：bearing 限30fps+0.5度量化；雙指捏合 zoom 延到放開才套一次
@@ -10062,11 +10062,11 @@ body.manual-rotating .leaflet-tile{image-rendering:auto}
   document.addEventListener('pointerup',function(){setTimeout(flushZoom,0)});
   document.addEventListener('pointercancel',function(){setTimeout(flushZoom,0)});
  }
- window.__v118Test={setMenu:setMenu,getEnforced:function(){return{at:enforcedAt,open:enforcedOpen}},
+ window.__v119Test={setMenu:setMenu,getEnforced:function(){return{at:enforcedAt,open:enforcedOpen}},
   getZoomAcc:function(){return zoomAcc},flushBearing:flush};
 })();
 </script>
-<!-- v118 安卓三件重修（Max 2026-12-31：v117 三件都沒改好）
+<!-- v119 安卓三件重修（Max 2026-12-31：v117 三件都沒改好）
      截圖 920x2048 換算：CSS 約 371-412 x 826-915。右欄改單一規格：
      羅盤 top50 h48；九工具 h44、間距5（top 104..496，底540），
      在 826 高時縮放鈕頂約565，不重疊。底圖鈕改單一狀態機攔截全部
@@ -10162,7 +10162,7 @@ body.manual-rotating #map{will-change:transform;backface-visibility:hidden}
   var sc=Math.max((w*Math.abs(Math.cos(r))+h*Math.abs(Math.sin(r)))/w,
                   (w*Math.abs(Math.sin(r))+h*Math.abs(Math.cos(r)))/h)*1.02;
   document.body.classList.add('nav-rotating');
-  el.style.transform='rotate('+(-deg)+'deg) scale('+sc.toFixed(3)+')';
+  el.style.transform='translateZ(0) rotate('+(-deg)+'deg) scale('+sc.toFixed(3)+')';
   window.__navBearing=deg;window.__navScale=sc;
   if(!document.body.classList.contains('manual-rotating'))
    window.dispatchEvent(new Event('nav-bearing')); /* 非手勢（導航羅盤）照常同步 */
@@ -10180,9 +10180,57 @@ body.manual-rotating #map{will-change:transform;backface-visibility:hidden}
  }
  document.addEventListener('pointerup',flushFinal);
  document.addEventListener('pointercancel',flushFinal);
- window.__v118Test={setMenu:setMenu,toggleTo:toggleTo,applyDeg:applyDeg,
+ window.__v119Test={setMenu:setMenu,toggleTo:toggleTo,applyDeg:applyDeg,
   getLastToggle:function(){return lastToggle}};
 })();
 </script>
+
+<!-- v119 安卓三修（Max：功能表太大、按鈕遮住、旋轉卡頓）
+ 1) 右欄整欄縮小：羅盤42+九工具40/間距3，旋轉鈕底478+safe，避開縮放鈕頂。
+    v118底540+safe-area(~47)=587壓到縮放鈕頂586，是遮住主因。
+ 2) popup/底圖選單/面板縮小（寬度、字體、按鈕高）。
+ 3) 旋轉：手勢中 panes display:none（非visibility）、圖磚無transition、
+    transform translateZ(0) GPU合成、contain:layout paint。 -->
+<style>
+@media(max-width:1023px) and (orientation:portrait){
+ html.android-compact #compass-btn{top:calc(48px + env(safe-area-inset-top,0px))!important;height:42px!important;min-height:42px!important;width:42px!important;min-width:42px!important;right:calc(6px + env(safe-area-inset-right,0px))!important}
+ html.android-compact #compass-btn svg{width:24px!important;height:24px!important}
+ html.android-compact #tool-measure-btn,html.android-compact #tool-photo-btn,html.android-compact #tool-coord-btn,
+ html.android-compact #hike-search-open-btn,html.android-compact #hike-btn,html.android-compact #tool-qr-btn,
+ html.android-compact #tool-locate-btn,html.android-compact #tool-mileage-label-btn,html.android-compact #tool-rotate-btn{
+  height:40px!important;min-height:40px!important;width:42px!important;min-width:42px!important;
+  right:calc(6px + env(safe-area-inset-right,0px))!important;font-size:15px!important;padding:2px 1px!important}
+ html.android-compact .tl,html.android-compact #hike-search-open-btn span,html.android-compact #hike-btn span{font-size:8.5px!important}
+ html.android-compact #tool-measure-btn{top:calc(94px + env(safe-area-inset-top,0px))!important}
+ html.android-compact #tool-photo-btn{top:calc(137px + env(safe-area-inset-top,0px))!important}
+ html.android-compact #tool-coord-btn{top:calc(180px + env(safe-area-inset-top,0px))!important}
+ html.android-compact #hike-search-open-btn{top:calc(223px + env(safe-area-inset-top,0px))!important}
+ html.android-compact #hike-btn{top:calc(266px + env(safe-area-inset-top,0px))!important}
+ html.android-compact #tool-qr-btn{top:calc(309px + env(safe-area-inset-top,0px))!important}
+ html.android-compact #tool-locate-btn{top:calc(352px + env(safe-area-inset-top,0px))!important}
+ html.android-compact #tool-mileage-label-btn{top:calc(395px + env(safe-area-inset-top,0px))!important}
+ html.android-compact #tool-rotate-btn{top:calc(438px + env(safe-area-inset-top,0px))!important}
+ html.android-compact #zoom-btns{right:calc(6px + env(safe-area-inset-right,0px))!important;bottom:calc(64px + env(safe-area-inset-bottom,0px))!important}
+ html.android-compact #zoom-btns button{width:42px!important;height:42px!important;min-width:42px!important;min-height:42px!important;font-size:22px!important}
+ html.android-compact #version-stamp{font-size:10px!important}
+ /* 功能表縮小 */
+ html.android-compact .leaflet-popup-content{margin:8px!important;font-size:11px!important;max-width:min(238px,68vw)!important;line-height:1.45!important}
+ html.android-compact .leaflet-popup-content .popup-btn{min-height:34px!important;height:34px!important;padding:4px 6px!important;font-size:11.5px!important;border-radius:7px!important}
+ html.android-compact .leaflet-popup-close-button{width:32px!important;height:32px!important;padding:4px 4px 0 0!important;font-size:16px!important}
+ html.android-compact #basemap-menu{width:min(218px,calc(100vw - 16px))!important;top:calc(48px + env(safe-area-inset-top,0px))!important}
+ html.android-compact #basemap-menu button{min-height:34px!important;height:auto!important;padding:5px 8px!important;font-size:11.5px!important}
+ html.android-compact #basemap-menu .menu-section-title{font-size:10px!important;padding:4px 8px 2px!important}
+ html.android-compact #layers-panel,html.android-compact #tracks-panel{width:min(258px,calc(100vw - 16px))!important;top:calc(48px + env(safe-area-inset-top,0px))!important;font-size:11.5px!important}
+ html.android-compact #mobile-action-bar button{min-height:42px!important;height:42px!important;font-size:12.5px!important}
+}
+/* 旋轉效能：手勢中徹底不繪製向量/標記層 */
+body.manual-rotating .leaflet-overlay-pane,body.manual-rotating .leaflet-marker-pane,
+body.manual-rotating .leaflet-shadow-pane,body.manual-rotating .leaflet-tooltip-pane,
+body.manual-rotating .leaflet-popup-pane{display:none!important}
+body.manual-rotating #map{will-change:transform;backface-visibility:hidden;contain:layout paint;transform-origin:50% 50%}
+body.manual-rotating .leaflet-tile{transition:none!important;animation:none!important}
+body.manual-rotating .leaflet-fade-anim .leaflet-tile{opacity:1!important}
+</style>
+<script>window.__v119Test={railBottom:478,popupMaxW:238};</script>
 </body>
 </html>
