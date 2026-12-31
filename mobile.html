@@ -11,7 +11,7 @@
   <link rel="manifest" href="manifest.webmanifest" />
   <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png" />
   <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png" />
-  <title>GPS 圖台（手機版 v109 整合）— 街圖・定位・里程・軌跡</title>
+  <title>GPS 圖台（手機版 v110 整合）— 街圖・定位・里程・軌跡</title>
 
   <link rel="preconnect" href="https://unpkg.com" crossorigin />
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
@@ -640,7 +640,7 @@
   <div id="password-gate" role="dialog" aria-modal="true" aria-labelledby="password-gate-title">
     <div class="gate-card">
       <div class="gate-icon" aria-hidden="true">🔒</div>
-      <h2 id="password-gate-title">GPS 圖台 <span style="color:#7dd3fc;font-size:13px">手機版 v109</span></h2>
+      <h2 id="password-gate-title">GPS 圖台 <span style="color:#7dd3fc;font-size:13px">手機版 v110</span></h2>
       <p>請輸入密碼後再使用圖台。<br>輸對一次會記住，之後開啟自動登入。</p>
       <input id="password-gate-input" type="password" autocomplete="current-password" placeholder="密碼" aria-label="密碼" />
       <div id="password-gate-error" role="alert" aria-live="polite"></div>
@@ -659,9 +659,9 @@
       <div class="min-w-0">
         <div class="flex items-center gap-2">
           <span class="text-lg">📍</span>
-          <h1 class="truncate text-sm font-bold tracking-tight text-white">GPS 圖台（手機版 v109）</h1>
+          <h1 class="truncate text-sm font-bold tracking-tight text-white">GPS 圖台（手機版 v110）</h1>
         </div>
-        <div class="mt-0.5 text-[11px] text-slate-400">街圖・定位・里程・軌跡（手機版 v109）</div>
+        <div class="mt-0.5 text-[11px] text-slate-400">街圖・定位・里程・軌跡（手機版 v110）</div>
       </div>
       <button id="sidebar-close-mobile" class="rounded-lg p-2 text-slate-400 hover:bg-slate-800 hover:text-white lg:hidden" title="收合選單">✕</button>
     </div>
@@ -980,7 +980,7 @@
     <div id="zoom-btns" role="group" aria-label="地圖放大縮小">
       <button id="zoom-in-btn" type="button" aria-label="放大地圖" title="放大（長按連續）">＋</button>
       <button id="zoom-out-btn" type="button" aria-label="縮小地圖" title="縮小（長按連續）">－</button>
-      <span id="version-stamp" aria-label="版次 手機版 v109" style="pointer-events:none;background:rgba(3,105,161,.85);color:#fff;border:1px solid #7dd3fc;border-radius:8px;padding:1px 0;font:700 11px/1.5 system-ui,sans-serif;text-align:center;white-space:nowrap">v109</span>
+      <span id="version-stamp" aria-label="版次 手機版 v110" style="pointer-events:none;background:rgba(3,105,161,.85);color:#fff;border:1px solid #7dd3fc;border-radius:8px;padding:1px 0;font:700 11px/1.5 system-ui,sans-serif;text-align:center;white-space:nowrap">v110</span>
     </div>
 
     <!-- v44 手機底部操作列（桌機隱藏） -->
@@ -1241,7 +1241,7 @@
       markerZoomAnimation: false, // v37：數百 DOM marker/tooltip 不做縮放動畫重排
       bounceAtZoomLimits: false
     });
-    window.__gpsMap = map; // v109 樁位圖層共用
+    window.__gpsMap = map; // v110 樁位圖層共用
     // v37：低倍率隱藏常駐標籤（見 CSS .map-zoom-low），只在跨門檻時切 class
     (() => {
       const el = map.getContainer();
@@ -2147,7 +2147,7 @@
     function mileageSegmentGeometryOk(a, b) {
       const span = b.meters - a.meters;
       if (!(span > 0) || span > 1500) return false;
-      const aLat = a.clat ?? a.lat, aLng = a.clng ?? a.lng, bLat = b.clat ?? b.lat, bLng = b.clng ?? b.lng; // v109：幾何檢查用中心線座標
+      const aLat = a.clat ?? a.lat, aLng = a.clng ?? a.lng, bLat = b.clat ?? b.lat, bLng = b.clng ?? b.lng; // v110：幾何檢查用中心線座標
       const cosLat = Math.cos(((aLat + bLat) / 2) * Math.PI / 180);
       const len = Math.hypot((bLng - aLng) * 111320 * cosLat, (bLat - aLat) * 110540);
       return len <= span * 3 + 300;
@@ -2161,7 +2161,7 @@
       for (let i = 0; i < points.length - 1; i++) {
         const a = points[i], b = points[i + 1];
         if (!mileageSegmentGeometryOk(a, b)) continue; // 與投影查詢相同的跳過規則
-        const aLat = a.clat ?? a.lat, aLng = a.clng ?? a.lng, bLat = b.clat ?? b.lat, bLng = b.clng ?? b.lng; // v109：網格用中心線座標
+        const aLat = a.clat ?? a.lat, aLng = a.clng ?? a.lng, bLat = b.clat ?? b.lat, bLng = b.clng ?? b.lng; // v110：網格用中心線座標
         const minGy = Math.floor(Math.min(aLat, bLat) * inv), maxGy = Math.floor(Math.max(aLat, bLat) * inv);
         const minGx = Math.floor(Math.min(aLng, bLng) * inv), maxGx = Math.floor(Math.max(aLng, bLng) * inv);
         for (let gy = minGy; gy <= maxGy; gy++) {
@@ -2200,7 +2200,7 @@
           if (!(meters >= 0) || meters > (MILEAGE_ROUTE_MAX_METERS[route] ?? 0)) continue; // 超出路線全長的樁號不進索引（v32）
           const dir = detectDirectionFromText(combined, route);
           if (!grouped[route][dir]) grouped[route][dir] = [];
-          grouped[route][dir].push({ meters, lat: pt.lat, lng: pt.lng, clat: (typeof props._clLat === 'number' ? props._clLat : pt.lat), clng: (typeof props._clLng === 'number' ? props._clLng : pt.lng), name: rawName, builtin: Boolean(kml.builtin) }); // v109：lat/lng=點位(定位/標籤)，clat/clng=中心線(投影讀數)
+          grouped[route][dir].push({ meters, lat: pt.lat, lng: pt.lng, clat: (typeof props._clLat === 'number' ? props._clLat : pt.lat), clng: (typeof props._clLng === 'number' ? props._clLng : pt.lng), name: rawName, builtin: Boolean(kml.builtin) }); // v110：lat/lng=點位(定位/標籤)，clat/clng=中心線(投影讀數)
         }
       }
 
@@ -2353,7 +2353,7 @@
           }
           for (const i of segIdxList) {
             const a0 = pts[i], b0 = pts[i + 1];
-            const a = { ...a0, lat: a0.clat ?? a0.lat, lng: a0.clng ?? a0.lng }; // v109：投影/垂距/讀數用原中心線，不用移後點位
+            const a = { ...a0, lat: a0.clat ?? a0.lat, lng: a0.clng ?? a0.lng }; // v110：投影/垂距/讀數用原中心線，不用移後點位
             const b = { ...b0, lat: b0.clat ?? b0.lat, lng: b0.clng ?? b0.lng };
             if (!mileageSegmentGeometryOk(a, b)) continue;
             const axisMarginDeg = Math.max(0.02, degMargin + 0.002);
@@ -4572,17 +4572,35 @@
           chunk.push(p);
         }
         flushChunk();
-        for (const p of pts) {
-          // v109（Max 2026-12-31）：中心線線型不動（上方 LineString 用原座標）；只有國4 18K+000以後
-          // 里程點位往西移20m對齊現地百公尺牌，17K+900及以前不動。_clLng/_clLat 保存原中心線座標供投影讀數。
-          const dispLng = (route === '國4' && p.m >= 18000)
-            ? p.lng - 20 / (111320 * Math.cos(p.lat * Math.PI / 180)) : p.lng;
+        pts.forEach((p, idx) => {
+          // v110（Max 2026-12-31）：中心線線型不動（上方 LineString 用原座標）；只有國4 18K+000以後
+          // 里程點位沿中心線往里程減方向（西）移20m對齊現地百公尺牌，點留在中心線上，
+          // 17K+900及以前不動。_clLng/_clLat 保存原中心線座標供投影讀數。
+          let dispLng = p.lng, dispLat = p.lat;
+          if (route === '國4' && p.m >= 18000) {
+            let remain = 20, cur = p;
+            for (let j = idx - 1; j >= 0 && remain > 0; j--) {
+              const q = pts[j];
+              if (cur.m - q.m > 200 || q.m >= cur.m) break;
+              const dLatM = (cur.lat - q.lat) * 111320;
+              const dLngM = (cur.lng - q.lng) * 111320 * Math.cos(cur.lat * Math.PI / 180);
+              const segLen = Math.hypot(dLngM, dLatM);
+              if (segLen >= remain) {
+                const t = remain / segLen;
+                dispLng = cur.lng + (q.lng - cur.lng) * t;
+                dispLat = cur.lat + (q.lat - cur.lat) * t;
+                remain = 0;
+              } else {
+                remain -= segLen; cur = q; dispLng = q.lng; dispLat = q.lat;
+              }
+            }
+          }
           features.push({
             type: 'Feature',
-            properties: { _clLng: p.lng, _clLat: p.lat, name: `${route} ${formatMileageStr(p.m)}`, label: formatMileageStr(p.m), description: `百公尺里程點（${seg.src}）` }, // v29：地圖標籤只顯示里程（131K+800），不帶國1/國4；name 保留路線供 popup/搜尋分辨
-            geometry: { type: 'Point', coordinates: [dispLng, p.lat] }
+            properties: { _clLng: p.lng, _clLat: p.lat, name: `${formatMileageStr(p.m)}`, description: `${route} 百公尺里程點（${seg.src}）` },
+            geometry: { type: 'Point', coordinates: [dispLng, dispLat] }
           });
-        }
+        });
       }
       return { type: 'FeatureCollection', features };
     }
@@ -5421,7 +5439,7 @@
       fwWrap.style.cssText = 'padding:6px 2px 2px';
       fwWrap.innerHTML = '<button type="button" id="btn-freeway-gis" style="width:100%;border:1px solid #4d7c0f;background:rgba(54,83,20,.55);color:#d9f99d;border-radius:8px;padding:8px 6px;font-size:12px;font-weight:700">🛣️ 高公局 FreeWayGIS（地籍圖＋點位編號）</button><div style="padding:4px 2px 0;font-size:10.5px;line-height:1.5;color:#94a3b8">路權樁點位已匯入上方開關；地籍圖磚在高公局系統查，本圖台地籍為上方段籍圖＋公有土地地籍圖。按下先複製地圖中心座標。</div>';
       fwWrap.querySelector('#btn-freeway-gis').onclick = openFreewayGis;
-      // v109：高公局路權樁點位（加密 data/stake-points.json.enc）
+      // v110：高公局路權樁點位（加密 data/stake-points.json.enc）
       const stakeWrap = document.createElement('div');
       stakeWrap.style.cssText = 'padding:6px 2px 2px';
       stakeWrap.innerHTML = '<label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-size:13px;color:#e2e8f0"><input type="checkbox" class="stake-toggle" style="width:20px;height:20px;accent-color:#a3e635" '+(window.__stakeState&&window.__stakeState.on?'checked':'')+' /><span style="flex:1">📍 高公局路權樁點位（73,276點）</span><span class="stake-badge" style="font-size:11px;color:#94a3b8">'+(window.__stakeState&&window.__stakeState.on?'開啟中':'未啟用')+'</span></label><div style="padding:4px 2px 0;font-size:10.5px;line-height:1.5;color:#94a3b8">界樁綠／控制點紅／虛樁灰；放大 Z17 以上顯示樁號，點點位看里程與工務段。</div><label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-size:13px;color:#fecaca;padding-top:6px"><input type="checkbox" class="unmatched-toggle" style="width:20px;height:20px;accent-color:#dc2626" '+(window.__stakeState&&window.__stakeState.unmatchedOn?'checked':'')+' /><span style="flex:1">📌 未配對樁點大圖釘（1,065點）</span><span class="unmatched-badge" style="font-size:11px;color:#94a3b8">'+(window.__stakeState&&window.__stakeState.unmatchedOn?'開啟中':'未啟用')+'</span></label><div style="padding:4px 2px 0;font-size:10.5px;line-height:1.5;color:#94a3b8">苗栗段 KMZ 有、高公局無對應的點，紅色大圖釘＋原標籤（Z14 以上顯示標籤）。</div><div class="stake-search-wrap" style="display:flex;gap:4px;margin:4px 0"><input class="stake-search-input" type="text" placeholder="搜尋樁號（地政樁號如 4742、769，或高公局樁號）" style="flex:1;min-width:0;background:#0f172a;color:#e2e8f0;border:1px solid #475569;border-radius:6px;padding:5px 7px;font-size:12px" /><button type="button" class="stake-search-btn" style="background:#365314;color:#d9f99d;border:1px solid #4d7c0f;border-radius:6px;padding:5px 10px;font-size:12px;font-weight:700">定位</button></div><div class="stake-search-result" style="font-size:11px;line-height:1.6;color:#cbd5e1"></div>';
@@ -9508,7 +9526,7 @@ body.manual-bearing .leaflet-control-scale{display:none!important}
  #zoom-btns{right:auto;left:calc(8px + env(safe-area-inset-left,0px))}
 }
 </style>
-<!-- v109 高公局路權樁點位（加密 data/stake-points.json.enc，同圖台密碼；視窗內渲染、高倍率標籤） -->
+<!-- v110 高公局路權樁點位（加密 data/stake-points.json.enc，同圖台密碼；視窗內渲染、高倍率標籤） -->
 <style>
 .stake-label{background:rgba(2,6,23,.82);border:1px solid #a3e635;color:#ecfccb;border-radius:4px;padding:0 3px;font:700 10px/1.5 system-ui,sans-serif;white-space:nowrap;pointer-events:none}
 .unmatched-pin{position:relative;width:30px;height:42px;pointer-events:none}
