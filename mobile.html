@@ -11,7 +11,7 @@
   <link rel="manifest" href="manifest.webmanifest" />
   <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png" />
   <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png" />
-  <title>GPS 圖台（手機版 v113 整合）— 街圖・定位・里程・軌跡</title>
+  <title>GPS 圖台（手機版 v114 整合）— 街圖・定位・里程・軌跡</title>
 
   <link rel="preconnect" href="https://unpkg.com" crossorigin />
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
@@ -646,7 +646,7 @@
   <div id="password-gate" role="dialog" aria-modal="true" aria-labelledby="password-gate-title">
     <div class="gate-card">
       <div class="gate-icon" aria-hidden="true">🔒</div>
-      <h2 id="password-gate-title">GPS 圖台 <span style="color:#7dd3fc;font-size:13px">手機版 v113</span></h2>
+      <h2 id="password-gate-title">GPS 圖台 <span style="color:#7dd3fc;font-size:13px">手機版 v114</span></h2>
       <p>請輸入密碼後再使用圖台。<br>輸對一次會記住，之後開啟自動登入。</p>
       <input id="password-gate-input" type="password" autocomplete="current-password" placeholder="密碼" aria-label="密碼" />
       <div id="password-gate-error" role="alert" aria-live="polite"></div>
@@ -665,9 +665,9 @@
       <div class="min-w-0">
         <div class="flex items-center gap-2">
           <span class="text-lg">📍</span>
-          <h1 class="truncate text-sm font-bold tracking-tight text-white">GPS 圖台（手機版 v113）</h1>
+          <h1 class="truncate text-sm font-bold tracking-tight text-white">GPS 圖台（手機版 v114）</h1>
         </div>
-        <div class="mt-0.5 text-[11px] text-slate-400">街圖・定位・里程・軌跡（手機版 v113）</div>
+        <div class="mt-0.5 text-[11px] text-slate-400">街圖・定位・里程・軌跡（手機版 v114）</div>
       </div>
       <button id="sidebar-close-mobile" class="rounded-lg p-2 text-slate-400 hover:bg-slate-800 hover:text-white lg:hidden" title="收合選單">✕</button>
     </div>
@@ -986,7 +986,7 @@
     <div id="zoom-btns" role="group" aria-label="地圖放大縮小">
       <button id="zoom-in-btn" type="button" aria-label="放大地圖" title="放大（長按連續）">＋</button>
       <button id="zoom-out-btn" type="button" aria-label="縮小地圖" title="縮小（長按連續）">－</button>
-      <span id="version-stamp" aria-label="版次 手機版 v113" style="pointer-events:none;background:rgba(3,105,161,.85);color:#fff;border:1px solid #7dd3fc;border-radius:8px;padding:1px 0;font:700 11px/1.5 system-ui,sans-serif;text-align:center;white-space:nowrap">v113</span>
+      <span id="version-stamp" aria-label="版次 手機版 v114" style="pointer-events:none;background:rgba(3,105,161,.85);color:#fff;border:1px solid #7dd3fc;border-radius:8px;padding:1px 0;font:700 11px/1.5 system-ui,sans-serif;text-align:center;white-space:nowrap">v114</span>
     </div>
 
     <!-- v44 手機底部操作列（桌機隱藏） -->
@@ -9774,6 +9774,121 @@ body.manual-bearing .leaflet-control-scale{display:none!important}
     if(e.target&&(e.target.id==='stake-toggle'||e.target.classList.contains('stake-toggle')))setOn(e.target.checked);
     if(e.target&&(e.target.id==='unmatched-toggle'||e.target.classList.contains('unmatched-toggle')))setUnmatchedOn(e.target.checked);
   });
+})();
+</script>
+<!-- v114 安卓修正（Max 2026-12-31：點底圖沒反應、旋轉底圖超級卡）
+     1) 底圖鈕/底圖選項改 pointerup 觸發（安卓 WebView/Chrome 的 click 偶被吞），
+        原生 click 只抑制一次，不雙重開關；滑動選單不誤觸。
+     2) 手指旋轉：bearing/pan/zoom 原本每個 pointermove 都同步重繪整個地圖
+        （applyBearing 派發 nav-bearing 連動 CSS 變數與 GL、panBy/zoomIn 重畫向量），
+        改 rAF 合併（一幀最多一次）、小角度跳過、縮放不動畫；放開手指強制套用最終角度。 -->
+<style>
+#basemap-menu-wrap{z-index:1600!important;pointer-events:auto!important}
+#basemap-btn{min-width:64px;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+#basemap-btn:active{background:#0369a1!important}
+#basemap-menu button{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+body.manual-rotating #map,body.nav-rotating #map{will-change:transform;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+body.manual-rotating .leaflet-tooltip{display:none!important}
+</style>
+<script>
+(function(){
+ 'use strict';
+ /* ---- 1) 底圖鈕/選項 pointerup 觸發 ---- */
+ var suppressUntil=0,suppressEl=null,downInfo=null;
+ function isTapTarget(el){
+  if(!el||!el.closest)return null;
+  if(el.closest('#basemap-btn'))return document.getElementById('basemap-btn');
+  var item=el.closest('#basemap-menu button[data-base]');
+  return item||null;
+ }
+ document.addEventListener('pointerdown',function(e){
+  if(e.pointerType==='mouse')return;
+  var t=isTapTarget(e.target);
+  downInfo=t?{el:t,x:e.clientX,y:e.clientY,t:Date.now(),id:e.pointerId}:null;
+ },true);
+ document.addEventListener('pointerup',function(e){
+  if(e.pointerType==='mouse'||!downInfo||e.pointerId!==downInfo.id)return;
+  var d=downInfo;downInfo=null;
+  if(Math.hypot(e.clientX-d.x,e.clientY-d.y)>14||Date.now()-d.t>800)return; /* 滑動/長按不算點按 */
+  if(isTapTarget(e.target)!==d.el)return;
+  e.preventDefault();e.stopPropagation();
+  suppressEl=d.el;suppressUntil=Date.now()+700;
+  d.el.click(); /* 走既有 onclick（開關選單/切換底圖/離線整包邏輯不變） */
+ },true);
+ document.addEventListener('pointercancel',function(){downInfo=null},true);
+ document.addEventListener('click',function(e){
+  /* 抑制 pointerup 後瀏覽器補發的原生 click，避免選單開了又關 */
+  if(suppressEl&&Date.now()<suppressUntil&&isTapTarget(e.target)===suppressEl){
+   e.preventDefault();e.stopPropagation();suppressEl=null;suppressUntil=0;
+  }
+ },true);
+
+ /* ---- 2) 手指旋轉 rAF 合併 ---- */
+ var map=window.__gpsMap;
+ var origBearing=window.__applyMapBearing;
+ var pendingBearing,hasPending=false,bearingRaf=0,lastApplied=null;
+ function flushBearing(force){
+  if(bearingRaf){cancelAnimationFrame(bearingRaf);bearingRaf=0}
+  if(!hasPending)return;
+  var deg=pendingBearing;hasPending=false;pendingBearing=undefined;
+  if(!force&&deg!=null&&lastApplied!=null){
+   var diff=Math.abs(((deg-lastApplied+540)%360)-180);
+   if(diff<0.4)return; /* 小抖動不重繪；放開手指時 force 套最終角度 */
+  }
+  lastApplied=deg;
+  if(origBearing)origBearing(deg);
+ }
+ if(typeof origBearing==='function'){
+  window.__applyMapBearing=function(deg){
+   if(deg==null){hasPending=false;pendingBearing=undefined;lastApplied=null;
+    if(bearingRaf){cancelAnimationFrame(bearingRaf);bearingRaf=0}
+    origBearing(null);return}
+   pendingBearing=deg;hasPending=true;
+   if(!bearingRaf)bearingRaf=requestAnimationFrame(function(){bearingRaf=0;flushBearing(false)});
+  };
+ }
+ function rotating(){return document.body&&document.body.classList&&document.body.classList.contains('manual-rotating')}
+ var panAcc=null,panRaf=0,zoomAcc=0,zoomRaf=0;
+ function flushPan(){
+  if(panRaf){cancelAnimationFrame(panRaf);panRaf=0}
+  if(panAcc&&map&&map.__v114PanBy){var p=panAcc;panAcc=null;map.__v114PanBy(p,{animate:false})}
+ }
+ function flushZoom(){
+  if(zoomRaf){cancelAnimationFrame(zoomRaf);zoomRaf=0}
+  if(zoomAcc&&map){var z=zoomAcc;zoomAcc=0;
+   if(z>0)map.__v114ZoomIn(z,{animate:false});else map.__v114ZoomOut(-z,{animate:false})}
+ }
+ if(map&&typeof map.panBy==='function'&&typeof map.zoomIn==='function'){
+  map.__v114PanBy=map.panBy.bind(map);
+  map.__v114ZoomIn=map.zoomIn.bind(map);
+  map.__v114ZoomOut=map.zoomOut.bind(map);
+  map.panBy=function(point,options){
+   if(!rotating())return map.__v114PanBy(point,options);
+   var x=Array.isArray(point)?point[0]:point.x,y=Array.isArray(point)?point[1]:point.y;
+   if(!panAcc)panAcc=[0,0];
+   panAcc[0]+=x;panAcc[1]+=y;
+   if(!panRaf)panRaf=requestAnimationFrame(function(){panRaf=0;flushPan()});
+   return map;
+  };
+  map.zoomIn=function(delta,options){
+   if(!rotating())return map.__v114ZoomIn(delta,options);
+   zoomAcc+=(delta||1);
+   if(!zoomRaf)zoomRaf=requestAnimationFrame(function(){zoomRaf=0;flushZoom()});
+   return map;
+  };
+  map.zoomOut=function(delta,options){
+   if(!rotating())return map.__v114ZoomOut(delta,options);
+   zoomAcc-=(delta||1);
+   if(!zoomRaf)zoomRaf=requestAnimationFrame(function(){zoomRaf=0;flushZoom()});
+   return map;
+  };
+ }
+ /* 放開手指：內部 endPointer（capture）先跑完，這裡再強制套最終 bearing/pan/zoom */
+ function flushAll(){flushBearing(true);flushPan();flushZoom()}
+ document.addEventListener('pointerup',flushAll);
+ document.addEventListener('pointercancel',flushAll);
+ window.__v114Test={flushAll:flushAll,isTapTarget:isTapTarget,
+  getPending:function(){return{hasPending:hasPending,pendingBearing:pendingBearing,lastApplied:lastApplied,panAcc:panAcc,zoomAcc:zoomAcc}}};
 })();
 </script>
 </body>
