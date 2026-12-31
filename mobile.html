@@ -11,7 +11,7 @@
   <link rel="manifest" href="manifest.webmanifest" />
   <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png" />
   <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png" />
-  <title>GPS 圖台（手機版 v112 整合）— 街圖・定位・里程・軌跡</title>
+  <title>GPS 圖台（手機版 v108 整合）— 街圖・定位・里程・軌跡</title>
 
   <link rel="preconnect" href="https://unpkg.com" crossorigin />
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
@@ -371,6 +371,12 @@
     body.lp-drag-active { overscroll-behavior:none; }
     #layers-panel input[type=checkbox], #tracks-panel input[type=checkbox] { width:20px; height:20px; flex:0 0 auto; margin-top:5px; }
     #layers-panel .lp-dot, #tracks-panel .lp-dot { flex:0 0 auto; margin-top:9px; }
+    /* v108：色點本身就是選色器（點一下換整層顏色） */
+    #layers-panel input.lp-color-dot, #tracks-panel input.lp-color-dot { width:30px; height:30px; margin-top:2px; padding:0; border:2px solid rgba(255,255,255,.85); border-radius:9999px; background:transparent; cursor:pointer; touch-action:manipulation; -webkit-appearance:none; appearance:none; }
+    #layers-panel input.lp-color-dot::-webkit-color-swatch-wrapper, #tracks-panel input.lp-color-dot::-webkit-color-swatch-wrapper { padding:0; }
+    #layers-panel input.lp-color-dot::-webkit-color-swatch, #tracks-panel input.lp-color-dot::-webkit-color-swatch { border:none; border-radius:9999px; }
+    #layers-panel input.lp-color-dot::-moz-color-swatch, #tracks-panel input.lp-color-dot::-moz-color-swatch { border:none; border-radius:9999px; }
+    #layers-panel .lp-color-reset, #tracks-panel .lp-color-reset { flex:0 0 auto; min-width:30px; min-height:30px; margin-top:2px; padding:0; border:none; border-radius:8px; background:rgba(30,41,59,.95); color:#cbd5e1; font-size:14px; touch-action:manipulation; }
     #tracks-panel .tp-actions { display:flex; flex-wrap:wrap; gap:4px; margin-top:6px; }
     #tracks-panel .tp-act { min-height:34px; padding:2px 8px; border-radius:8px; border:none; background:rgba(30,41,59,.95); color:#e2e8f0; font-size:11px; font-weight:600; touch-action:manipulation; }
     #tracks-panel .tp-info { font-size:10.5px; color:#fdba74; margin-top:4px; line-height:1.4; }
@@ -640,7 +646,7 @@
   <div id="password-gate" role="dialog" aria-modal="true" aria-labelledby="password-gate-title">
     <div class="gate-card">
       <div class="gate-icon" aria-hidden="true">🔒</div>
-      <h2 id="password-gate-title">GPS 圖台 <span style="color:#7dd3fc;font-size:13px">手機版 v112</span></h2>
+      <h2 id="password-gate-title">GPS 圖台 <span style="color:#7dd3fc;font-size:13px">手機版 v108</span></h2>
       <p>請輸入密碼後再使用圖台。<br>輸對一次會記住，之後開啟自動登入。</p>
       <input id="password-gate-input" type="password" autocomplete="current-password" placeholder="密碼" aria-label="密碼" />
       <div id="password-gate-error" role="alert" aria-live="polite"></div>
@@ -659,9 +665,9 @@
       <div class="min-w-0">
         <div class="flex items-center gap-2">
           <span class="text-lg">📍</span>
-          <h1 class="truncate text-sm font-bold tracking-tight text-white">GPS 圖台（手機版 v112）</h1>
+          <h1 class="truncate text-sm font-bold tracking-tight text-white">GPS 圖台（手機版 v108）</h1>
         </div>
-        <div class="mt-0.5 text-[11px] text-slate-400">街圖・定位・里程・軌跡（手機版 v112）</div>
+        <div class="mt-0.5 text-[11px] text-slate-400">街圖・定位・里程・軌跡（手機版 v108）</div>
       </div>
       <button id="sidebar-close-mobile" class="rounded-lg p-2 text-slate-400 hover:bg-slate-800 hover:text-white lg:hidden" title="收合選單">✕</button>
     </div>
@@ -980,7 +986,7 @@
     <div id="zoom-btns" role="group" aria-label="地圖放大縮小">
       <button id="zoom-in-btn" type="button" aria-label="放大地圖" title="放大（長按連續）">＋</button>
       <button id="zoom-out-btn" type="button" aria-label="縮小地圖" title="縮小（長按連續）">－</button>
-      <span id="version-stamp" aria-label="版次 手機版 v112" style="pointer-events:none;background:rgba(3,105,161,.85);color:#fff;border:1px solid #7dd3fc;border-radius:8px;padding:1px 0;font:700 11px/1.5 system-ui,sans-serif;text-align:center;white-space:nowrap">v112</span>
+      <span id="version-stamp" aria-label="版次 手機版 v108" style="pointer-events:none;background:rgba(3,105,161,.85);color:#fff;border:1px solid #7dd3fc;border-radius:8px;padding:1px 0;font:700 11px/1.5 system-ui,sans-serif;text-align:center;white-space:nowrap">v108</span>
     </div>
 
     <!-- v44 手機底部操作列（桌機隱藏） -->
@@ -1153,6 +1159,74 @@
       return /^#[0-9a-fA-F]{6}$/.test(String(color || '')) ? String(color) : fallback;
     }
 
+    // v108：KMZ/KML 圖層自選顏色（手機/桌機共用同一 localStorage key；同瀏覽器切換模式與重開都記住）
+    // 常用圖層以固定 id、匯入圖層以檔名（去副檔名）為 key，同一 KMZ 重新匯入也套用原選色。
+    const KMZ_COLOR_KEY = 'gps-kmz-layer-colors-v1';
+    function kmzColorStore(){ try{ const o=JSON.parse(localStorage.getItem(KMZ_COLOR_KEY)||'{}'); return (o&&typeof o==='object'&&!Array.isArray(o))?o:{}; }catch(e){ return {}; } }
+    function kmzLayerColorKey(layer){
+      if(!layer) return '';
+      if(layer.embedded || String(layer.id||'').startsWith('emb-')) return 'emb:'+String(layer.id||'');
+      const n=String(layer.name||'').trim().toLowerCase().replace(/\.(kmz|kml)$/,'');
+      return n ? 'name:'+n : '';
+    }
+    function kmzSavedColor(layer){
+      const k=kmzLayerColorKey(layer); if(!k) return null;
+      const v=kmzColorStore()[k];
+      return (v && /^#[0-9a-fA-F]{6}$/.test(String(v.color||''))) ? { color:String(v.color), override:v.override!==false } : null;
+    }
+    function kmzApplySavedColor(layer){
+      if(!layer) return false;
+      if(!layer.defaultColor) layer.defaultColor=sanitizeColor(layer.color);
+      const s=kmzSavedColor(layer); if(!s) return false;
+      layer.color=s.color; layer.colorOverride=s.override; return true;
+    }
+    function kmzSaveColor(layer){
+      const k=kmzLayerColorKey(layer); if(!k) return;
+      try{ const o=kmzColorStore(); o[k]={ color:sanitizeColor(layer.color), override:!!layer.colorOverride }; localStorage.setItem(KMZ_COLOR_KEY, JSON.stringify(o)); }catch(e){}
+    }
+    function kmzClearSavedColor(layer){
+      const k=kmzLayerColorKey(layer); if(!k) return;
+      try{ const o=kmzColorStore(); delete o[k]; localStorage.setItem(KMZ_COLOR_KEY, JSON.stringify(o)); }catch(e){}
+    }
+    function kmzRefreshColorUi(){
+      if(typeof renderKmlList==='function') renderKmlList();
+      if(typeof renderLayerPanel==='function') renderLayerPanel();
+      if(typeof renderTrackPanel==='function') renderTrackPanel();
+      if(typeof applyLayerZOrder==='function') applyLayerZOrder();
+      if(typeof applyKmlStacking==='function') applyKmlStacking();
+      if(typeof buildLayerPanel==='function' && !document.getElementById('layer-panel')?.classList.contains('hidden')) buildLayerPanel();
+    }
+    function kmzSetLayerColor(layer, color){
+      if(!layer) return;
+      if(!layer.defaultColor) layer.defaultColor=sanitizeColor(layer.color);
+      layer.color=sanitizeColor(color, layer.color); layer.colorOverride=true; kmzSaveColor(layer);
+      if(layer.geojson && typeof rebuildKmlItemLayer==='function') rebuildKmlItemLayer(layer);
+      kmzRefreshColorUi();
+    }
+    function kmzResetLayerColor(layer){
+      if(!layer) return;
+      kmzClearSavedColor(layer); layer.colorOverride=false;
+      if(layer.defaultColor) layer.color=sanitizeColor(layer.defaultColor);
+      if(layer.geojson && typeof rebuildKmlItemLayer==='function') rebuildKmlItemLayer(layer);
+      kmzRefreshColorUi();
+    }
+    // 同一瀏覽器另一分頁/模式改色時即時同步（localStorage storage 事件）
+    window.addEventListener('storage', (e)=>{
+      if(e.key!==KMZ_COLOR_KEY) return;
+      try{
+        const layers=[];
+        if(typeof EMBEDDED_LAYERS!=='undefined') layers.push(...EMBEDDED_LAYERS);
+        if(typeof kmlLayers!=='undefined') layers.push(...kmlLayers.filter(k=>!k.builtin));
+        let changed=false;
+        for(const layer of layers){
+          const before=layer.color+'|'+!!layer.colorOverride;
+          if(!kmzApplySavedColor(layer) && layer.colorOverride){ layer.colorOverride=false; if(layer.defaultColor) layer.color=sanitizeColor(layer.defaultColor); }
+          if(before!==layer.color+'|'+!!layer.colorOverride){ changed=true; if(layer.geojson && typeof rebuildKmlItemLayer==='function') rebuildKmlItemLayer(layer); }
+        }
+        if(changed) kmzRefreshColorUi();
+      }catch(err){}
+    });
+
     /**
      * 自訂確認彈窗（取代瀏覽器原生 confirm）
      */
@@ -1241,7 +1315,7 @@
       markerZoomAnimation: false, // v37：數百 DOM marker/tooltip 不做縮放動畫重排
       bounceAtZoomLimits: false
     });
-    window.__gpsMap = map; // v112 樁位圖層共用
+    window.__gpsMap = map; // v108 樁位圖層共用
     // v37：低倍率隱藏常駐標籤（見 CSS .map-zoom-low），只在跨門檻時切 class
     (() => {
       const el = map.getContainer();
@@ -2147,9 +2221,8 @@
     function mileageSegmentGeometryOk(a, b) {
       const span = b.meters - a.meters;
       if (!(span > 0) || span > 1500) return false;
-      const aLat = a.clat ?? a.lat, aLng = a.clng ?? a.lng, bLat = b.clat ?? b.lat, bLng = b.clng ?? b.lng; // v112：幾何檢查用中心線座標
-      const cosLat = Math.cos(((aLat + bLat) / 2) * Math.PI / 180);
-      const len = Math.hypot((bLng - aLng) * 111320 * cosLat, (bLat - aLat) * 110540);
+      const cosLat = Math.cos(((a.lat + b.lat) / 2) * Math.PI / 180);
+      const len = Math.hypot((b.lng - a.lng) * 111320 * cosLat, (b.lat - a.lat) * 110540);
       return len <= span * 3 + 300;
     }
 
@@ -2161,9 +2234,8 @@
       for (let i = 0; i < points.length - 1; i++) {
         const a = points[i], b = points[i + 1];
         if (!mileageSegmentGeometryOk(a, b)) continue; // 與投影查詢相同的跳過規則
-        const aLat = a.clat ?? a.lat, aLng = a.clng ?? a.lng, bLat = b.clat ?? b.lat, bLng = b.clng ?? b.lng; // v112：網格用中心線座標
-        const minGy = Math.floor(Math.min(aLat, bLat) * inv), maxGy = Math.floor(Math.max(aLat, bLat) * inv);
-        const minGx = Math.floor(Math.min(aLng, bLng) * inv), maxGx = Math.floor(Math.max(aLng, bLng) * inv);
+        const minGy = Math.floor(Math.min(a.lat, b.lat) * inv), maxGy = Math.floor(Math.max(a.lat, b.lat) * inv);
+        const minGx = Math.floor(Math.min(a.lng, b.lng) * inv), maxGx = Math.floor(Math.max(a.lng, b.lng) * inv);
         for (let gy = minGy; gy <= maxGy; gy++) {
           for (let gx = minGx; gx <= maxGx; gx++) {
             const key = `${gy}_${gx}`;
@@ -2200,7 +2272,7 @@
           if (!(meters >= 0) || meters > (MILEAGE_ROUTE_MAX_METERS[route] ?? 0)) continue; // 超出路線全長的樁號不進索引（v32）
           const dir = detectDirectionFromText(combined, route);
           if (!grouped[route][dir]) grouped[route][dir] = [];
-          grouped[route][dir].push({ meters, lat: pt.lat, lng: pt.lng, clat: (typeof props._clLat === 'number' ? props._clLat : pt.lat), clng: (typeof props._clLng === 'number' ? props._clLng : pt.lng), name: rawName, builtin: Boolean(kml.builtin) }); // v112：lat/lng=點位(定位/標籤)，clat/clng=中心線(投影讀數)
+          grouped[route][dir].push({ meters, lat: pt.lat, lng: pt.lng, name: rawName, builtin: Boolean(kml.builtin) });
         }
       }
 
@@ -2218,10 +2290,6 @@
               if (p.lat > maxLat) maxLat = p.lat;
               if (p.lng < minLng) minLng = p.lng;
               if (p.lng > maxLng) maxLng = p.lng;
-              if (p.clat < minLat) minLat = p.clat;
-              if (p.clat > maxLat) maxLat = p.clat;
-              if (p.clng < minLng) minLng = p.clng;
-              if (p.clng > maxLng) maxLng = p.clng;
             }
           }
           if (dedup.length >= 2) {
@@ -2352,9 +2420,7 @@
             segIdxList = pts.map((_, i) => i).slice(0, -1);
           }
           for (const i of segIdxList) {
-            const a0 = pts[i], b0 = pts[i + 1];
-            const a = { ...a0, lat: a0.clat ?? a0.lat, lng: a0.clng ?? a0.lng }; // v112：投影/垂距/讀數用原中心線，不用移後點位
-            const b = { ...b0, lat: b0.clat ?? b0.lat, lng: b0.clng ?? b0.lng };
+            const a = pts[i], b = pts[i + 1];
             if (!mileageSegmentGeometryOk(a, b)) continue;
             const axisMarginDeg = Math.max(0.02, degMargin + 0.002);
             if (Math.abs(lat - a.lat) > axisMarginDeg && Math.abs(lat - b.lat) > axisMarginDeg) continue;
@@ -2613,7 +2679,7 @@
         if(el.tagName==='IMG'){el.setAttribute('style','max-width:100%;height:auto;border-radius:6px;display:block;margin:4px 0');el.setAttribute('loading','lazy');}}};
       walk(doc.body);return doc.body.innerHTML;}
     function kmlFeatureVisible(f){const p=(f&&f.properties)||{};return p._userHidden!==true&&p._folderHidden!==true&&(!p._kml||p._kml.visible!==false);}
-    function rebuildKmlItemLayer(kml){if(!kml||!kml.geojson)return;const was=kml.visible!==false;if(kml.leafletLayer)removeKmlLeafletLayer(kml.leafletLayer);kml.leafletLayer=buildKmlLeafletLayer(kml.geojson,kml.color,kml.showLabels!==false,kml.iconStyle||'slim-pin');if(was)kml.leafletLayer.addTo(map);if(!kml.embedded&&!kml.builtin&&typeof syncKmlOnlyToIndexedDb==='function')syncKmlOnlyToIndexedDb();}
+    function rebuildKmlItemLayer(kml){if(!kml||!kml.geojson)return;const was=kml.visible!==false;if(kml.leafletLayer)removeKmlLeafletLayer(kml.leafletLayer);kml.leafletLayer=buildKmlLeafletLayer(kml.geojson,kml.color,kml.embedded?kml.showLabels===true:kml.showLabels!==false,kml.iconStyle||'slim-pin',!!kml.colorOverride);if(was)kml.leafletLayer.addTo(map);if(!kml.embedded&&!kml.builtin&&typeof syncKmlOnlyToIndexedDb==='function')syncKmlOnlyToIndexedDb();}
     function kmlPlayTour(kml,tour){const stops=(tour&&tour.stops)||[];if(!stops.length)return;let i=0;const step=()=>{if(i>=stops.length){showToast('🏁 飛越播放結束');return;}const s=stops[i++];const z=s.range?Math.max(10,Math.min(19,Math.round(19-Math.log2(Math.max(50,s.range)/250)))):16;map.flyTo([s.lat,s.lng],z,{duration:Math.max(.6,Math.min(4,s.dur||1.6))});setTimeout(step,Math.max(900,(s.dur||1.6)*1000+500));};showToast(`▶ 飛越：${tour.name||''}（${stops.length} 站）`);step();}
     function parseKmlXmlToGeoJson(xmlText,assets){
       const doc=new DOMParser().parseFromString(xmlText,'text/xml');const features=[];
@@ -2703,7 +2769,7 @@
       const bg=st.balloonBg?`background:${st.balloonBg};`:'',fg=st.balloonColor?`color:${st.balloonColor};`:'color:#cbd5e1;';
       return `<div style="font-size:12px;min-width:200px;max-width:320px;${bg}"><div style="font-weight:700;color:#38bdf8;margin-bottom:4px;">${escapeHtml(name)}</div>${(props._folder||props.folder)?`<div style="color:#64748b;font-size:10.5px;margin-bottom:4px">📁 ${escapeHtml(props._folder||props.folder)}</div>`:''}${body?`<div style="${fg}max-height:320px;overflow:auto;line-height:1.55;">${body}</div>`:''}${extraHtml}${shareCopyBtnForFeatureHtml(feat,shareLines)}${cadLinkBtnForFeatureHtml(feat)}</div>`;
     }
-    function buildKmlLeafletLayer(geojson, rawColor = '#ef4444', showLabels = true, iconStyle = 'slim-pin') {
+    function buildKmlLeafletLayer(geojson, rawColor = '#ef4444', showLabels = true, iconStyle = 'slim-pin', colorOverride = false) {
       const color = sanitizeColor(rawColor);
       const icon = createKmlPointIcon(color, iconStyle);
       const features = (geojson && Array.isArray(geojson.features)) ? geojson.features : [];
@@ -2765,7 +2831,7 @@
         if (useCanvas && !kmlCanvasRenderer) kmlCanvasRenderer = L.canvas({ padding: 0.1 });
         const makeOtherLayer = (feats) => L.geoJSON({ type: 'FeatureCollection', features: feats }, {
           ...(useCanvas ? { renderer: kmlCanvasRenderer } : {}),
-          style: (feat) => { const st=(feat.properties&&feat.properties._kml&&feat.properties._kml.style)||{}; const isPoly=/Polygon/.test(feat.geometry&&feat.geometry.type||''); return { color: st.lineColor||color, weight: st.lineWidth!=null?Math.max(.5,st.lineWidth):1.75, opacity: st.lineOpacity!=null?st.lineOpacity:0.92, fillColor: st.polyColor||st.lineColor||color, fillOpacity: isPoly?(st.fill===false?0:(st.polyOpacity!=null?st.polyOpacity:0.18)):0, fill: isPoly&&st.fill!==false, stroke: st.outline!==false }; },
+          style: (feat) => { const st=(feat.properties&&feat.properties._kml&&feat.properties._kml.style)||{}; const isPoly=/Polygon/.test(feat.geometry&&feat.geometry.type||''); return { color: colorOverride?color:(st.lineColor||color), weight: st.lineWidth!=null?Math.max(.5,st.lineWidth):1.75, opacity: st.lineOpacity!=null?st.lineOpacity:0.92, fillColor: colorOverride?color:(st.polyColor||st.lineColor||color), fillOpacity: isPoly?(st.fill===false?0:(st.polyOpacity!=null?st.polyOpacity:0.18)):0, fill: isPoly&&st.fill!==false, stroke: st.outline!==false }; },
           onEachFeature: (feat, layer) => layer.bindPopup(() => kmlFeaturePopupHtml(feat)) // v33 lazy：點開才建 popup HTML
         });
         if (otherFeats.length <= 3000) {
@@ -2839,11 +2905,11 @@
 
       const makeDomMarker = (feat) => {
         const c = feat.geometry.coordinates;
-        const _st=(feat.properties&&feat.properties._kml&&feat.properties._kml.style)||{}; const _icon=_st.iconHref?L.icon({iconUrl:_st.iconHref,iconSize:[Math.min(72,32*(_st.iconScale||1)),Math.min(72,32*(_st.iconScale||1))],iconAnchor:[Math.min(72,32*(_st.iconScale||1))/2,Math.min(72,32*(_st.iconScale||1))/2],popupAnchor:[0,-16]}):(_st.iconColor?createKmlPointIcon(_st.iconColor,iconStyle):icon); const m = L.marker([c[1], c[0]], { icon:_icon });
+        const _st=(feat.properties&&feat.properties._kml&&feat.properties._kml.style)||{}; const _icon=colorOverride?icon:(_st.iconHref?L.icon({iconUrl:_st.iconHref,iconSize:[Math.min(72,32*(_st.iconScale||1)),Math.min(72,32*(_st.iconScale||1))],iconAnchor:[Math.min(72,32*(_st.iconScale||1))/2,Math.min(72,32*(_st.iconScale||1))/2],popupAnchor:[0,-16]}):(_st.iconColor?createKmlPointIcon(_st.iconColor,iconStyle):icon)); const m = L.marker([c[1], c[0]], { icon:_icon });
         const name = feat.properties?.name || feat.properties?.Name || '';
         const labelText = feat.properties?.label || name; // v29：百公尺標籤只顯示里程，不帶國1/國4
         if (showLabels && labelText) {
-          if(!_st.labelScale||_st.labelScale>0)m.bindTooltip(`<span style="${_st.labelColor?`color:${_st.labelColor};`:''}font-size:${Math.round(11*Math.min(2,_st.labelScale||1))}px">${escapeHtml(labelText)}</span>`, { permanent: true, direction: 'right', offset: [6, -6], className: 'kml-label-tooltip' });
+          if(!_st.labelScale||_st.labelScale>0)m.bindTooltip(`<span style="${colorOverride?`color:${color};`:(_st.labelColor?`color:${_st.labelColor};`:'')}font-size:${Math.round(11*Math.min(2,_st.labelScale||1))}px">${escapeHtml(labelText)}</span>`, { permanent: true, direction: 'right', offset: [6, -6], className: 'kml-label-tooltip' });
         }
         m.bindPopup(() => kmlFeaturePopupHtml(feat)); // v33 lazy popup
         return m;
@@ -2985,7 +3051,7 @@
         if (Array.isArray(c) && typeof c[0] === 'number') coordSum += c[0] * 1000000 + c[1] * 1000;
       }
       return [k.id || '', k.name || '', k.visible !== false, k.showLabels !== false,
-        sanitizeColor(k.color), k.iconStyle || 'slim-pin', k.routeTag || 'auto', k.trackInfo || '',
+        sanitizeColor(k.color), !!k.colorOverride, sanitizeColor(k.defaultColor || k.color), k.iconStyle || 'slim-pin', k.routeTag || 'auto', k.trackInfo || '',
         feats.length, Math.round(coordSum),
         trackDataSignaturePart(k)].join('|');
     }
@@ -3033,11 +3099,13 @@
           for(const nl of (geojson._networkLinks||[])){try{const resp=await fetch(nl.href);if(resp.ok){const sub=parseKmlXmlToGeoJson(await resp.text(),kmzAssets);geojson.features.push(...sub.features);geojson._tours.push(...(sub._tours||[]));}}catch{showToast(`NetworkLink 載入失敗：${nl.name}`);}}
           if (!geojson.features.length) { showToast(`${file.name} 無有效圖徵`); continue; }
 
-          const color = palette[kmlLayers.length % palette.length];
+          const paletteColor = palette[kmlLayers.length % palette.length];
           const id = 'kml_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6);
           const routeTag = detectRouteFromText(file.name) || 'auto';
-          const geoLayer = buildKmlLeafletLayer(geojson, color, true, 'slim-pin').addTo(map);
-          const item = { id, name: isLegacySampleMileageLayer({ name: file.name }) ? file.name.replace(/\.kml$/i, '（自載）.kml') : file.name, visible: true, showLabels: true, color, iconStyle: 'slim-pin', routeTag, geojson, leafletLayer: geoLayer }; // v30：自載同名範例檔改名保存，避免被舊範例清除誤刪
+          const item = { id, name: isLegacySampleMileageLayer({ name: file.name }) ? file.name.replace(/\.kml$/i, '（自載）.kml') : file.name, visible: true, showLabels: true, color: paletteColor, defaultColor: paletteColor, colorOverride: false, iconStyle: 'slim-pin', routeTag, geojson, leafletLayer: null }; // v30：自載同名範例檔改名保存，避免被舊範例清除誤刪
+          kmzApplySavedColor(item); // v108：同名 KMZ 之前選過的顏色自動套用
+          const geoLayer = buildKmlLeafletLayer(geojson, item.color, true, 'slim-pin', !!item.colorOverride).addTo(map);
+          item.leafletLayer = geoLayer;
           kmlLayers.push(item);
           addedCount++;
           try {
@@ -3462,8 +3530,10 @@
       const palette = ['#f97316', '#06b6d4', '#eab308', '#22c55e', '#ec4899', '#818cf8'];
       const color = palette[kmlLayers.filter(k => k.trackInfo).length % palette.length];
       const id = 'track_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6);
-      const geoLayer = buildKmlLeafletLayer(parsed.geojson, color, false, 'dot').addTo(map);
-      kmlLayers.push({ id, name: file.name, visible: true, showLabels: false, color, iconStyle: 'dot', routeTag: 'none', geojson: parsed.geojson, leafletLayer: geoLayer, trackInfo: parsed.info, trackData: parsed.trackData || null });
+      const trackItem = { id, name: file.name, visible: true, showLabels: false, color, defaultColor: color, colorOverride: false, iconStyle: 'dot', routeTag: 'none', geojson: parsed.geojson, leafletLayer: null, trackInfo: parsed.info, trackData: parsed.trackData || null };
+      kmzApplySavedColor(trackItem);
+      const geoLayer = buildKmlLeafletLayer(parsed.geojson, trackItem.color, false, 'dot', !!trackItem.colorOverride).addTo(map);
+      trackItem.leafletLayer = geoLayer; kmlLayers.push(trackItem);
       let bounds = null;
       try { const b = geoLayer.getBounds(); if (b && b.isValid()) bounds = b; } catch {}
       return { bounds, info: parsed.info };
@@ -4175,7 +4245,7 @@
       const color = palette[kmlLayers.filter(k => k.trackInfo).length % palette.length];
       const id = 'track_rec_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6);
       const geoLayer = buildKmlLeafletLayer(parsed.geojson, color, false, 'dot').addTo(map);
-      kmlLayers.push({ id, name, visible: true, showLabels: false, color, iconStyle: 'dot', routeTag: 'none', geojson: parsed.geojson, leafletLayer: geoLayer, trackInfo: parsed.info, trackData: parsed.trackData || null });
+      kmlLayers.push({ id, name, visible: true, showLabels: false, color, defaultColor: color, colorOverride: false, iconStyle: 'dot', routeTag: 'none', geojson: parsed.geojson, leafletLayer: geoLayer, trackInfo: parsed.info, trackData: parsed.trackData || null });
       renderKmlList();
       syncKmlOnlyToIndexedDb();
       geoRefreshStatus();
@@ -4572,53 +4642,13 @@
           chunk.push(p);
         }
         flushChunk();
-        pts.forEach((p, idx) => {
-          // v112（Max 2026-12-31）：中心線線型不動（上方 LineString 用原座標）；國4里程點位
-          // 沿中心線移位對齊現地百公尺牌（負=往西/里程減、正=往東/里程增）：
-          // 18K+000~19K+900移-20m、20K+000~22K+600移-35m、22K+700以後移+5m，
-          // 點留在中心線上，17K+900及以前不動。_clLng/_clLat 保存原中心線座標供投影讀數。
-          // 末端26K+839往東移超出折線末端時，沿末段方向延伸5m（仍在中心線延伸線上）。
-          let dispLng = p.lng, dispLat = p.lat;
-          if (route === '國4' && p.m >= 18000) {
-            const shift = (p.m >= 22700 ? 5 : p.m >= 20000 ? -35 : -20);
-            const dir = shift > 0 ? 1 : -1;
-            let remain = Math.abs(shift), cur = p;
-            for (let j = idx + dir; j >= 0 && j < pts.length && remain > 0; j += dir) {
-              const q = pts[j];
-              if (Math.abs(q.m - cur.m) > 200 || (q.m - cur.m) * dir <= 0) break;
-              const dLatM = (cur.lat - q.lat) * 111320;
-              const dLngM = (cur.lng - q.lng) * 111320 * Math.cos(cur.lat * Math.PI / 180);
-              const segLen = Math.hypot(dLngM, dLatM);
-              if (segLen >= remain) {
-                const t = remain / segLen;
-                dispLng = cur.lng + (q.lng - cur.lng) * t;
-                dispLat = cur.lat + (q.lat - cur.lat) * t;
-                remain = 0;
-              } else {
-                remain -= segLen; cur = q; dispLng = q.lng; dispLat = q.lat;
-              }
-            }
-            if (remain > 0) {
-              // 超出折線末端（26K+839往東）：沿最後一段方向延伸remain公尺
-              const ref = pts[idx - dir];
-              if (ref) {
-                const dLatM = (cur.lat - ref.lat) * 111320;
-                const dLngM = (cur.lng - ref.lng) * 111320 * Math.cos(cur.lat * Math.PI / 180);
-                const segLen = Math.hypot(dLngM, dLatM);
-                if (segLen > 0) {
-                  const t = remain / segLen;
-                  dispLng = cur.lng + (cur.lng - ref.lng) * t;
-                  dispLat = cur.lat + (cur.lat - ref.lat) * t;
-                }
-              }
-            }
-          }
+        for (const p of pts) {
           features.push({
             type: 'Feature',
-            properties: { _clLng: p.lng, _clLat: p.lat, name: `${formatMileageStr(p.m)}`, description: `${route} 百公尺里程點（${seg.src}）` },
-            geometry: { type: 'Point', coordinates: [dispLng, dispLat] }
+            properties: { name: `${route} ${formatMileageStr(p.m)}`, label: formatMileageStr(p.m), description: `百公尺里程點（${seg.src}）` }, // v29：地圖標籤只顯示里程（131K+800），不帶國1/國4；name 保留路線供 popup/搜尋分辨
+            geometry: { type: 'Point', coordinates: [p.lng, p.lat] }
           });
-        });
+        }
       }
       return { type: 'FeatureCollection', features };
     }
@@ -4853,8 +4883,9 @@
       { id: 'emb-miaoli-pai-shui', name: '苗栗段-測量公司-排水設施', count: 26178, file: 'miaoli-pai-shui.json.enc', color: '#fb7185' },
       { id: 'emb-miaoli-zhuang-wei', name: '苗栗段-所有樁位點', count: 13345, file: 'miaoli-zhuang-wei.json.enc', color: '#60a5fa' },
       { id: 'emb-lu-quan-jie', name: '路權界', count: 460, file: 'lu-quan-jie.json.enc', color: '#22c55e' }
-    ].map(d => ({ ...d, embedded: true, visible: false, showLabels: false, iconStyle: 'dot',
-      geojson: null, leafletLayer: null, loaded: false, loading: false }));
+    ].map(d => { const layer = { ...d, embedded: true, visible: false, showLabels: false, iconStyle: 'dot',
+      defaultColor: d.color, colorOverride: false, geojson: null, leafletLayer: null, loaded: false, loading: false };
+      kmzApplySavedColor(layer); return layer; }); // v108：常用圖層選色還原
 
     // ===== v39/v40/v79：全站密碼門＋常用圖層加密（AES-GCM + PBKDF2-SHA256 600k，密碼只存本機）=====
     const EMB_PW_KEY = 'gps-embedded-pw';
@@ -5044,7 +5075,7 @@
         if (plainText === null) { showToast('🔒 已取消解鎖「' + layer.name + '」', 4000); return false; }
         layer.geojson = JSON.parse(plainText);
         await new Promise(r => setTimeout(r, 0));
-        layer.leafletLayer = buildKmlLeafletLayer(layer.geojson, layer.color, layer.showLabels===true, 'dot');
+        layer.leafletLayer = buildKmlLeafletLayer(layer.geojson, layer.color, layer.showLabels===true, 'dot', !!layer.colorOverride);
         layer.loaded = true;
         return true;
       } catch (err) {
@@ -5148,7 +5179,8 @@
             <button class="trk-kml rounded bg-slate-800 px-1.5 py-0.5 text-slate-300 hover:bg-slate-700" title="匯出 KML">⬇ KML</button>
           </div>` : ''}
           <div class="flex flex-wrap items-center gap-1.5 text-[10.5px]">
-            <input type="color" class="kml-color h-5 w-6 cursor-pointer rounded border-0 bg-transparent" value="${sanitizeColor(kml.color)}" title="顏色" />
+            <input type="color" class="kml-color h-5 w-6 cursor-pointer rounded border-0 bg-transparent" value="${sanitizeColor(kml.color)}" title="換整層顏色" aria-label="換顏色 ${escapeHtml(kml.name)}" />
+            ${kml.colorOverride ? '<button type="button" class="kml-color-reset rounded bg-slate-800 px-1.5 py-0.5 text-[10px] text-slate-300 hover:bg-slate-700" title="回復 KMZ 原色">↺ 原色</button>' : ''}
             <select class="kml-style rounded border border-slate-700 bg-slate-950 px-1 py-0.5 text-[10px] text-slate-200">
               <option value="slim-pin" ${kml.iconStyle === 'slim-pin' ? 'selected' : ''}>細圖釘</option>
               <option value="dot" ${kml.iconStyle === 'dot' ? 'selected' : ''}>小圓點</option>
@@ -5169,7 +5201,7 @@
 
         const rebuildThisLayer = () => {
           removeKmlLeafletLayer(kml.leafletLayer);
-          kml.leafletLayer = buildKmlLeafletLayer(kml.geojson, kml.color, kml.showLabels, kml.iconStyle);
+          kml.leafletLayer = buildKmlLeafletLayer(kml.geojson, kml.color, kml.showLabels, kml.iconStyle, !!kml.colorOverride);
           if (kml.visible) kml.leafletLayer.addTo(map);
           syncKmlOnlyToIndexedDb();
         };
@@ -5180,7 +5212,9 @@
           else removeKmlLeafletLayer(kml.leafletLayer);
           syncKmlOnlyToIndexedDb();
         };
-        card.querySelector('.kml-color').onchange = (e) => { kml.color = e.target.value; rebuildThisLayer(); };
+        card.querySelector('.kml-color').onchange = (e) => kmzSetLayerColor(kml, e.target.value);
+        const colorResetBtn = card.querySelector('.kml-color-reset');
+        if (colorResetBtn) colorResetBtn.onclick = () => kmzResetLayerColor(kml);
         card.querySelector('.kml-style').onchange = (e) => { kml.iconStyle = e.target.value; rebuildThisLayer(); };
         card.querySelector('.kml-lbl').onchange = (e) => { kml.showLabels = e.target.checked; rebuildThisLayer(); };
         card.querySelector('.kml-route').onchange = (e) => {
@@ -5400,11 +5434,17 @@
       main.innerHTML = `
         <span class="lp-drag" role="button" aria-label="拖曳排序 ${escapeHtml(opts.name)}" title="按住拖曳排序">☰</span>
         <input type="checkbox" class="lp-vis" ${opts.visible?'checked':''} ${opts.disabled?'disabled':''} aria-label="開關 ${escapeHtml(opts.name)}" />
-        <span class="lp-dot inline-block h-2.5 w-2.5 shrink-0 rounded-full" style="background:${opts.color||'#94a3b8'}"></span>
+        ${opts.onColor
+          ? `<input type="color" class="lp-dot lp-color-dot" value="${sanitizeColor(opts.color)}" title="點色點換整層顏色" aria-label="換顏色 ${escapeHtml(opts.name)}" />${opts.colorOverride && opts.onColorReset ? `<button type="button" class="lp-color-reset" title="回復原色" aria-label="回復原色 ${escapeHtml(opts.name)}">↺</button>` : ''}`
+          : `<span class="lp-dot inline-block h-2.5 w-2.5 shrink-0 rounded-full" style="background:${opts.color||'#94a3b8'}"></span>`}
         <span class="lp-name-wrap"><span class="lp-name" title="${escapeHtml(opts.name)}">${escapeHtml(opts.name)}</span><span class="lp-count">${escapeHtml(opts.countText||'')}</span></span>
         <button type="button" class="lp-mini lp-label-btn ${labelsOn?'on':''}" title="${opts.onLabels?'標籤顯示開關':'此圖層無標籤'}" aria-pressed="${labelsOn?'true':'false'}" aria-label="標籤 ${escapeHtml(opts.name)}" ${opts.onLabels?'':'disabled'}>🏷️</button>
         <button type="button" class="lp-mini lp-expand" title="${opts.expanded?'收合內容':'展開內容'}" aria-expanded="${opts.expanded?'true':'false'}" aria-label="${opts.expanded?'收合':'展開'} ${escapeHtml(opts.name)}">${opts.expanded?'▾':'▸'}</button>`;
       main.querySelector('.lp-vis').onchange = (e)=>opts.onToggle(e.target.checked);
+      const colorInput = main.querySelector('.lp-color-dot');
+      if (colorInput) { colorInput.onclick = (e)=>e.stopPropagation(); colorInput.onchange = (e)=>opts.onColor(e.target.value); }
+      const colorReset = main.querySelector('.lp-color-reset');
+      if (colorReset) colorReset.onclick = (e)=>{ e.stopPropagation(); opts.onColorReset(); };
       const lb=main.querySelector('.lp-label-btn');
       lb.onclick = ()=>{ if(opts.onLabels) opts.onLabels(!labelsOn); };
       main.querySelector('.lp-expand').onclick = ()=>opts.onExpand && opts.onExpand();
@@ -5457,7 +5497,7 @@
       fwWrap.style.cssText = 'padding:6px 2px 2px';
       fwWrap.innerHTML = '<button type="button" id="btn-freeway-gis" style="width:100%;border:1px solid #4d7c0f;background:rgba(54,83,20,.55);color:#d9f99d;border-radius:8px;padding:8px 6px;font-size:12px;font-weight:700">🛣️ 高公局 FreeWayGIS（地籍圖＋點位編號）</button><div style="padding:4px 2px 0;font-size:10.5px;line-height:1.5;color:#94a3b8">路權樁點位已匯入上方開關；地籍圖磚在高公局系統查，本圖台地籍為上方段籍圖＋公有土地地籍圖。按下先複製地圖中心座標。</div>';
       fwWrap.querySelector('#btn-freeway-gis').onclick = openFreewayGis;
-      // v112：高公局路權樁點位（加密 data/stake-points.json.enc）
+      // v108：高公局路權樁點位（加密 data/stake-points.json.enc）
       const stakeWrap = document.createElement('div');
       stakeWrap.style.cssText = 'padding:6px 2px 2px';
       stakeWrap.innerHTML = '<label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-size:13px;color:#e2e8f0"><input type="checkbox" class="stake-toggle" style="width:20px;height:20px;accent-color:#a3e635" '+(window.__stakeState&&window.__stakeState.on?'checked':'')+' /><span style="flex:1">📍 高公局路權樁點位（73,276點）</span><span class="stake-badge" style="font-size:11px;color:#94a3b8">'+(window.__stakeState&&window.__stakeState.on?'開啟中':'未啟用')+'</span></label><div style="padding:4px 2px 0;font-size:10.5px;line-height:1.5;color:#94a3b8">界樁綠／控制點紅／虛樁灰；放大 Z17 以上顯示樁號，點點位看里程與工務段。</div><label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-size:13px;color:#fecaca;padding-top:6px"><input type="checkbox" class="unmatched-toggle" style="width:20px;height:20px;accent-color:#dc2626" '+(window.__stakeState&&window.__stakeState.unmatchedOn?'checked':'')+' /><span style="flex:1">📌 未配對樁點大圖釘（1,065點）</span><span class="unmatched-badge" style="font-size:11px;color:#94a3b8">'+(window.__stakeState&&window.__stakeState.unmatchedOn?'開啟中':'未啟用')+'</span></label><div style="padding:4px 2px 0;font-size:10.5px;line-height:1.5;color:#94a3b8">苗栗段 KMZ 有、高公局無對應的點，紅色大圖釘＋原標籤（Z14 以上顯示標籤）。</div><div class="stake-search-wrap" style="display:flex;gap:4px;margin:4px 0"><input class="stake-search-input" type="text" placeholder="搜尋樁號（地政樁號如 4742、769，或高公局樁號）" style="flex:1;min-width:0;background:#0f172a;color:#e2e8f0;border:1px solid #475569;border-radius:6px;padding:5px 7px;font-size:12px" /><button type="button" class="stake-search-btn" style="background:#365314;color:#d9f99d;border:1px solid #4d7c0f;border-radius:6px;padding:5px 10px;font-size:12px;font-weight:700">定位</button></div><div class="stake-search-result" style="font-size:11px;line-height:1.6;color:#cbd5e1"></div>';
@@ -5473,6 +5513,7 @@
           countText: layer.loading ? ('載入中' + (layer.loadPct ? ' ' + layer.loadPct + '%' : '…')) : layer.count.toLocaleString()+'筆',
           expanded, dragId: layer.id, dragGroup:'embedded', onReorder: reorderEmbeddedLayers, onDragCancel: renderLayerPanel,
           labelsOn: layer.showLabels===true, onLabels:(on)=>setEmbeddedLabels(layer,on),
+          colorOverride: !!layer.colorOverride, onColor:(c)=>kmzSetLayerColor(layer,c), onColorReset:()=>kmzResetLayerColor(layer),
           expandNode: (expanded && layer.loaded) ? buildKmlExpandPanel(layer) : null,
           onToggle: async (on)=>{ await setEmbeddedLayerVisible(layer,on); applyLayerZOrder(); },
           onExpand: async ()=>{
@@ -5494,6 +5535,7 @@
           countText: n.toLocaleString()+'筆',
           expanded, dragId: kml.id, dragGroup:'imported', onReorder: reorderImportedLayers, onDragCancel: renderLayerPanel,
           labelsOn: kml.showLabels===true, onLabels:(on)=>{ kml.showLabels=on; rebuildKmlItemLayer(kml); renderKmlList(); renderLayerPanel(); applyLayerZOrder(); },
+          colorOverride: !!kml.colorOverride, onColor:(c)=>kmzSetLayerColor(kml,c), onColorReset:()=>kmzResetLayerColor(kml),
           expandNode: expanded ? buildKmlExpandPanel(kml) : null,
           onToggle: (on)=>{
             kml.visible = on;
@@ -5601,6 +5643,7 @@
           countText: n.toLocaleString()+'筆',
           expanded, dragId: kml.id, dragGroup:'tracks', onReorder: reorderTrackLayers, onDragCancel: renderTrackPanel,
           labelsOn: kml.showLabels===true, onLabels:(on)=>{ kml.showLabels=on; rebuildKmlItemLayer(kml); renderKmlList(); renderTrackPanel(); applyLayerZOrder(); },
+          colorOverride: !!kml.colorOverride, onColor:(c)=>kmzSetLayerColor(kml,c), onColorReset:()=>kmzResetLayerColor(kml),
           expandNode: expanded ? buildKmlExpandPanel(kml) : null,
           onToggle: (on)=>{
             kml.visible = on;
@@ -5779,7 +5822,7 @@
         for (const k of customLayers) {
           store.put({
             id: k.id, name: k.name, visible: k.visible, showLabels: k.showLabels,
-            color: k.color, iconStyle: k.iconStyle, routeTag: k.routeTag, geojson: k.geojson, trackInfo: k.trackInfo || '', trackData: k.trackData || null
+            color: k.color, defaultColor: k.defaultColor || k.color, colorOverride: !!k.colorOverride, iconStyle: k.iconStyle, routeTag: k.routeTag, geojson: k.geojson, trackInfo: k.trackInfo || '', trackData: k.trackData || null
           });
         }
         lastSyncedKmlSignature = sig;
@@ -5842,10 +5885,11 @@
           if (isLegacySampleMileageLayer(k)) { deleteKmlFromIndexedDb(k.id); continue; } // v28 清掉舊範例圖層
           try {
             if (String(k.id || '').startsWith('builtin_') || !k.geojson || !Array.isArray(k.geojson.features)) continue;
-            const color = sanitizeColor(k.color);
-            const geoLayer = buildKmlLeafletLayer(k.geojson, color, k.showLabels !== false, k.iconStyle || 'slim-pin');
+            const restored = { ...k, color: sanitizeColor(k.color), defaultColor: sanitizeColor(k.defaultColor || k.color), colorOverride: !!k.colorOverride, name: String(k.name || ''), visible: k.visible !== false, trackData: sanitizeTrackData(k.trackData) };
+            kmzApplySavedColor(restored);
+            const geoLayer = buildKmlLeafletLayer(k.geojson, restored.color, k.showLabels !== false, k.iconStyle || 'slim-pin', !!restored.colorOverride);
             if (k.visible !== false) geoLayer.addTo(map);
-            kmlLayers.push({ ...k, color, name: String(k.name || ''), visible: k.visible !== false, leafletLayer: geoLayer, trackData: sanitizeTrackData(k.trackData) });
+            kmlLayers.push({ ...restored, leafletLayer: geoLayer });
           } catch (err) {
             console.warn('略過損壞的已存 KML 圖層', err); // 單一圖層損壞不應中斷整個還原
           }
@@ -9544,7 +9588,7 @@ body.manual-bearing .leaflet-control-scale{display:none!important}
  #zoom-btns{right:auto;left:calc(8px + env(safe-area-inset-left,0px))}
 }
 </style>
-<!-- v112 高公局路權樁點位（加密 data/stake-points.json.enc，同圖台密碼；視窗內渲染、高倍率標籤） -->
+<!-- v108 高公局路權樁點位（加密 data/stake-points.json.enc，同圖台密碼；視窗內渲染、高倍率標籤） -->
 <style>
 .stake-label{background:rgba(2,6,23,.82);border:1px solid #a3e635;color:#ecfccb;border-radius:4px;padding:0 3px;font:700 10px/1.5 system-ui,sans-serif;white-space:nowrap;pointer-events:none}
 .unmatched-pin{position:relative;width:30px;height:42px;pointer-events:none}
