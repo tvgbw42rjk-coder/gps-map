@@ -11,7 +11,7 @@
   <link rel="manifest" href="manifest.webmanifest" />
   <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png" />
   <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png" />
-  <title>GPS 圖台（手機版 v116 整合）— 街圖・定位・里程・軌跡</title>
+  <title>GPS 圖台（手機版 v117 整合）— 街圖・定位・里程・軌跡</title>
 
   <link rel="preconnect" href="https://unpkg.com" crossorigin />
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
@@ -646,7 +646,7 @@
   <div id="password-gate" role="dialog" aria-modal="true" aria-labelledby="password-gate-title">
     <div class="gate-card">
       <div class="gate-icon" aria-hidden="true">🔒</div>
-      <h2 id="password-gate-title">GPS 圖台 <span style="color:#7dd3fc;font-size:13px">手機版 v116</span></h2>
+      <h2 id="password-gate-title">GPS 圖台 <span style="color:#7dd3fc;font-size:13px">手機版 v117</span></h2>
       <p>請輸入密碼後再使用圖台。<br>輸對一次會記住，之後開啟自動登入。</p>
       <input id="password-gate-input" type="password" autocomplete="current-password" placeholder="密碼" aria-label="密碼" />
       <div id="password-gate-error" role="alert" aria-live="polite"></div>
@@ -665,9 +665,9 @@
       <div class="min-w-0">
         <div class="flex items-center gap-2">
           <span class="text-lg">📍</span>
-          <h1 class="truncate text-sm font-bold tracking-tight text-white">GPS 圖台（手機版 v116）</h1>
+          <h1 class="truncate text-sm font-bold tracking-tight text-white">GPS 圖台（手機版 v117）</h1>
         </div>
-        <div class="mt-0.5 text-[11px] text-slate-400">街圖・定位・里程・軌跡（手機版 v116）</div>
+        <div class="mt-0.5 text-[11px] text-slate-400">街圖・定位・里程・軌跡（手機版 v117）</div>
       </div>
       <button id="sidebar-close-mobile" class="rounded-lg p-2 text-slate-400 hover:bg-slate-800 hover:text-white lg:hidden" title="收合選單">✕</button>
     </div>
@@ -986,7 +986,7 @@
     <div id="zoom-btns" role="group" aria-label="地圖放大縮小">
       <button id="zoom-in-btn" type="button" aria-label="放大地圖" title="放大（長按連續）">＋</button>
       <button id="zoom-out-btn" type="button" aria-label="縮小地圖" title="縮小（長按連續）">－</button>
-      <span id="version-stamp" aria-label="版次 手機版 v116" style="pointer-events:none;background:rgba(3,105,161,.85);color:#fff;border:1px solid #7dd3fc;border-radius:8px;padding:1px 0;font:700 11px/1.5 system-ui,sans-serif;text-align:center;white-space:nowrap">v116</span>
+      <span id="version-stamp" aria-label="版次 手機版 v117" style="pointer-events:none;background:rgba(3,105,161,.85);color:#fff;border:1px solid #7dd3fc;border-radius:8px;padding:1px 0;font:700 11px/1.5 system-ui,sans-serif;text-align:center;white-space:nowrap">v117</span>
     </div>
 
     <!-- v44 手機底部操作列（桌機隱藏） -->
@@ -9927,5 +9927,144 @@ html.android-compact{--ui-rail-w:46px;--ui-panel-right:calc(62px + env(safe-area
 }
 </style>
 <script>if(/Android/i.test(navigator.userAgent))document.documentElement.classList.add('android-compact');</script>
+
+<!-- v117 安卓三修（Max 2026-12-31：旋轉一樣卡、右欄按鈕重疊、底圖功能表沒出現）
+     1) 重疊根因：v116 android-compact 只重排量測/照片/座標三鈕 top，其餘七鈕沿用舊 top，
+        高度改46後與座標鈕相壓。v117 十鈕整欄統一 top（直向），矮螢幕再壓一級。
+     2) 底圖選單：不再只靠合成 click 鏈。pointerup/touchend 後直接強制目標開關狀態
+        （v116 已開就保持、沒開就補開），原生 click 抑制；選單改 fixed 定位確保可見。
+     3) 旋轉卡：bearing 限30fps+0.5度量化；雙指捏合 zoom 延到放開才套一次
+        （zoomIn 每幀重抓圖磚/重畫向量是主因）；轉動中暫隱 marker/tooltip/popup pane
+        （數千 DOM 標記跟著容器旋轉重繪），放開自動恢復；#map GPU 合成提示。 -->
+<style>
+@media(max-width:1023px) and (orientation:portrait){
+ html.android-compact #compass-btn{top:calc(52px + env(safe-area-inset-top,0px))!important;height:52px!important;min-height:52px!important;right:calc(8px + env(safe-area-inset-right,0px))!important;width:46px!important;min-width:46px!important}
+ html.android-compact #tool-measure-btn{top:calc(110px + env(safe-area-inset-top,0px))!important}
+ html.android-compact #tool-photo-btn{top:calc(162px + env(safe-area-inset-top,0px))!important}
+ html.android-compact #tool-coord-btn{top:calc(214px + env(safe-area-inset-top,0px))!important}
+ html.android-compact #hike-search-open-btn{top:calc(266px + env(safe-area-inset-top,0px))!important}
+ html.android-compact #hike-btn{top:calc(318px + env(safe-area-inset-top,0px))!important}
+ html.android-compact #tool-qr-btn{top:calc(370px + env(safe-area-inset-top,0px))!important}
+ html.android-compact #tool-locate-btn{top:calc(422px + env(safe-area-inset-top,0px))!important}
+ html.android-compact #tool-mileage-label-btn{top:calc(474px + env(safe-area-inset-top,0px))!important}
+ html.android-compact #tool-rotate-btn{top:calc(526px + env(safe-area-inset-top,0px))!important}
+ html.android-compact #tool-measure-btn,html.android-compact #tool-photo-btn,html.android-compact #tool-coord-btn,
+ html.android-compact #hike-search-open-btn,html.android-compact #hike-btn,html.android-compact #tool-qr-btn,
+ html.android-compact #tool-locate-btn,html.android-compact #tool-mileage-label-btn,html.android-compact #tool-rotate-btn{
+  right:calc(8px + env(safe-area-inset-right,0px))!important;height:46px!important;min-height:46px!important;width:46px!important;min-width:46px!important}
+}
+@media(max-width:1023px) and (orientation:portrait) and (max-height:720px){
+ html.android-compact #compass-btn{top:calc(48px + env(safe-area-inset-top,0px))!important;height:44px!important;min-height:44px!important}
+ html.android-compact #tool-measure-btn,html.android-compact #tool-photo-btn,html.android-compact #tool-coord-btn,
+ html.android-compact #hike-search-open-btn,html.android-compact #hike-btn,html.android-compact #tool-qr-btn,
+ html.android-compact #tool-locate-btn,html.android-compact #tool-mileage-label-btn,html.android-compact #tool-rotate-btn{height:40px!important;min-height:40px!important}
+ html.android-compact #tool-measure-btn{top:calc(96px + env(safe-area-inset-top,0px))!important}
+ html.android-compact #tool-photo-btn{top:calc(140px + env(safe-area-inset-top,0px))!important}
+ html.android-compact #tool-coord-btn{top:calc(184px + env(safe-area-inset-top,0px))!important}
+ html.android-compact #hike-search-open-btn{top:calc(228px + env(safe-area-inset-top,0px))!important}
+ html.android-compact #hike-btn{top:calc(272px + env(safe-area-inset-top,0px))!important}
+ html.android-compact #tool-qr-btn{top:calc(316px + env(safe-area-inset-top,0px))!important}
+ html.android-compact #tool-locate-btn{top:calc(360px + env(safe-area-inset-top,0px))!important}
+ html.android-compact #tool-mileage-label-btn{top:calc(404px + env(safe-area-inset-top,0px))!important}
+ html.android-compact #tool-rotate-btn{top:calc(448px + env(safe-area-inset-top,0px))!important}
+}
+/* 底圖選單固定定位：不受 wrap/transform/overflow 影響，永遠在頂列下方可見 */
+#basemap-menu{position:fixed!important;right:calc(8px + env(safe-area-inset-right,0px))!important;
+ top:calc(56px + env(safe-area-inset-top,0px))!important;z-index:1700!important;
+ max-height:calc(100dvh - 130px)!important;overflow-y:auto!important}
+html.android-compact #basemap-menu{top:calc(48px + env(safe-area-inset-top,0px))!important}
+/* 旋轉效能 */
+body.manual-rotating #map{will-change:transform;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+body.manual-rotating .leaflet-marker-pane,body.manual-rotating .leaflet-tooltip-pane,
+body.manual-rotating .leaflet-popup-pane{visibility:hidden!important}
+body.manual-rotating .leaflet-tile{image-rendering:auto}
+</style>
+<script>
+(function(){
+ 'use strict';
+ /* ---- 底圖選單強制開關 ---- */
+ var btn=document.getElementById('basemap-btn'),menu=document.getElementById('basemap-menu');
+ var down=null,enforcedAt=0,enforcedOpen=null;
+ function isBtn(el){return !!(el&&el.closest&&el.closest('#basemap-btn'))}
+ function setMenu(open){
+  if(!menu||!btn)return;
+  menu.classList.toggle('hidden',!open);
+  menu.style.display=open?'block':'';
+  btn.setAttribute('aria-expanded',open?'true':'false');
+  if(open){['layers-panel','tracks-panel'].forEach(function(id){var el=document.getElementById(id);if(el)el.classList.add('hidden')});
+   if(window.__rudyOffline&&window.__rudyOffline.refreshUi)try{window.__rudyOffline.refreshUi()}catch(e){}}
+ }
+ function enforce(open){setMenu(open);enforcedAt=Date.now();enforcedOpen=open}
+ document.addEventListener('pointerdown',function(e){
+  if(e.pointerType==='mouse'||!isBtn(e.target))return;
+  down={id:e.pointerId,x:e.clientX,y:e.clientY,t:Date.now(),wasOpen:menu&&!menu.classList.contains('hidden')};
+ },true);
+ document.addEventListener('pointerup',function(e){
+  if(e.pointerType==='mouse'||!down||e.pointerId!==down.id)return;
+  var d=down;down=null;
+  if(Math.hypot(e.clientX-d.x,e.clientY-d.y)>16||Date.now()-d.t>1000)return;
+  enforce(!d.wasOpen); /* v116 合成click已處理時此為同目標狀態，不會反跳 */
+ },true);
+ document.addEventListener('pointercancel',function(){down=null},true);
+ /* touchend 備援（pointer 事件被 WebView 吞時） */
+ var tDown=null;
+ document.addEventListener('touchstart',function(e){
+  if(!isBtn(e.target)||!e.touches[0])return;
+  tDown={x:e.touches[0].clientX,y:e.touches[0].clientY,t:Date.now(),wasOpen:menu&&!menu.classList.contains('hidden')};
+ },true);
+ document.addEventListener('touchend',function(e){
+  if(!tDown||!e.changedTouches[0])return;
+  var d=tDown;tDown=null;
+  if(Date.now()-enforcedAt<700)return; /* pointerup 已處理 */
+  if(Math.hypot(e.changedTouches[0].clientX-d.x,e.changedTouches[0].clientY-d.y)>16||Date.now()-d.t>1000)return;
+  enforce(!d.wasOpen);
+ },true);
+ document.addEventListener('click',function(e){
+  if(!isBtn(e.target))return;
+  if(!e.isTrusted)return; /* 合成 click 放行，pointerup 後 enforce 校正 */
+  e.preventDefault();e.stopPropagation();
+  if(Date.now()-enforcedAt<700)return; /* 已由 pointerup/touchend 開關，抑制補發 click */
+  enforce(menu&&menu.classList.contains('hidden'));
+ },true);
+
+ /* ---- 旋轉限流 ---- */
+ var prevApply=window.__applyMapBearing,lastMs=0,lastDeg=null,timer=0,pendingDeg=null,hasPending=false;
+ function flush(){
+  timer=0;if(!hasPending)return;hasPending=false;
+  var deg=pendingDeg;pendingDeg=null;lastMs=Date.now();lastDeg=deg;
+  if(prevApply)prevApply(deg);
+ }
+ if(typeof prevApply==='function'){
+  window.__applyMapBearing=function(deg){
+   if(deg==null){hasPending=false;pendingDeg=null;lastDeg=null;if(timer){clearTimeout(timer);timer=0}prevApply(null);return}
+   deg=Math.round(deg*2)/2; /* 0.5度量化 */
+   if(lastDeg!=null&&Math.abs(((deg-lastDeg+540)%360)-180)<0.5&&!hasPending)return;
+   pendingDeg=deg;hasPending=true;
+   var wait=33-(Date.now()-lastMs);
+   if(wait<=0)flush();else if(!timer)timer=setTimeout(flush,wait);
+  };
+ }
+ /* 捏合 zoom 延到放開：攔在 v116 zoom wrapper 外層 */
+ var map=window.__gpsMap,zoomAcc=0;
+ function rotating(){return document.body&&document.body.classList&&document.body.classList.contains('manual-rotating')}
+ if(map&&typeof map.zoomIn==='function'){
+  var innerIn=map.zoomIn.bind(map),innerOut=map.zoomOut.bind(map);
+  map.zoomIn=function(delta,options){
+   if(!rotating())return innerIn(delta,options);
+   zoomAcc+=(delta||1);return map};
+  map.zoomOut=function(delta,options){
+   if(!rotating())return innerOut(delta,options);
+   zoomAcc-=(delta||1);return map};
+  function flushZoom(){
+   if(!zoomAcc)return;var z=zoomAcc;zoomAcc=0;
+   if(z>0)innerIn(z,{animate:false});else innerOut(-z,{animate:false});
+  }
+  document.addEventListener('pointerup',function(){setTimeout(flushZoom,0)});
+  document.addEventListener('pointercancel',function(){setTimeout(flushZoom,0)});
+ }
+ window.__v117Test={setMenu:setMenu,getEnforced:function(){return{at:enforcedAt,open:enforcedOpen}},
+  getZoomAcc:function(){return zoomAcc},flushBearing:flush};
+})();
+</script>
 </body>
 </html>
