@@ -11,7 +11,7 @@
   <link rel="manifest" href="manifest.webmanifest" />
   <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png" />
   <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png" />
-  <title>GPS 圖台（手機版 v115 整合）— 街圖・定位・里程・軌跡</title>
+  <title>GPS 圖台（手機版 v116 整合）— 街圖・定位・里程・軌跡</title>
 
   <link rel="preconnect" href="https://unpkg.com" crossorigin />
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
@@ -646,7 +646,7 @@
   <div id="password-gate" role="dialog" aria-modal="true" aria-labelledby="password-gate-title">
     <div class="gate-card">
       <div class="gate-icon" aria-hidden="true">🔒</div>
-      <h2 id="password-gate-title">GPS 圖台 <span style="color:#7dd3fc;font-size:13px">手機版 v115</span></h2>
+      <h2 id="password-gate-title">GPS 圖台 <span style="color:#7dd3fc;font-size:13px">手機版 v116</span></h2>
       <p>請輸入密碼後再使用圖台。<br>輸對一次會記住，之後開啟自動登入。</p>
       <input id="password-gate-input" type="password" autocomplete="current-password" placeholder="密碼" aria-label="密碼" />
       <div id="password-gate-error" role="alert" aria-live="polite"></div>
@@ -665,9 +665,9 @@
       <div class="min-w-0">
         <div class="flex items-center gap-2">
           <span class="text-lg">📍</span>
-          <h1 class="truncate text-sm font-bold tracking-tight text-white">GPS 圖台（手機版 v115）</h1>
+          <h1 class="truncate text-sm font-bold tracking-tight text-white">GPS 圖台（手機版 v116）</h1>
         </div>
-        <div class="mt-0.5 text-[11px] text-slate-400">街圖・定位・里程・軌跡（手機版 v115）</div>
+        <div class="mt-0.5 text-[11px] text-slate-400">街圖・定位・里程・軌跡（手機版 v116）</div>
       </div>
       <button id="sidebar-close-mobile" class="rounded-lg p-2 text-slate-400 hover:bg-slate-800 hover:text-white lg:hidden" title="收合選單">✕</button>
     </div>
@@ -986,7 +986,7 @@
     <div id="zoom-btns" role="group" aria-label="地圖放大縮小">
       <button id="zoom-in-btn" type="button" aria-label="放大地圖" title="放大（長按連續）">＋</button>
       <button id="zoom-out-btn" type="button" aria-label="縮小地圖" title="縮小（長按連續）">－</button>
-      <span id="version-stamp" aria-label="版次 手機版 v115" style="pointer-events:none;background:rgba(3,105,161,.85);color:#fff;border:1px solid #7dd3fc;border-radius:8px;padding:1px 0;font:700 11px/1.5 system-ui,sans-serif;text-align:center;white-space:nowrap">v115</span>
+      <span id="version-stamp" aria-label="版次 手機版 v116" style="pointer-events:none;background:rgba(3,105,161,.85);color:#fff;border:1px solid #7dd3fc;border-radius:8px;padding:1px 0;font:700 11px/1.5 system-ui,sans-serif;text-align:center;white-space:nowrap">v116</span>
     </div>
 
     <!-- v44 手機底部操作列（桌機隱藏） -->
@@ -9776,10 +9776,10 @@ body.manual-bearing .leaflet-control-scale{display:none!important}
   });
 })();
 </script>
-<!-- v115 安卓修正（Max 2026-12-31：按底圖功能表沒跳出來）
+<!-- v116 安卓修正（Max 2026-12-31：按底圖功能表沒跳出來）
      v114 bug：pointerup 觸發 el.click() 前先設 suppress，document capture 的
      click 抑制器把自己觸發的合成 click 也擋掉；且 pointerup preventDefault 後
-     安卓不再補發原生 click，選單永遠不開。v115：合成 click 放行（syntheticEl），
+     安卓不再補發原生 click，選單永遠不開。v116：合成 click 放行（syntheticEl），
      之後補發的原生 click 才抑制一次。
      （v114 原修正：點底圖沒反應、旋轉底圖超級卡）
      1) 底圖鈕/底圖選項改 pointerup 觸發（安卓 WebView/Chrome 的 click 偶被吞），
@@ -9858,19 +9858,19 @@ body.manual-rotating .leaflet-tooltip{display:none!important}
  var panAcc=null,panRaf=0,zoomAcc=0,zoomRaf=0;
  function flushPan(){
   if(panRaf){cancelAnimationFrame(panRaf);panRaf=0}
-  if(panAcc&&map&&map.__v115PanBy){var p=panAcc;panAcc=null;map.__v115PanBy(p,{animate:false})}
+  if(panAcc&&map&&map.__v116PanBy){var p=panAcc;panAcc=null;map.__v116PanBy(p,{animate:false})}
  }
  function flushZoom(){
   if(zoomRaf){cancelAnimationFrame(zoomRaf);zoomRaf=0}
   if(zoomAcc&&map){var z=zoomAcc;zoomAcc=0;
-   if(z>0)map.__v115ZoomIn(z,{animate:false});else map.__v115ZoomOut(-z,{animate:false})}
+   if(z>0)map.__v116ZoomIn(z,{animate:false});else map.__v116ZoomOut(-z,{animate:false})}
  }
  if(map&&typeof map.panBy==='function'&&typeof map.zoomIn==='function'){
-  map.__v115PanBy=map.panBy.bind(map);
-  map.__v115ZoomIn=map.zoomIn.bind(map);
-  map.__v115ZoomOut=map.zoomOut.bind(map);
+  map.__v116PanBy=map.panBy.bind(map);
+  map.__v116ZoomIn=map.zoomIn.bind(map);
+  map.__v116ZoomOut=map.zoomOut.bind(map);
   map.panBy=function(point,options){
-   if(!rotating())return map.__v115PanBy(point,options);
+   if(!rotating())return map.__v116PanBy(point,options);
    var x=Array.isArray(point)?point[0]:point.x,y=Array.isArray(point)?point[1]:point.y;
    if(!panAcc)panAcc=[0,0];
    panAcc[0]+=x;panAcc[1]+=y;
@@ -9878,13 +9878,13 @@ body.manual-rotating .leaflet-tooltip{display:none!important}
    return map;
   };
   map.zoomIn=function(delta,options){
-   if(!rotating())return map.__v115ZoomIn(delta,options);
+   if(!rotating())return map.__v116ZoomIn(delta,options);
    zoomAcc+=(delta||1);
    if(!zoomRaf)zoomRaf=requestAnimationFrame(function(){zoomRaf=0;flushZoom()});
    return map;
   };
   map.zoomOut=function(delta,options){
-   if(!rotating())return map.__v115ZoomOut(delta,options);
+   if(!rotating())return map.__v116ZoomOut(delta,options);
    zoomAcc-=(delta||1);
    if(!zoomRaf)zoomRaf=requestAnimationFrame(function(){zoomRaf=0;flushZoom()});
    return map;
@@ -9894,9 +9894,38 @@ body.manual-rotating .leaflet-tooltip{display:none!important}
  function flushAll(){flushBearing(true);flushPan();flushZoom()}
  document.addEventListener('pointerup',flushAll);
  document.addEventListener('pointercancel',flushAll);
- window.__v115Test={flushAll:flushAll,isTapTarget:isTapTarget,getSynthetic:function(){return syntheticEl},getSuppress:function(){return suppressEl},
+ window.__v116Test={flushAll:flushAll,isTapTarget:isTapTarget,getSynthetic:function(){return syntheticEl},getSuppress:function(){return suppressEl},
   getPending:function(){return{hasPending:hasPending,pendingBearing:pendingBearing,lastApplied:lastApplied,panAcc:panAcc,zoomAcc:zoomAcc}}};
 })();
 </script>
+<!-- v116 安卓介面縮小（Max：比例太大）：只套 Android，iOS 不動 -->
+<style>
+html.android-compact{--ui-rail-w:46px;--ui-panel-right:calc(62px + env(safe-area-inset-right,0px))}
+@media(max-width:1023px){
+ html.android-compact #sidebar-toggle-btn,html.android-compact #mileage-toggle-btn,
+ html.android-compact #layers-btn,html.android-compact #tracks-btn,html.android-compact #basemap-btn{height:38px;min-height:38px;font-size:12px;padding:0 8px}
+ html.android-compact #sidebar-toggle-btn{width:38px;min-width:38px;padding:0;font-size:16px}
+ html.android-compact #layers-btn,html.android-compact #tracks-btn{min-width:38px;font-size:13px}
+ html.android-compact #basemap-btn{max-width:calc(100vw - 228px)}
+ html.android-compact #compass-btn{top:calc(52px + env(safe-area-inset-top,0px));height:52px;min-height:52px}
+ html.android-compact #compass-btn svg{width:30px;height:30px}
+ html.android-compact #tool-measure-btn,html.android-compact #tool-photo-btn,html.android-compact #tool-coord-btn,
+ html.android-compact #hike-btn,html.android-compact #hike-search-open-btn,html.android-compact #tool-qr-btn,
+ html.android-compact #tool-locate-btn,html.android-compact #tool-mileage-label-btn,html.android-compact #tool-rotate-btn{height:46px;min-height:46px;width:46px;min-width:46px;font-size:16px}
+ html.android-compact .tl{font-size:9px!important}
+ html.android-compact #tool-measure-btn{top:calc(110px + env(safe-area-inset-top,0px))!important}
+ html.android-compact #tool-photo-btn{top:calc(162px + env(safe-area-inset-top,0px))!important}
+ html.android-compact #tool-coord-btn{top:calc(214px + env(safe-area-inset-top,0px))!important}
+ html.android-compact #zoom-btns button{width:46px;height:46px;min-width:46px;min-height:46px;font-size:24px}
+ html.android-compact #mobile-action-bar button{min-height:46px;height:46px;font-size:13px}
+ html.android-compact .leaflet-popup-content{margin:10px;font-size:12px;max-width:82vw!important}
+ html.android-compact .leaflet-popup-content .popup-btn{min-height:40px;padding:7px 8px;font-size:12px!important}
+ html.android-compact #layers-panel,html.android-compact #tracks-panel{width:min(308px,calc(100vw - 16px));top:46px}
+ html.android-compact #basemap-menu{width:min(248px,calc(100vw - 16px));top:46px}
+ html.android-compact #basemap-menu button{min-height:40px;height:40px;font-size:12.5px}
+ html.android-compact #geo-status-chip{font-size:11.5px;padding:5px 8px;bottom:calc(60px + env(safe-area-inset-bottom,0px))!important}
+}
+</style>
+<script>if(/Android/i.test(navigator.userAgent))document.documentElement.classList.add('android-compact');</script>
 </body>
 </html>
