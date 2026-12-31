@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>GPS 圖台（桌機版 v110 整合）— 本機照片・歷年空照・國道里程</title>
+  <title>GPS 圖台（桌機版 v111 整合）— 本機照片・歷年空照・國道里程</title>
 
   <link rel="preconnect" href="https://unpkg.com" crossorigin />
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
@@ -392,7 +392,7 @@
 <div id="password-gate" role="dialog" aria-modal="true" aria-labelledby="password-gate-title">
   <div class="gate-card">
     <div class="gate-icon" aria-hidden="true">🔒</div>
-    <h2 id="password-gate-title">GPS 圖台 <span style="color:#7dd3fc;font-size:13px">桌機版 v110</span></h2>
+    <h2 id="password-gate-title">GPS 圖台 <span style="color:#7dd3fc;font-size:13px">桌機版 v111</span></h2>
     <p>請輸入密碼後再使用圖台。<br>輸對一次會記住，之後開啟自動登入。</p>
     <input id="password-gate-input" type="password" autocomplete="current-password" placeholder="密碼" aria-label="密碼" />
     <div id="password-gate-error" role="alert" aria-live="polite"></div>
@@ -464,7 +464,7 @@
       <div class="min-w-0">
         <div class="flex items-center gap-2">
           <span class="text-lg">📍</span>
-          <h1 class="truncate text-sm font-bold tracking-tight text-white">GPS 照片與國道里程圖台（桌機版 v110）</h1>
+          <h1 class="truncate text-sm font-bold tracking-tight text-white">GPS 照片與國道里程圖台（桌機版 v111）</h1>
         </div>
         <div class="mt-0.5 flex items-center gap-2 text-[11px] text-slate-400">
           <span id="total-badge" class="rounded-full bg-sky-500/20 px-2 py-0.5 font-semibold text-sky-300 border border-sky-500/30">0 張</span>
@@ -968,7 +968,7 @@
         ☰ 工具列
       </button>
 
-      <span id="version-stamp" aria-label="版次 桌機版 v110" style="position:fixed;left:10px;top:calc(10px + env(safe-area-inset-top,0px));z-index:100000;pointer-events:none;background:#0369a1;color:#fff;border:1px solid #7dd3fc;border-radius:999px;padding:2px 8px;font:700 11px/1.4 system-ui,-apple-system,sans-serif;white-space:nowrap;box-shadow:0 4px 16px rgba(0,0,0,.5)">桌機版 v110</span>
+      <span id="version-stamp" aria-label="版次 桌機版 v111" style="position:fixed;left:10px;top:calc(10px + env(safe-area-inset-top,0px));z-index:100000;pointer-events:none;background:#0369a1;color:#fff;border:1px solid #7dd3fc;border-radius:999px;padding:2px 8px;font:700 11px/1.4 system-ui,-apple-system,sans-serif;white-space:nowrap;box-shadow:0 4px 16px rgba(0,0,0,.5)">桌機版 v111</span>
       <!-- 🛣️ 國道百公尺里程定位與內插列 -->
       <div class="pointer-events-auto flex flex-wrap items-center gap-1.5 rounded-xl border border-slate-600/90 bg-slate-900/92 px-2.5 py-1.5 shadow-xl backdrop-blur-md">
         <span class="hidden sm:inline text-xs font-bold text-emerald-400 mr-0.5">🛣️ 里程</span>
@@ -1291,7 +1291,7 @@
       zoomControl: false,
       preferCanvas: true
     });
-    window.__gpsMap = map; // v110 樁位圖層共用
+    window.__gpsMap = map; // v111 樁位圖層共用
 
     L.control.zoom({ position: 'bottomleft' }).addTo(map);
     L.control.scale({ position: 'bottomleft', metric: true, imperial: false, maxWidth: 160 }).addTo(map);
@@ -2452,7 +2452,7 @@
     function mileageSegmentGeometryOk(a, b) {
       const span = b.meters - a.meters;
       if (!(span > 0) || span > 1500) return false;
-      const aLat = a.clat ?? a.lat, aLng = a.clng ?? a.lng, bLat = b.clat ?? b.lat, bLng = b.clng ?? b.lng; // v110：幾何檢查用中心線座標
+      const aLat = a.clat ?? a.lat, aLng = a.clng ?? a.lng, bLat = b.clat ?? b.lat, bLng = b.clng ?? b.lng; // v111：幾何檢查用中心線座標
       const cosLat = Math.cos(((aLat + bLat) / 2) * Math.PI / 180);
       const len = Math.hypot((bLng - aLng) * 111320 * cosLat, (bLat - aLat) * 110540);
       return len <= span * 3 + 300;
@@ -2466,7 +2466,7 @@
       for (let i = 0; i < points.length - 1; i++) {
         const a = points[i], b = points[i + 1];
         if (!mileageSegmentGeometryOk(a, b)) continue; // 與投影查詢相同的跳過規則
-        const aLat = a.clat ?? a.lat, aLng = a.clng ?? a.lng, bLat = b.clat ?? b.lat, bLng = b.clng ?? b.lng; // v110：網格用中心線座標
+        const aLat = a.clat ?? a.lat, aLng = a.clng ?? a.lng, bLat = b.clat ?? b.lat, bLng = b.clng ?? b.lng; // v111：網格用中心線座標
         const minGy = Math.floor(Math.min(aLat, bLat) * inv), maxGy = Math.floor(Math.max(aLat, bLat) * inv);
         const minGx = Math.floor(Math.min(aLng, bLng) * inv), maxGx = Math.floor(Math.max(aLng, bLng) * inv);
         for (let gy = minGy; gy <= maxGy; gy++) {
@@ -2505,7 +2505,7 @@
           if (!(meters >= 0) || meters > (MILEAGE_ROUTE_MAX_METERS[route] ?? 0)) continue; // 超出路線全長的樁號不進索引（v32）
           const dir = detectDirectionFromText(combined, route);
           if (!grouped[route][dir]) grouped[route][dir] = [];
-          grouped[route][dir].push({ meters, lat: pt.lat, lng: pt.lng, clat: (typeof props._clLat === 'number' ? props._clLat : pt.lat), clng: (typeof props._clLng === 'number' ? props._clLng : pt.lng), name: rawName, builtin: Boolean(kml.builtin) }); // v110：lat/lng=點位(定位/標籤)，clat/clng=中心線(投影讀數)
+          grouped[route][dir].push({ meters, lat: pt.lat, lng: pt.lng, clat: (typeof props._clLat === 'number' ? props._clLat : pt.lat), clng: (typeof props._clLng === 'number' ? props._clLng : pt.lng), name: rawName, builtin: Boolean(kml.builtin) }); // v111：lat/lng=點位(定位/標籤)，clat/clng=中心線(投影讀數)
         }
       }
 
@@ -2658,7 +2658,7 @@
           }
           for (const i of segIdxList) {
             const a0 = pts[i], b0 = pts[i + 1];
-            const a = { ...a0, lat: a0.clat ?? a0.lat, lng: a0.clng ?? a0.lng }; // v110：投影/垂距/讀數用原中心線，不用移後點位
+            const a = { ...a0, lat: a0.clat ?? a0.lat, lng: a0.clng ?? a0.lng }; // v111：投影/垂距/讀數用原中心線，不用移後點位
             const b = { ...b0, lat: b0.clat ?? b0.lat, lng: b0.clng ?? b0.lng };
             if (!mileageSegmentGeometryOk(a, b)) continue;
             const axisMarginDeg = Math.max(0.02, degMargin + 0.002);
@@ -4511,12 +4511,12 @@
         }
         flushChunk();
         pts.forEach((p, idx) => {
-          // v110（Max 2026-12-31）：中心線線型不動（上方 LineString 用原座標）；只有國4 18K+000以後
-          // 里程點位沿中心線往里程減方向（西）移20m對齊現地百公尺牌，點留在中心線上，
-          // 17K+900及以前不動。_clLng/_clLat 保存原中心線座標供投影讀數。
+          // v111（Max 2026-12-31）：中心線線型不動（上方 LineString 用原座標）；國4 18K+000~19K+900
+          // 里程點位沿中心線往里程減方向（西）移20m、20K+000以後移35m對齊現地百公尺牌，
+          // 點留在中心線上，17K+900及以前不動。_clLng/_clLat 保存原中心線座標供投影讀數。
           let dispLng = p.lng, dispLat = p.lat;
           if (route === '國4' && p.m >= 18000) {
-            let remain = 20, cur = p;
+            let remain = (p.m >= 20000 ? 35 : 20), cur = p;
             for (let j = idx - 1; j >= 0 && remain > 0; j--) {
               const q = pts[j];
               if (cur.m - q.m > 200 || q.m >= cur.m) break;
@@ -10543,7 +10543,7 @@ window.__measureTest={haversineM:haversineM,polygonAreaM2:polygonAreaM2,segments
  getState:function(){return{active:active,mode:mode,pts:pts.slice()}}};
 })();
 </script>
-<!-- v110 高公局路權樁點位（加密 data/stake-points.json.enc，同圖台密碼；視窗內渲染、高倍率標籤） -->
+<!-- v111 高公局路權樁點位（加密 data/stake-points.json.enc，同圖台密碼；視窗內渲染、高倍率標籤） -->
 <style>
 .stake-label{background:rgba(2,6,23,.82);border:1px solid #a3e635;color:#ecfccb;border-radius:4px;padding:0 3px;font:700 10px/1.5 system-ui,sans-serif;white-space:nowrap;pointer-events:none}
 .unmatched-pin{position:relative;width:30px;height:42px;pointer-events:none}
